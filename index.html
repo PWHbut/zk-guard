@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>知课 · 控制台 v5.33 · 只要密钥</title>
+<title>知课 · 控制台 v5.34 · 只要密钥</title>
 <meta name="description" content="知课客户端的全局开关、按版本控制策略、界面热更新与密钥签名控制台">
 <style>
   :root{
@@ -208,10 +208,10 @@
 <div class="wrap">
   <header>
     <span class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M9 21V11l7 5 7-5v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.33.0</span></h1><span>防止软件被滥用 · 只要密钥 · 无需令牌</span></div>
+    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.34.0</span></h1><span>防止软件被滥用 · 只要密钥 · 无需令牌</span></div>
   </header>
   <div class="verbar">
-    <span>控制台 <b id="ver-foot">v5.33.0</b> · 客户端 <b>全版本</b> · <b>只需密钥，无需令牌</b></span>
+    <span>控制台 <b id="ver-foot">v5.34.0</b> · 客户端 <b>全版本</b> · <b>只需密钥，无需令牌</b></span>
     <button type="button" id="b-refresh" class="lnk" title="绕过 CDN 缓存重新读取最新配置">强制刷新配置</button>
   </div>
 
@@ -368,9 +368,14 @@
     <details id="cloud-panel" style="margin:10px 0 4px;border:1px solid var(--line,#e3e8f0);border-radius:10px;padding:10px 12px;background:var(--bg,#fafbfe)">
       <summary style="cursor:pointer;font-weight:600;font-size:13px">☁ 云控配置（不升级版本，在线改功能）</summary>
       <p class="tip" style="margin:8px 0;line-height:1.7">
-        下列键写进上方「通用配置」后，客户端应用热更新时立即生效：<b>notice</b> 首页公告条、
+        下列键写进上方「通用配置」后，客户端应用热更新时立即生效：<b>notice</b> 首页公告条（v5.34 起支持 link 跳转 / dismiss 可关闭）、
         <b>features</b> 功能开关（quickLinks / inAppUpdate）、<b>schemes</b> 一键直达链（按动作名覆盖 acts / schemes）、
         <b>update</b> 应用内下载源与主备下载页、<b>quickActions / quickGroups</b> 目录与动作表。
+        v5.34 新增：<b>kbHeight</b> 课表高度(px)、<b>ocrTimeoutMs</b> 验证码识别超时(800~8000)、
+        <b>hotSyncMinutes</b> 前台热更新拉取间隔（≥5 分钟，0=关）、<b>diagVisible</b> 诊断入口显隐、
+        <b>cxBgHours / watchHours</b> 学习通同步 / 教务监测的默认间隔（用户手动选过的不覆盖）。
+        另在上方「开关默认值」里写 <b>feat_cx / feat_watch / feat_cxsubmit / feat_freeclass = false</b> 可远程熔断
+        对应功能（单向：隐藏入口并停用，恢复需用户在设置里手动重开）。
         点模板按钮会把示例<b>合并</b>进 JSON，不会覆盖你已填好的其它键。
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">
@@ -379,11 +384,39 @@
         <button type="button" class="btn ghost" data-tpl="schemes">＋ 扫码直达链</button>
         <button type="button" class="btn ghost" data-tpl="update">＋ 下载源 / 备用页</button>
         <button type="button" class="btn ghost" data-tpl="directory">＋ 综合目录动作</button>
+        <button type="button" class="btn ghost" data-tpl="cloudx">＋ 云控扩展（v5.34）</button>
       </div>
       <div id="cloud-keys" style="font-size:11.5px;color:var(--ink-4,#7b8494);margin:6px 0">当前云控键：—</div>
       <pre id="cloud-pre" style="background:#f6f8fc;border:1px solid #e3e8f0;border-radius:8px;padding:10px;font-size:11px;max-height:170px;overflow:auto;margin:0;white-space:pre-wrap">{}</pre>
     </details>
     <label><em>导航布局（JSON：order/hide/rename/disabled）</em><textarea id="h-nav" class="code" placeholder='{"hide":["cet"],"rename":{"kb":"课表V2"}}'></textarea></label>
+    <div id="mod-panel" style="margin:12px 0 4px;border:1px solid var(--line,#e3e8f0);border-radius:10px;padding:10px 12px;background:var(--bg,#fafbfe)">
+      <div style="font-weight:600;font-size:13px">🧩 功能模块（mods · 不发版下发新功能）</div>
+      <p class="tip" style="margin:6px 0;line-height:1.7">
+        模块是带独立开关的 JS 功能：客户端（v5.34+）每次冷启动在首屏后逐个执行（<b>代码须幂等</b>），
+        单个模块报错只禁用它自己；可限定路由（进入该页才激活）与客户端版本码范围。
+        模块由 <b>auth2 签名</b>保护（覆盖全部内容字段），旧客户端（≤5.33）忽略模块、照常运行。
+        模块内可用 <code>ZkMod</code> API：<code>api / toast / haptic / cfg / route / onRoute / store(id)</code>。
+      </p>
+      <div id="mod-list"></div>
+      <div style="border-top:1px dashed var(--line,#e3e8f0);margin-top:10px;padding-top:10px">
+        <div class="row" style="gap:10px">
+          <label style="flex:1;min-width:130px;margin:0"><em>模块 id（唯一）</em><input id="m-id" placeholder="notice2"></label>
+          <label style="flex:2;min-width:150px;margin:0"><em>名称（自己看）</em><input id="m-name" placeholder="概览公告"></label>
+          <label style="flex:0;margin:0"><em>启用</em><input id="m-on" type="checkbox" checked></label>
+        </div>
+        <div class="row" style="gap:10px">
+          <label style="flex:2;min-width:150px;margin:0"><em>限定路由（逗号分隔，空 = 不限）</em><input id="m-routes" placeholder="home,kb"></label>
+          <label style="flex:1;min-width:110px;margin:0"><em>最低版本码（0 不限）</em><input id="m-min" type="number" min="0" value="0"></label>
+          <label style="flex:1;min-width:110px;margin:0"><em>最高版本码（0 不限）</em><input id="m-max" type="number" min="0" value="0"></label>
+        </div>
+        <label><em>模块代码（JS，可用 ZkMod）</em><textarea id="m-js" class="code" placeholder="/* 例：if (!ZkMod.store('notice2').get('seen')) { ZkMod.toast('新功能上线'); ZkMod.store('notice2').set('seen', 1); } */"></textarea></label>
+        <div class="row">
+          <button type="button" class="btn ghost" id="m-add">＋ 添加 / 更新模块</button>
+          <button type="button" class="btn ghost" id="m-new">清空编辑框</button>
+        </div>
+      </div>
+    </div>
     <label><em>说明（仅供自己记录）</em><input id="h-note" placeholder="例如：修正成绩页间距"></label>
     <div class="row" style="gap:10px">
       <label style="flex:1;min-width:150px;margin:0"><em>最低客户端版本码（0 不限）</em><input id="h-min" type="number" min="0" value="0"></label>
@@ -394,9 +427,19 @@
       <button class="btn ghost" id="h-clear">清空补丁</button>
       <button class="btn ghost" id="h-copy">复制热更新 JSON</button>
     </div>
-    <p class="tip">填了密钥时补丁会自动附带签名，客户端验签不通过会忽略这份补丁。想回滚：清空内容框、版本号 +1 再发布。
-      签名按「css|js|flags|cfg|text|nav」整体计算，客户端用同一公式校验——所以新增字段不会影响旧客户端（它们只验前三项）。</p>
+    <div id="hot-size" class="tip" style="margin-top:2px">载荷大小：—</div>
+    <p class="tip">填了密钥时补丁会自动附带签名，客户端验签不通过会忽略这份补丁。想回滚：清空内容框、版本号 +1 再发布，
+      或用下方「发布历史」一键回滚。签名分两代：<b>auth</b>（旧公式，覆盖「css|js|flags|cfg|text|nav」，一字未改，
+      旧客户端照常验过）与 <b>auth2</b>（v5.34 新增，覆盖全部字段含 mods，新客户端执行模块前必验）——
+      所以新增字段不会影响旧客户端（它们只验 auth 并忽略新字段）。</p>
     <details><summary>查看补丁 JSON</summary><pre id="h-preview">—</pre></details>
+    <div id="hist-panel" style="margin-top:14px">
+      <div style="font-weight:600;font-size:13px">🕘 发布历史（最近 10 份 · 一键回滚）</div>
+      <p class="tip" style="margin:6px 0">每次发布热更新都会把整份载荷快照存进 <code>hot-history.json</code>。
+        点某份的「回滚」会把它的内容填回编辑区并以新版本号（当前线上 +1）重新发布。</p>
+      <div id="hist-list"><div class="empty">尚未读取</div></div>
+      <div class="row"><button type="button" class="btn ghost" id="hist-load">读取发布历史</button></div>
+    </div>
   </div>
 
   <div class="card">
@@ -423,7 +466,7 @@
       · <b>v5.6 及更早客户端</b>只认全局开关（<code>enabled</code>），仍能被「停止 / 恢复所有用户」控制，但读不懂按版本规则；<br>
       · <b>v5.7 及以后客户端</b>支持按版本码区间精确控制；再往后的新版本由默认策略与开区间规则自动覆盖，控制台无需改动；<br>
       · 控制台与客户端都从 <b>4 个源并发读取并取最新</b>，避免某个 CDN 缓存旧值；<br>
-      · 若页面版本号不是 <b id="ver-note">v5.33.0</b>，说明浏览器缓存了旧页面，强制刷新即可。
+      · 若页面版本号不是 <b id="ver-note">v5.34.0</b>，说明浏览器缓存了旧页面，强制刷新即可。
     </p>
   </div>
 
@@ -463,7 +506,7 @@
 <script>
 "use strict";
 var REPO = "PWHbut/zk-guard", BRANCH = "main";
-var CONSOLE_VER = "5.33.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
+var CONSOLE_VER = "5.34.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
 var FILE = "guard.json", HFile = "hot.json";
 /* 真实 versionCode 映射：从各版 APK 的 aapt badging 与 build.gradle 反查得到。 */
 var VERSIONS = [
@@ -474,7 +517,7 @@ var VERSIONS = [
   { code: 57, name: "v5.6" }, { code: 58, name: "v5.7" }, { code: 59, name: "v5.8" },
   { code: 60, name: "v5.9" }, { code: 61, name: "v5.10" },
   { code: 62, name: "v5.11" }, { code: 63, name: "v5.12" },
-  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33（当前）" }
+  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34（当前）" }
 ];
 var RAW = function(n){
   var t = Date.now();
@@ -493,6 +536,46 @@ var PUSH = function(n){ return "https://api.github.com/repos/" + REPO + "/conten
 
 var state = { enabled: true, reason: "", minBuild: 0, def: "allow", rules: [], updated: "", rev: 0 };
 var hot = { v: 1, css: "", js: "", flags: {}, note: "", updated: "" };
+/* v5.34：功能模块编辑状态与发布历史（hot-history.json，最近 10 份载荷快照） */
+var hotMods = [];
+var HIST_FILE = "hot-history.json";
+var histList = [];
+function escH(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+/* 模块对象规范化：键序固定为 id,name,on,js,routes,minBuild,maxBuild——
+   客户端 auth2 用 JSON.stringify(解析后的 mods) 复算，两侧键序必须一致。 */
+function normMod(m){
+  m = m || {};
+  var o = { id: String(m.id || ""), name: String(m.name || ""), on: m.on !== false,
+            js: String(m.js || "") };
+  var rs = Array.isArray(m.routes) ? m.routes.map(String).filter(function(s){ return !!s; }) : [];
+  if (rs.length) o.routes = rs;
+  if (Number(m.minBuild)) o.minBuild = Number(m.minBuild);
+  if (Number(m.maxBuild)) o.maxBuild = Number(m.maxBuild);
+  return o;
+}
+/* JSON 字段解析：出错时把引擎给的 position 换算成行/列，方便定位到具体字符。 */
+function parseJsonField(id, label){
+  var txt = $(id).value || "{}";
+  try { return JSON.parse(txt || "{}") || {}; }
+  catch (e) {
+    var m = /position (\d+)/.exec(String((e && e.message) || ""));
+    var where = "";
+    if (m) {
+      var pos = Number(m[1]), upto = txt.slice(0, pos);
+      where = "（第 " + upto.split("\n").length + " 行第 " + (pos - upto.lastIndexOf("\n")) + " 列附近）";
+    }
+    throw new Error(label + "不是合法 JSON" + where + "：" + ((e && e.message) || ""));
+  }
+}
+/* JS 语法试编译：只构造不执行，发布前拦下语法错误的补丁/模块。 */
+function jsSyntaxErr(code){
+  if (!code || !String(code).trim()) return "";
+  try { new Function("ZkMod", "window", "document", String(code)); return ""; }
+  catch (e) { return (e && e.message) || String(e); }
+}
 var ruleMode = "block";
 /* 最近一次成功发布出去的 rev（跨刷新保留）。节点回读到的 rev 比它小时，
    说明读到的是滞后缓存，界面不能被它改回去。 */
@@ -603,18 +686,19 @@ function payload(secret){
   return p;
 }
 function hotPayload(){
-  var flags = {};
-  try { flags = JSON.parse($("#h-flags").value || "{}") || {}; } catch (e) { throw new Error("开关默认值不是合法 JSON"); }
-  var text = {}, cfg = {}, nav = {};
-  try { text = JSON.parse($("#h-text").value || "{}") || {}; } catch (e) { throw new Error("文案替换不是合法 JSON"); }
-  try { cfg = JSON.parse($("#h-cfg").value || "{}") || {}; } catch (e) { throw new Error("通用配置不是合法 JSON"); }
-  try { nav = JSON.parse($("#h-nav").value || "{}") || {}; } catch (e) { throw new Error("导航布局不是合法 JSON"); }
+  var flags = parseJsonField("#h-flags", "开关默认值");
+  var text = parseJsonField("#h-text", "文案替换");
+  var cfg = parseJsonField("#h-cfg", "通用配置");
+  var nav = parseJsonField("#h-nav", "导航布局");
+  var mods = hotMods.map(normMod).filter(function(m){ return !!m.id; });
   var v = Number($("#h-v").value) || 1;
   var o = { v: v, css: $("#h-css").value || "", js: $("#h-js").value || "", flags: flags,
             cfg: cfg,
             note: $("#h-note").value || "", updated: today(),
             minBuild: Number(($("#h-min") || {}).value) || 0,
             maxBuild: Number(($("#h-max") || {}).value) || 0 };
+  // mods 与 text/nav 不同：无密钥的旧式发布也带上（客户端按「无签名=与 js 同信任级」处理）
+  if (mods.length) o.mods = mods;
   var key = ($("#i-key") && $("#i-key").value || "").trim();
   if (key) {
     // 签名覆盖全部内容字段；客户端用同一公式校验，旧客户端只验前三项仍兼容
@@ -625,13 +709,16 @@ function hotPayload(){
     var body = o.css + "|" + o.js + "|" + JSON.stringify(flags) + "|" +
                JSON.stringify(cfg) + "|" + JSON.stringify(text) + "|" + JSON.stringify(nav);
     o.auth = sha256Hex(key + ":" + v + ":" + sha256Hex(body));
+    /* v5.34 签名 v2：覆盖串 = 旧 body + "|" + mods，与客户端 hotBodyV2 逐字一致；
+       auth 的公式与覆盖范围一字未改，旧客户端验 auth 照常、忽略 auth2 与 mods。 */
+    o.auth2 = sha256Hex(key + ":v2:" + v + ":" + sha256Hex(body + "|" + JSON.stringify(mods)));
   }
   return o;
 }
 
 function verName(b){
   for (var i=0;i<VERSIONS.length;i++) if (VERSIONS[i].code === b) return VERSIONS[i].name;
-  if (b > 84) return "v5.33 及以后（" + b + "）";
+  if (b > 85) return "v5.34 及以后（" + b + "）";
   if (b > 0 && b < 45) return "早期版本（" + b + "）";
   return "版本码 " + b;
 }
@@ -798,8 +885,57 @@ function renderHot(){
   $("#h-cfg").value = JSON.stringify(hot.cfg || {});
   $("#h-nav").value = JSON.stringify(hot.nav || {});
   $("#h-note").value = hot.note || "";
-  try { $("#h-preview").textContent = JSON.stringify(hotPayload(), null, 2); }
-  catch (e) { $("#h-preview").textContent = "—"; }
+  renderMods();
+  var sz = $("#hot-size");
+  try {
+    var p = hotPayload();
+    $("#h-preview").textContent = JSON.stringify(p, null, 2);
+    if (sz) {
+      var size = JSON.stringify(p).length;
+      sz.textContent = "载荷大小：约 " + size + " 字节（客户端单项上限 60000 字节；"
+        + "总量过大时客户端 localStorage 可能存不下，请拆分发布）";
+      sz.style.color = size > 60000 ? "var(--bad, #d64a3f)" : "";
+      sz.style.fontWeight = size > 60000 ? "700" : "";
+    }
+  } catch (e) {
+    $("#h-preview").textContent = "⚠ " + e.message;
+    if (sz) { sz.textContent = "载荷大小：—（先修正上面的错误）"; sz.style.color = "var(--bad, #d64a3f)"; }
+  }
+}
+/* 模块列表渲染（编辑状态 hotMods；发布后才真正下发） */
+function renderMods(){
+  var box = $("#mod-list");
+  if (!box) return;
+  if (!hotMods.length){
+    box.innerHTML = '<div class="empty">暂无模块 · 在下方填好后点「添加 / 更新模块」</div>';
+    return;
+  }
+  box.innerHTML = hotMods.map(function(m, i){
+    var meta = [];
+    if (Array.isArray(m.routes) && m.routes.length) meta.push("路由 " + m.routes.join("/"));
+    if (m.minBuild || m.maxBuild) meta.push("版本码 " + (m.minBuild || 0) + "~" + (m.maxBuild || "∞"));
+    meta.push(String(m.js || "").length + " 字节");
+    return '<div class="rule">'
+      + '<span class="ri">' + (i+1) + '</span>'
+      + '<div class="rb"><b>' + escH(m.id) + (m.name ? " · " + escH(m.name) : "") + '</b>'
+      + '<span>' + escH(meta.join(" · ")) + '</span></div>'
+      + '<span class="chip ' + (m.on === false ? "block" : "allow") + '">' + (m.on === false ? "已停用" : "启用中") + '</span>'
+      + '<div class="ra">'
+      +   '<button class="mini" data-mact="toggle" data-i="' + i + '" title="启用 / 停用">' + (m.on === false ? "▶" : "⏸") + '</button>'
+      +   '<button class="mini" data-mact="edit" data-i="' + i + '" title="编辑">✎</button>'
+      +   '<button class="mini" data-mact="del" data-i="' + i + '" title="删除">✕</button>'
+      + '</div></div>';
+  }).join("");
+}
+function fillModEditor(m){
+  m = m || {};
+  $("#m-id").value = m.id || "";
+  $("#m-name").value = m.name || "";
+  $("#m-on").checked = m.on !== false;
+  $("#m-routes").value = Array.isArray(m.routes) ? m.routes.join(",") : "";
+  $("#m-min").value = m.minBuild || 0;
+  $("#m-max").value = m.maxBuild || 0;
+  $("#m-js").value = m.js || "";
 }
 
 /* 4 源并发，全回来后挑「最新」的一份：guard.json 看 rev，其余看 updated。
@@ -894,8 +1030,12 @@ async function load(opts){
   var hr = await readJson(HFile);
   var h = hr && hr.data;
   if (h){
+    /* v5.34：cfg/text/nav/mods 一并保留——旧实现只留 css/js/flags，
+       从刷新后的页面直接点发布会把线上 cfg 与模块整份抹掉。 */
     hot = { v: Number(h.v)||1, css: h.css || "", js: h.js || "",
-            flags: h.flags || {}, note: h.note || "", updated: h.updated || "" };
+            flags: h.flags || {}, cfg: h.cfg || {}, text: h.text || {}, nav: h.nav || {},
+            note: h.note || "", updated: h.updated || "" };
+    hotMods = (Array.isArray(h.mods) ? h.mods : []).map(normMod);
     renderHot();
   }
 }
@@ -1202,14 +1342,124 @@ $("#b-open").onclick = function(){
 $("#h-save").onclick = function(){
   var obj;
   try { obj = hotPayload(); } catch (e) { toast(e.message); return; }
+  /* v5.34 发布前校验：JS 试编译（脚本补丁 + 每个模块）、CSS 大括号配对，
+     语法坏的补丁绝不发出去——客户端虽有隔离与看门狗，但别把防线当常态。 */
+  var e1 = jsSyntaxErr($("#h-js").value || "");
+  if (e1) { toast("脚本补丁 JS 语法错误：" + e1); return; }
+  for (var i = 0; i < hotMods.length; i++) {
+    var em = jsSyntaxErr(hotMods[i].js || "");
+    if (em) { toast("模块 " + hotMods[i].id + " JS 语法错误：" + em); return; }
+  }
+  var css = $("#h-css").value || "";
+  var nOpen = (css.match(/\{/g) || []).length, nClose = (css.match(/\}/g) || []).length;
+  if (nOpen !== nClose) { toast("样式补丁 CSS 大括号不配对（{ " + nOpen + " 个 / } " + nClose + " 个）"); return; }
   push(HFile, obj, "feat(hot): v" + obj.v, this, "发布补丁");
+  saveHistory(obj);   // 发布历史快照（尽力而为，失败不影响发布本身）
 };
 $("#h-clear").onclick = function(){
   $("#h-css").value = ""; $("#h-js").value = ""; $("#h-flags").value = "{}";
   $("#h-text").value = "{}"; $("#h-cfg").value = "{}"; $("#h-nav").value = "{}";
   $("#h-note").value = "";
+  hotMods = []; fillModEditor({});
   $("#h-v").value = (Number($("#h-v").value) || 1) + 1;
-  renderHot(); toast("已清空，版本号 +1；点「发布补丁」即可回滚");
+  renderHot(); toast("已清空（含模块），版本号 +1；点「发布补丁」即可回滚");
+};
+/* 模块编辑：添加/更新（按 id 去重）、启停、编辑回填、删除 */
+$("#m-add").onclick = function(){
+  var id = ($("#m-id").value || "").trim();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) { toast("模块 id 只能用字母 / 数字 / - / _（1~40 个字符）"); return; }
+  var js = $("#m-js").value || "";
+  var err = jsSyntaxErr(js);
+  if (err) { toast("模块 JS 语法错误：" + err); return; }
+  var m = normMod({ id: id, name: ($("#m-name").value || "").trim(), on: $("#m-on").checked, js: js,
+    routes: ($("#m-routes").value || "").split(",").map(function(s){ return s.trim(); }).filter(function(s){ return !!s; }),
+    minBuild: Number($("#m-min").value) || 0, maxBuild: Number($("#m-max").value) || 0 });
+  var ix = -1;
+  for (var i = 0; i < hotMods.length; i++) if (hotMods[i].id === id) ix = i;
+  if (ix >= 0) hotMods[ix] = m; else hotMods.push(m);
+  renderHot(); toast("模块 " + id + " 已加入待发布列表（点「发布补丁」才生效）");
+};
+$("#m-new").onclick = function(){ fillModEditor({}); };
+$("#mod-list").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  var i = Number(b.dataset.i), act = b.dataset.mact, m = hotMods[i];
+  if (!m) return;
+  if (act === "del") hotMods.splice(i, 1);
+  else if (act === "toggle") m.on = (m.on === false);
+  else if (act === "edit") { fillModEditor(m); return; }
+  renderHot();
+});
+/* 发布历史：每次发布把整份载荷快照追加进 hot-history.json（保留最近 10 份）。
+   历史写入走与 push 相同的凭据解锁，但失败只静默——它不该拖累发布本身。 */
+async function saveHistory(obj){
+  try {
+    var key = keyValue(); if (!key) return;
+    var tk = CTX_TK || await unlockCred(key);
+    var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
+    var list = [], sha = null;
+    var cur = await fetch(PUSH(HIST_FILE) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                          { headers: head, cache: "no-store" });
+    if (cur.ok) {
+      var info = await cur.json(); sha = info.sha;
+      try { var old = JSON.parse(b64toText(info.content)); if (Array.isArray(old)) list = old; } catch (e) {}
+    }
+    list.unshift({ v: obj.v, note: obj.note || "", updated: obj.updated || today(), payload: obj });
+    list = list.slice(0, 10);
+    var body = { message: "chore(hot): 发布历史 v" + obj.v,
+                 content: b64(JSON.stringify(list, null, 2) + "\n"), branch: BRANCH };
+    if (sha) body.sha = sha;
+    var put = await fetch(PUSH(HIST_FILE), { method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, head),
+      body: JSON.stringify(body) });
+    if (put.ok) { histList = list; renderHist(); }
+  } catch (e) { /* 历史是尽力而为 */ }
+}
+async function loadHistory(){
+  var r = await readJson(HIST_FILE);
+  histList = (r && Array.isArray(r.data)) ? r.data : [];
+  renderHist();
+}
+function renderHist(){
+  var box = $("#hist-list"); if (!box) return;
+  if (!histList.length){
+    box.innerHTML = '<div class="empty">暂无发布历史（发布一次热更新后自动记录）</div>';
+    return;
+  }
+  box.innerHTML = histList.map(function(s, i){
+    var mods = (s.payload && Array.isArray(s.payload.mods)) ? s.payload.mods.length : 0;
+    return '<div class="rule"><span class="ri">' + (i+1) + '</span>'
+      + '<div class="rb"><b>v' + (Number(s.v) || "?") + (s.note ? " · " + escH(s.note) : "") + '</b>'
+      + '<span>' + escH(s.updated || "") + (mods ? " · 含 " + mods + " 个模块" : "") + '</span></div>'
+      + '<div class="ra"><button class="mini" data-hact="back" data-i="' + i + '" title="把这份内容以新版本号重新发布">回滚</button></div></div>';
+  }).join("");
+}
+function fillHotEditor(p){
+  p = p || {};
+  $("#h-css").value = p.css || ""; $("#h-js").value = p.js || "";
+  $("#h-flags").value = JSON.stringify(p.flags || {});
+  $("#h-text").value = JSON.stringify(p.text || {});
+  $("#h-cfg").value = JSON.stringify(p.cfg || {});
+  $("#h-nav").value = JSON.stringify(p.nav || {});
+  $("#h-note").value = p.note || "";
+  $("#h-min").value = p.minBuild || 0; $("#h-max").value = p.maxBuild || 0;
+  hotMods = (Array.isArray(p.mods) ? p.mods : []).map(normMod);
+}
+function rollbackHist(i){
+  var s = histList[i];
+  if (!s || !s.payload) return;
+  if (!window.confirm("把历史 v" + s.v + " 的热更新内容以新版本号重新发布（回滚）？\n\n线上当前版本会被这份历史内容覆盖。")) return;
+  fillHotEditor(s.payload);
+  var live = Number(hot.v) || 0;
+  $("#h-v").value = Math.max(live, Number(s.v) || 0) + 1;
+  renderHot();
+  $("#h-save").click();
+}
+$("#hist-list").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b || b.dataset.hact !== "back") return;
+  rollbackHist(Number(b.dataset.i));
+});
+$("#hist-load").onclick = function(){
+  loadHistory().then(function(){ toast("发布历史已读取（" + histList.length + " 份）"); });
 };
 $("#h-copy").onclick = function(){
   var txt;
@@ -1227,12 +1477,15 @@ var CLOUD_TPL = {
     acts: ["com.tencent.mm.plugin.scanner.ui.BaseScanUI"],
     schemes: ["weixin://scanqrcode", "weixin://dl/scanqrcode"] } } },
   update: { update: {
-    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.33/zhike-5.33.apk"],
+    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.34/zhike-5.34.apk"],
     pages: ["https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#", "https://wwaxc.lanzouq.com/b01i5zis9g"],
     pw: "f3sa" } },
   directory: { quickActions: [
     { name: "校园一码通", kind: "web", app: "浏览器", icon: "码",
-      desc: "学校统一身份认证", url: "https://example.edu.cn/" } ] }
+      desc: "学校统一身份认证", url: "https://example.edu.cn/" } ] },
+  /* v5.34 云控扩展键（顶层标量/开关，合并时直接赋值，见下方合并逻辑） */
+  cloudx: { kbHeight: 760, ocrTimeoutMs: 2500, hotSyncMinutes: 30, diagVisible: true,
+            cxBgHours: 3, watchHours: 3 }
 };
 function cloudSync(){
   var o = {};
@@ -1246,7 +1499,12 @@ document.querySelectorAll("[data-tpl]").forEach(function(b){
   b.addEventListener("click", function(){
     var t = CLOUD_TPL[b.getAttribute("data-tpl")]; if(!t) return;
     var o = {}; try { o = JSON.parse($("#h-cfg").value || "{}") || {}; } catch(e){ o = {}; }
-    Object.keys(t).forEach(function(k){ o[k] = Object.assign({}, o[k] || {}, t[k]); });
+    Object.keys(t).forEach(function(k){
+      var v = t[k];
+      // 对象键浅合并（不覆盖已有子键）；标量/数组键（v5.34 cloudx）直接赋值
+      o[k] = (v && typeof v === "object" && !Array.isArray(v))
+        ? Object.assign({}, o[k] || {}, v) : v;
+    });
     $("#h-cfg").value = JSON.stringify(o, null, 2);
     $("#h-cfg").dispatchEvent(new Event("input"));
     cloudSync();
@@ -1314,6 +1572,7 @@ async function boot(){
     catch (e) { CTX_TK = ""; }
   }
   load();
+  loadHistory();   // v5.34：发布历史顺带读一份（失败静默，面板里可手动重读）
 }
 boot();
 </script>
