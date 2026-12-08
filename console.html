@@ -7,11 +7,19 @@
 <title>知课 · 控制台 v5.44 · 只要密钥</title>
 <meta name="description" content="知课客户端的全局开关、按版本控制策略、界面热更新与密钥签名控制台">
 <style>
+  /* ============ 设计令牌：颜色沿用既有变量；新增字号 / 圆角 / 间距三组阶梯 ============ */
   :root{
     --blue:#1e63d6; --blue-600:#1a56bb; --blue-50:#eef3fe;
     --ink:#131a26; --ink-2:#3c4658; --ink-3:#6b7688; --ink-4:#98a2b3;
     --line:#e6eaf1; --bg:#f5f7fb; --card:#fff;
     --ok:#12a06a; --ok-bg:#e8f7f0; --bad:#d64545; --bad-bg:#fdecec; --warn:#d98324; --warn-bg:#fdf3e6;
+    /* 字号阶梯：页标题 > 分区 > 卡片 > 小节 > 正文 > 提示 > 微字 */
+    --fs-h1:18px; --fs-zone:17px; --fs-card:15px; --fs-sub:13.5px;
+    --fs-body:14px; --fs-tip:12px; --fs-micro:11px;
+    /* 圆角阶梯：大卡片 / 控件与内嵌盒 / 小件 / 微件 */
+    --r-lg:16px; --r-md:12px; --r-sm:8px; --r-xs:6px;
+    /* 间距阶梯 */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:36px;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
   }
@@ -22,52 +30,124 @@
       --line:#243040; --bg:#0e141d; --card:#161e29;
       --ok:#2ec98a; --ok-bg:#10301f; --bad:#f07171; --bad-bg:#3a1818; --warn:#eaa24c; --warn-bg:#35240f;
     }
+    .toast{background:#e8eef6;color:#131a26}
   }
   *{box-sizing:border-box}
   body{
     margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
-    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;
     padding:20px 14px calc(40px + env(safe-area-inset-bottom));
   }
   .wrap{max-width:600px;margin:0 auto}
+  .muted{color:var(--ink-3)}
+  .small{font-size:var(--fs-tip)}
+
+  /* ============ 页头 ============ */
   header{display:flex;align-items:center;gap:10px;margin:4px 2px 18px}
   .logo{
-    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    width:38px;height:38px;border-radius:var(--r-md);display:grid;place-items:center;
     background:linear-gradient(150deg,#1e63d6,#2f7de8);color:#fff;flex:none;
   }
   .logo svg{width:22px;height:22px}
-  h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+  h1{margin:0;font-size:var(--fs-h1);font-weight:700;letter-spacing:-.01em}
   header span{display:block;font-size:12px;color:var(--ink-3);font-weight:400}
+  .badge{font-size:11px;padding:2px 8px;border-radius:var(--r-xs);background:var(--blue-50);color:var(--blue-600);font-weight:600}
+  .verbar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin:-6px 2px 14px;padding:9px 12px;border-radius:var(--r-md);
+    background:var(--blue-50);color:var(--blue-600);font-size:12px;
+  }
+  .verbar b{font-family:var(--mono);font-weight:600}
+  .lnk{
+    border:0;background:transparent;color:var(--blue-600);font:inherit;font-size:12px;
+    font-weight:600;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;
+  }
+
+  /* ============ 标题层级：分区 > 卡片 > 小节，正文相对收敛 ============ */
+  /* 分区标题：17px/700 + 主色左条 + 主色编号，滑动时一眼定位 */
+  .zone{margin:var(--sp-6) 2px 14px;padding-left:14px;border-left:4px solid var(--blue)}
+  .zone h3{margin:0;font-size:var(--fs-zone);font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.35}
+  .zone .znum{color:var(--blue)}
+  .zone p{margin:4px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.6}
+  /* 卡片标题：15px/700 + 下方发丝线，形成统一的卡头带 */
   .card{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
     padding:18px;margin-bottom:14px;
     box-shadow:0 1px 2px rgba(19,26,38,.04),0 8px 24px -18px rgba(19,26,38,.35);
+  }
+  h2{
+    font-size:var(--fs-card);margin:0 0 14px;padding-bottom:10px;font-weight:700;
+    color:var(--ink);letter-spacing:-.01em;border-bottom:1px solid var(--line);
   }
   .card h2{display:flex;align-items:center;gap:8px}
   .num{
     width:21px;height:21px;border-radius:7px;background:var(--blue-50);color:var(--blue-600);
     font-size:11.5px;font-weight:700;display:grid;place-items:center;flex:none;
   }
+  /* 卡内小节标题：13.5px/600 + 主色小竖条，与分区左条同一语言 */
+  .subh{font-size:var(--fs-sub);margin:20px 0 4px;font-weight:600;color:var(--ink)}
+  .subh::before{
+    content:"";display:inline-block;width:3px;height:12px;border-radius:2px;
+    background:var(--blue);margin-right:7px;vertical-align:-1px;
+  }
+  .divider{border-top:1px dashed var(--line);margin:18px 0 2px}
+
+  /* ============ 状态总览：状态行 + 指标条 ============ */
   .st{display:flex;align-items:center;gap:12px}
   .dot{width:12px;height:12px;border-radius:50%;background:var(--ink-4);flex:none}
   .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(18,160,106,.14)}
   .dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(214,69,69,.14)}
   .st b{font-size:19px;font-weight:600;letter-spacing:-.01em}
   .st small{display:block;font-size:12px;color:var(--ink-3);font-weight:400}
-  .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-  .meta div{background:var(--bg);border-radius:11px;padding:10px 12px}
-  .meta em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-4)}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-top:var(--sp-4)}
+  .meta div{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
+  .meta em{display:block;font-style:normal;font-size:var(--fs-micro);letter-spacing:.04em;color:var(--ink-4)}
   .meta b{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ink-2);word-break:break-all}
   .meta b.ok{color:var(--ok)}
   .meta b.bad{color:var(--bad)}
   .meta b.warn{color:var(--warn)}
   @media (max-width:460px){ .meta{grid-template-columns:1fr 1fr} }
-  h2{font-size:13.5px;margin:0 0 12px;font-weight:600;color:var(--ink)}
+
+  /* ============ 表单与按钮（控件高 44px，文字可换行不溢出） ============ */
+  label{display:block;margin-top:14px}
+  label em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-bottom:6px}
+  input,textarea,select{
+    width:100%;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);
+    color:var(--ink);font:inherit;font-size:13.5px;padding:10px 12px;outline:none;
+  }
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+  textarea{min-height:70px;resize:vertical}
+  textarea.code{font-family:var(--mono);font-size:12px;line-height:1.65;min-height:96px}
+  input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-50)}
+  input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--blue);box-shadow:none}
+  input[type=range]:focus{box-shadow:none}
+  .row{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:130px}
+  .btn{
+    flex:1;min-width:130px;min-height:44px;border-radius:var(--r-md);border:1px solid transparent;
+    background:var(--blue);color:#fff;font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:8px 14px;text-align:center;line-height:1.35;white-space:normal;
+  }
+  .btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink-2)}
+  .btn.danger{background:var(--bad)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55}
+  .btn.busy{opacity:.65}
+  .mini{
+    border:1px solid var(--line);background:var(--bg);color:var(--ink-3);border-radius:var(--r-sm);
+    font:inherit;font-size:12px;padding:6px 10px;min-height:32px;cursor:pointer;line-height:1.4;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center;
+  }
+  .mini:hover{color:var(--blue-600);border-color:var(--blue)}
+  .mini.on{background:var(--blue-50);border-color:var(--blue);color:var(--blue-600);font-weight:600}
+  .mini.htab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn:focus-visible,.seg button:focus-visible,.mini:focus-visible{box-shadow:0 0 0 3px var(--blue-50);outline:none}
   .seg{display:flex;gap:8px}
   .seg button{
-    flex:1;height:44px;border-radius:12px;border:1px solid var(--line);
+    flex:1;min-height:44px;border-radius:var(--r-md);border:1px solid var(--line);
     background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:500;
-    cursor:pointer;transition:.16s;
+    cursor:pointer;transition:.16s;padding:8px 6px;line-height:1.35;white-space:normal;
   }
   .seg button.on{background:var(--ok-bg);border-color:transparent;color:var(--ok);font-weight:600}
   .seg button.bad.on{background:var(--bad-bg);color:var(--bad)}
@@ -75,7 +155,7 @@
   /* 一键控制：主操作放大，减少一次「选完再点提交」 */
   .bigseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
   .bigseg button{
-    min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--bg);
+    min-height:64px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--bg);
     color:var(--ink-2);font:inherit;cursor:pointer;padding:12px 10px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     transition:.16s;
@@ -87,93 +167,92 @@
   .bigseg button.stop{background:var(--bad-bg);border-color:transparent}
   .bigseg button.stop b{color:var(--bad)}
   .bigseg button:active{transform:translateY(1px)}
-  label{display:block;margin-top:14px}
-  label em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-bottom:6px}
-  input,textarea,select{
-    width:100%;border:1px solid var(--line);border-radius:11px;background:var(--bg);
-    color:var(--ink);font:inherit;font-size:13.5px;padding:10px 12px;outline:none;
-  }
-  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
-  textarea{min-height:70px;resize:vertical}
-  textarea.code{font-family:var(--mono);font-size:12px;line-height:1.65;min-height:96px}
-  input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-50)}
-  .row{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
-  .row>*{flex:1;min-width:130px}
-  .btn{
-    flex:1;min-width:130px;height:44px;border-radius:12px;border:1px solid transparent;
-    background:var(--blue);color:#fff;font:inherit;font-weight:500;cursor:pointer;
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  }
-  .btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink-2)}
-  .btn.danger{background:var(--bad)}
-  .btn:active{transform:translateY(1px)}
-  .btn:disabled{opacity:.55}
-  .mini{
-    border:1px solid var(--line);background:var(--bg);color:var(--ink-3);border-radius:8px;
-    font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;line-height:1.4;
-  }
-  .mini:hover{color:var(--blue-600);border-color:var(--blue)}
-  .mini.htab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  @media (max-width:400px){ .bigseg{grid-template-columns:1fr} }
+  .checkline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--ink-3)}
+  .checkline input{width:auto;flex:none;accent-color:var(--blue)}
+  .checkline .btn{flex:0 0 auto;min-width:0;min-height:36px;height:36px;padding:0 14px}
+  .checkline a{color:var(--blue-600);text-decoration:underline;text-underline-offset:3px}
+
+  /* ============ 文本与信息盒 ============ */
+  .tip{font-size:var(--fs-tip);color:var(--ink-3);line-height:1.75;margin:10px 0 0}
+  .tip b{color:var(--ink-2)}
+  .tip code,.keyquick code{font-family:var(--mono);font-size:11.5px;color:var(--blue-600);background:var(--blue-50);padding:1px 5px;border-radius:5px}
   pre{
-    margin:12px 0 0;padding:12px 14px;border-radius:11px;background:var(--bg);
+    margin:12px 0 0;padding:12px 14px;border-radius:var(--r-md);background:var(--bg);
     font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--ink-2);
     overflow:auto;white-space:pre-wrap;word-break:break-all;max-height:280px;
   }
-  .tip{font-size:12px;color:var(--ink-3);line-height:1.75;margin:10px 0 0}
-  .tip b{color:var(--ink-2)}
+  .note{
+    margin-top:10px;padding:10px 12px;border-radius:var(--r-md);background:var(--warn-bg);
+    font-size:12px;line-height:1.7;color:var(--ink-2);
+  }
+  .impact{
+    margin-top:10px;padding:11px 13px;border-radius:var(--r-md);background:var(--bg);
+    font-size:12px;line-height:1.8;color:var(--ink-2);
+  }
+  .impact b{color:var(--ink)}
+  .simbox{
+    margin-top:12px;padding:12px 14px;border-radius:var(--r-md);background:var(--blue-50);
+    border:1px solid transparent;font-size:12.5px;line-height:1.7;color:var(--ink-2);
+  }
+  .simbox b{color:var(--blue-600)}
+  .empty{padding:14px;text-align:center;font-size:12px;color:var(--ink-4);background:var(--bg);border-radius:var(--r-md);margin-top:12px}
+  .chip{font-size:11px;padding:2px 7px;border-radius:var(--r-xs);font-weight:600;white-space:nowrap}
+  .chip.allow{background:var(--ok-bg);color:var(--ok)}
+  .chip.block{background:var(--bad-bg);color:var(--bad)}
+  .chip.upgrade{background:var(--warn-bg);color:var(--warn)}
+  .goal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .goal div{background:var(--bg);border-radius:var(--r-md);padding:10px 12px;font-size:12px;color:var(--ink-3);line-height:1.6}
+  .goal b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:2px}
+
+  /* ============ 折叠区 ============ */
   details{margin-top:12px}
   summary{cursor:pointer;font-size:13px;color:var(--ink-3);list-style:none}
   summary::-webkit-details-marker{display:none}
   summary::before{content:"▸ ";color:var(--ink-4)}
   details[open] summary::before{content:"▾ "}
-  .toast{
-    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
-    background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;
-    opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:88vw;text-align:center;
-  }
-  .toast.on{opacity:1;transform:translate(-50%,0)}
-  /* 统一确认层（5.42）：危险操作先讲清后果再执行，替代散落的 window.confirm */
-  .modal{position:fixed;inset:0;background:rgba(9,14,24,.48);display:grid;place-items:center;z-index:30;padding:16px}
-  .modal[hidden]{display:none}
-  .modal-card{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;
-    width:100%;max-width:430px;box-shadow:0 18px 50px -12px rgba(9,14,24,.45);
-  }
-  .modal-card b{font-size:15.5px;font-weight:700}
-  .modal-card p{margin:10px 0 4px;font-size:13px;line-height:1.75;color:var(--ink-2);white-space:pre-line}
-  .badge{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--blue-50);color:var(--blue-600);font-weight:600}
-  .verbar{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-    margin:-6px 2px 14px;padding:9px 12px;border-radius:11px;
-    background:var(--blue-50);color:var(--blue-600);font-size:12px;
-  }
-  .verbar b{font-family:var(--mono);font-weight:600}
-  .lnk{
-    border:0;background:transparent;color:var(--blue-600);font:inherit;font-size:12px;
-    font-weight:600;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;
-  }
+  details.card.fold{padding:0}
+  .foldsum{padding:18px;font-size:var(--fs-card);font-weight:700;color:var(--ink)}
+  details.card.fold[open ] > .foldsum{border-bottom:1px solid var(--line)}
+  details.card.fold > .foldbody{padding:0 18px 18px}
+
+  /* ============ 开关行 / 指南卡 / 文档链接 ============ */
+  .swrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .swrow:last-child{border-bottom:0}
+  .swtxt{flex:1;min-width:0}
+  .swtxt b{display:block;font-size:13.5px;font-weight:600}
+  .swtxt span{display:block;font-size:12px;color:var(--ink-3);line-height:1.55}
+  .sw{position:relative;flex:none;width:48px;height:28px;margin:0;cursor:pointer}
+  .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+  .sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.16s;pointer-events:none}
+  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(19,26,38,.3);transition:.16s}
+  .sw input:checked + i{background:var(--ok)}
+  .sw input:checked + i::after{left:23px}
+  .sw input:focus-visible + i{box-shadow:0 0 0 3px var(--blue-50)}
+  .cred-guide{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;margin-top:14px;background:var(--card-2, rgba(127,150,190,.05))}
+  .cred-guide h3{font-size:14.5px;margin:0 0 6px;font-weight:700;color:var(--ink)}
+  .cred-guide ol{margin:0 0 4px;padding-left:19px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+  .cred-guide ol b{color:var(--ink)}
+  .cred-guide a{color:var(--blue-600);text-decoration:underline;text-underline-offset:3px}
+  .keyquick{display:grid;gap:8px;margin-top:10px}
+  .keyquick div{background:var(--bg);border-radius:var(--r-md);padding:10px 12px}
+  .keyquick b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+  .keyquick span{font-size:12px;color:var(--ink-3);line-height:1.6}
   .doclinks{display:grid;gap:8px}
   .doclinks a{
-    display:block;padding:11px 13px;border:1px solid var(--line);border-radius:11px;
+    display:block;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-md);
     background:var(--bg);color:var(--ink-2);font-size:13px;text-decoration:none;font-weight:500;
     transition:border-color .16s,background .16s;
   }
   .doclinks a:hover{border-color:var(--blue);background:var(--blue-50);color:var(--blue-600)}
-  .keyquick{display:grid;gap:8px;margin-top:10px}
-  .keyquick div{background:var(--bg);border-radius:11px;padding:10px 12px}
-  .keyquick b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
-  .keyquick span{font-size:12px;color:var(--ink-3);line-height:1.6}
-  .keyquick code{font-family:var(--mono);font-size:11.5px;color:var(--blue-600);background:var(--blue-50);padding:1px 5px;border-radius:5px}
-  .checkline{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--ink-3)}
-  .checkline input{width:auto;flex:none;accent-color:var(--blue)}
-  .checkline .btn{flex:0 0 auto;min-width:0;height:36px;padding:0 14px}
-  .btn:focus-visible,.seg button:focus-visible,.mini:focus-visible{box-shadow:0 0 0 3px var(--blue-50);outline:none}
-  @media (max-width:400px){ .bigseg{grid-template-columns:1fr} }
-  .checkline a{color:var(--blue-600);text-decoration:underline;text-underline-offset:3px}
-  /* 版本规则 */
+  .trow{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .trow input{flex:1;min-width:0}
+  .trow .mini{flex:none}
+
+  /* ============ 版本规则 ============ */
   .rules{display:grid;gap:8px;margin-top:12px}
   .rule{
-    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-md);
     background:var(--bg);border:1px solid var(--line);
   }
   .rule .ri{font-family:var(--mono);font-size:11.5px;color:var(--ink-4);flex:none;width:18px}
@@ -181,26 +260,18 @@
   .rule .rb b{display:block;font-size:12.5px;font-weight:600;color:var(--ink)}
   .rule .rb span{display:block;font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rule .ra{display:flex;gap:5px;flex:none}
-  .chip{font-size:11px;padding:2px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
-  .chip.allow{background:var(--ok-bg);color:var(--ok)}
-  .chip.block{background:var(--bad-bg);color:var(--bad)}
-  .chip.upgrade{background:var(--warn-bg);color:var(--warn)}
-  .empty{padding:14px;text-align:center;font-size:12px;color:var(--ink-4);background:var(--bg);border-radius:11px;margin-top:12px}
-  .simbox{
-    margin-top:12px;padding:12px 14px;border-radius:11px;background:var(--blue-50);
-    border:1px solid transparent;font-size:12.5px;line-height:1.7;color:var(--ink-2);
-  }
-  .simbox b{color:var(--blue-600)}
-  .impact{
-    margin-top:10px;padding:11px 13px;border-radius:11px;background:var(--bg);
-    font-size:12px;line-height:1.8;color:var(--ink-2);
-  }
-  .impact b{color:var(--ink)}
-  .goal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-  .goal div{background:var(--bg);border-radius:11px;padding:10px 12px;font-size:12px;color:var(--ink-3);line-height:1.6}
-  .goal b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:2px}
+
+  /* ============ 高级设置里的云控模板（原行内样式改走变量，深色下成立） ============ */
+  #cloud-panel{margin:10px 0 4px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;background:var(--bg)}
+  #cloud-panel > summary{font-weight:600;font-size:13px;color:var(--ink)}
+  .tplrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .tplrow .btn{flex:1 1 28%;min-width:0}
+  #cloud-keys{font-size:11.5px;color:var(--ink-4);margin:6px 0}
+  #cloud-pre{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;font-size:11px;max-height:170px;margin:0}
+
+  /* ============ 用户端预览 / 浮层 ============ */
   .phone{
-    margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);
+    margin-top:12px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg);
     padding:22px 18px;text-align:center;
   }
   .phone i{
@@ -214,60 +285,36 @@
     display:block;margin-top:14px;height:34px;line-height:34px;border-radius:9px;
     background:var(--blue);color:#fff;font-size:12.5px;text-decoration:none;
   }
-  .note{
-    margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);
-    font-size:12px;line-height:1.7;color:var(--ink-2);
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--r-md);font-size:13px;
+    opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:88vw;text-align:center;
   }
-
-  /* 5.42 控制台重组：任务分区标题 + 卡内分隔线 */
-  .zone{margin:28px 2px 12px;padding-left:12px;border-left:3px solid var(--blue)}
-  .zone h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
-  .zone p{margin:3px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.65}
-  .divider{border-top:1px dashed var(--line);margin:18px 0 2px}
-
-  /* 5.36：任务卡片的表单控件（开关行 / 折叠卡 / 文案行 / 滑杆） */
-  .subh{font-size:13px;margin:18px 0 2px;font-weight:600}
-  /* 凭据指南卡（v5.45）：令牌 / 私钥各一张小卡，五件事写齐 */
-  .cred-guide{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;background:var(--card-2, rgba(127,150,190,.05))}
-  .cred-guide h3{font-size:14px;margin:0 0 6px;font-weight:700}
-  .cred-guide ol{margin:0 0 4px;padding-left:19px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
-  .cred-guide ol b{color:var(--ink)}
-  .cred-guide a{color:var(--blue-600);text-decoration:underline;text-underline-offset:3px}
-  .swrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
-  .swrow:last-child{border-bottom:0}
-  .swtxt{flex:1;min-width:0}
-  .swtxt b{display:block;font-size:13.5px;font-weight:600}
-  .swtxt span{display:block;font-size:12px;color:var(--ink-3);line-height:1.55}
-  .sw{position:relative;flex:none;width:48px;height:28px;margin:0;cursor:pointer}
-  .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
-  .sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.16s;pointer-events:none}
-  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(19,26,38,.3);transition:.16s}
-  .sw input:checked + i{background:var(--ok)}
-  .sw input:checked + i::after{left:23px}
-  .sw input:focus-visible + i{box-shadow:0 0 0 3px var(--blue-50)}
-  details.card.fold{padding:0}
-  .foldsum{padding:18px;font-size:14px;font-weight:600;color:var(--ink)}
-  details.card.fold > .foldbody{padding:0 18px 18px}
-  .trow{display:flex;gap:8px;margin-top:10px;align-items:center}
-  .trow input{flex:1;min-width:0}
-  .trow .mini{flex:none}
-  input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--blue);box-shadow:none}
-  input[type=range]:focus{box-shadow:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  /* 统一确认层（5.42）：危险操作先讲清后果再执行，替代散落的 window.confirm */
+  .modal{position:fixed;inset:0;background:rgba(9,14,24,.48);display:grid;place-items:center;z-index:30;padding:16px}
+  .modal[hidden]{display:none}
+  .modal-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;
+    width:100%;max-width:430px;box-shadow:0 18px 50px -12px rgba(9,14,24,.45);
+  }
+  .modal-card b{font-size:16px;font-weight:700}
+  .modal-card p{margin:10px 0 4px;font-size:13px;line-height:1.75;color:var(--ink-2);white-space:pre-line}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <span class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M9 21V11l7 5 7-5v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.44.0</span></h1><span>防止软件被滥用 · 密钥签名 + 发布令牌（粘贴，本设备记住）</span></div>
+    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.44.0</span></h1><span>防止软件被滥用 · 只用密钥发布与控制</span></div>
   </header>
   <div class="verbar">
-    <span>控制台 <b id="ver-foot">v5.44.0</b> · 客户端 <b>全版本</b> · <b>密钥负责签名，发布令牌发布时粘贴</b></span>
+    <span>控制台 <b id="ver-foot">v5.44.0</b> · 客户端 <b>全版本</b></span>
     <button type="button" id="b-refresh" class="lnk" title="绕过 CDN 缓存重新读取最新配置">强制刷新配置</button>
   </div>
 
   <div class="card">
-    <h2>状态总览 · 线上现状</h2>
+    <h2>状态总览</h2>
     <div class="st">
       <i class="dot" id="dot"></i>
       <div><b id="st-title">正在读取…</b><small id="st-sub">连接配置源</small></div>
@@ -286,28 +333,26 @@
   </div>
 
   <details class="card fold" id="guide">
-    <summary class="foldsum">📖 使用说明（先选你想做的事）</summary>
+    <summary class="foldsum">使用说明（先选你想做的事）</summary>
     <div class="foldbody">
       <div class="keyquick">
-        <div><b>📢 发一条公告</b><span>在「三 · 云控与功能开关 → 公告与文案」打开公告开关、写一句话，再到「二 · 热更新补丁」点「发布补丁」。用户下次打开知课就能看到。撤销：关掉公告开关，再发布一次。</span></div>
-        <div><b>🧯 某个功能坏了，先关掉它</b><span>在「三 · 云控与功能开关 → 功能开关」关掉对应开关（熔断）并发布，用户端马上不再显示这个功能。修好后重新打开再发布即可；注意学习通同步、教务监测被关掉后，需要用户在知课的设置里手动重新打开。</span></div>
-        <div><b>⛔ 让所有人暂时用不了</b><span>在「三 · 云控与功能开关 → 应用总开关」点「停止所有用户服务」，最迟 1 分钟覆盖全部在线设备，手机上只会显示「连接不上服务器」。恢复就点「启动所有用户服务」。</span></div>
-        <div><b>🎨 改颜色 / 改一句话</b><span>改外观去「二 · 热更新补丁」填样式补丁；改界面文字去「公告与文案」的文案替换。都不用发新版。</span></div>
-        <div><b>🧩 加一个新功能（不发版）</b><span>去「四 · 功能模块」添加模块，再到「二 · 热更新补丁」发布，只有 v5.34 以上的知课会执行；某个模块出错只影响它自己。</span></div>
-        <div><b>↩️ 发错了</b><span>去「五 · 发布历史」，点某一份的「回滚」，就会把当时的内容以新版本号重新发布出去。</span></div>
-        <div><b>🔑 关于密钥</b><span>发布前先在上方「发布凭据」区备好两样：控制台密钥（勾选「记住」下次不用再填）和签名私钥（每次发布粘贴一次）。发布走网关，不用令牌。密钥在哪看，见最下方「使用说明与密钥位置」。</span></div>
+        <div><b>发一条公告</b><span>在「三 → 公告与文案」写好公告，再到「二 · 热更新补丁」点「发布补丁」。撤销：关掉公告开关，再发布一次。</span></div>
+        <div><b>某个功能坏了，先关掉它</b><span>在「三 → 功能开关」关掉对应开关（熔断＝紧急关停）并发布，用户端马上不再显示。修好后重新打开再发布；注意学习通同步、教务监测关掉后要用户在 App 设置里手动重开。</span></div>
+        <div><b>让所有人暂时用不了</b><span>在「三 → 应用总开关」点「停止所有用户服务」，最迟 1 分钟覆盖全部在线设备，用户端只显示「连接不上服务器」。恢复点「启动所有用户服务」。</span></div>
+        <div><b>改颜色 / 改一句话</b><span>改外观去「二」填样式补丁；改文字去「公告与文案」的文案替换。都不用发新版。</span></div>
+        <div><b>加一个新功能（不发版）</b><span>去「四 · 功能模块」添加模块，再到「二」发布；只有 v5.34 以上会执行，模块出错只停它自己。</span></div>
+        <div><b>发错了</b><span>去「五 · 发布历史」点某一份的「回滚」，用旧内容重新发布即可。</span></div>
+        <div><b>关于密钥</b><span>发布前在「发布凭据」区备好两样：控制台密钥（勾选「记住」下次不用填）和签名私钥（每次发布粘贴一次）。只填密钥，不用令牌。</span></div>
       </div>
-      <p class="tip">「公告与文案」「功能开关」里改的东西，都要到「二 · 热更新补丁」点「发布补丁」才真正生效；发布前那里会列出「本次改动」清单，发布后会弹提示告诉你成功还是失败、失败是什么原因。</p>
+      <p class="tip">记住一条：「公告与文案」「功能开关」的改动，都要到「二 · 热更新补丁」点「发布补丁」才生效。</p>
     </div>
   </details>
 
-  <div class="zone"><h3>发布凭据</h3><p>发布只用密钥，不用令牌：备好控制台密钥和签名私钥，点发布就行，剩下的事网关替你做。签名私钥只存本页内存、关页即失；控制台密钥勾选「记住」后才存这台设备。</p></div>
+  <div class="zone"><h3>发布凭据</h3><p>只填密钥就能发布：控制台密钥与签名私钥都备在这张卡里。</p></div>
 
   <div class="card" id="card-cred">
-    <h2>发布凭据（发布前先备好）</h2>
-    <p class="tip" style="margin:0 0 4px">发布只用两把密钥：<b>控制台密钥</b>给发布内容签名（证明「是管理员发的」）；
-      <b>签名私钥</b>给热更新补丁签名，并向网关证明这次发布是你本人。把文件写进仓库的令牌在网关服务器里，
-      你不用看、不用填。发布方式默认走网关；网关不可用时可切到应急通道（令牌直连，在高级设置里）。</p>
+    <h2>发布凭据</h2>
+    <p class="tip" style="margin:0 0 4px"><b>控制台密钥</b>管内容签名，<b>签名私钥</b>管补丁签名与网关发布；写仓库的令牌在服务器里，你不用管。发布方式默认「自动」，网关不可用时自动切应急通道。</p>
     <div class="checkline">
       <span id="gw-state" class="muted small">网关状态：检查中…</span>
       <span class="muted small">发布方式：</span>
@@ -323,30 +368,31 @@
       <a href="https://github.com/PWHbut/zk-guard/blob/main/KEY.md" target="_blank" rel="noopener">密钥是什么 / 放哪 / 怎么用 →</a>
     </div>
     <div class="note">
-      <b>密钥填一次就行</b>：勾选「记住」后存在这台设备里，下次打开不用再填。
-      控制台密钥请存进你自己的密码管理器；忘了可从私有仓库 <code>PWHbut/zhike</code> 的历史版本里找回——
-      别人就算打开这个页面，没有密钥也发不了任何指令。
+      <b>密钥填一次就行</b>：勾选「记住」后存这台设备，下次不用再填；请另存一份到密码管理器，忘了可从私有仓库 <code>PWHbut/zhike</code> 的历史版本找回。
     </div>
     <div class="cred-guide" id="guide-privkey">
       <h3>签名私钥（你唯一要保管的东西）</h3>
-      <ol>
-        <li><b>这是什么</b>：一把钥匙。每次发布都用它证明「是我本人」——发补丁、走网关发布，都靠它。</li>
-        <li><b>在哪生成</b>：点下面「生成新密钥对」，就在这页生成，不经过任何人。生成后把页面显示的<b>公钥</b>发给开发方装进 App；装好后下面会标「已就绪」。</li>
-        <li><b>填在哪</b>：生成时自动填好；以后每次发布，把你备份的私钥粘回这个框就行。</li>
-        <li><b>怎么保管</b>：只存你自己的离线备份（密码管理器或 U 盘），<b>不要发给任何人</b>。这页关掉就忘掉它，不替你存。</li>
-        <li><b>丢了 / 泄了怎么办</b>：点「生成新密钥对」换一把新的，把新公钥发开发方换上，旧的立刻作废。</li>
-      </ol>
+      <details>
+        <summary>怎么生成 / 保管 / 丢失怎么办</summary>
+        <ol>
+          <li><b>这是什么</b>：证明「是我本人发布」的钥匙，发补丁、走网关发布都靠它。</li>
+          <li><b>在哪生成</b>：点下面「生成新密钥对」，就在本页生成。把显示的<b>公钥</b>发给开发方装进 App，装好后会标「已就绪」。</li>
+          <li><b>填在哪</b>：生成时自动填好；以后每次发布，把备份的私钥粘回这个框。</li>
+          <li><b>怎么保管</b>：只存离线备份（密码管理器或 U 盘），<b>不要发给任何人</b>；本页关掉即忘，不替你存。</li>
+          <li><b>丢了 / 泄了怎么办</b>：点「生成新密钥对」换新的，把新公钥发开发方换上，旧的立刻作废。</li>
+        </ol>
+      </details>
       <label><em>签名私钥（粘贴到这里；只存本页内存，关页即失）</em><textarea id="h-privkey" class="code" placeholder='{"kty":"EC","crv":"P-256","x":"…","y":"…","d":"…"}'></textarea></label>
       <div class="row">
         <button class="btn ghost" id="h-genkey" type="button">生成新密钥对</button>
         <span class="tip" id="h-pubkey" style="align-self:center">尚无密钥对</span>
         <span class="tip" id="h-pubstate" style="align-self:center">尚未填写私钥</span>
       </div>
-      <p class="tip">没填私钥：网关发布发不了，补丁也不会带签名（新版客户端只认签名过的脚本补丁）。</p>
+      <p class="tip">没填私钥：走不了网关发布，补丁也不带签名（新版只认签名过的脚本补丁）。</p>
     </div>
   </div>
 
-  <div class="zone"><h3>发布向导（推荐主路径）</h3><p>发版一条线走完：填版本与说明 → 核对线上安装包 → 自动校验 → 发布。安装包本身仍由发布脚本推送上线；向导先核对它是否就位，版本对不上当场拦下并说清差在哪。原有各区分散入口都保留，向导只是把它们串起来。</p></div>
+  <div class="zone"><h3>发布向导</h3><p>发版推荐走这里：填版本 → 核对安装包 → 自动校验 → 发布，一条线走完。</p></div>
 
   <div class="card" id="wz-card">
     <h2>发布向导</h2>
@@ -379,7 +425,7 @@
 
   <div class="card" id="pf-card">
     <h2>发布前预检（只读演练）</h2>
-    <p class="tip" style="margin:0">不发布、先演练：一键检查版本口径一致性、latest.json 将被客户端读到的内容、控制台版本锚点、签名材料是否就位，出一张预检单。<b>全部只读，不写任何线上数据。</b></p>
+    <p class="tip" style="margin:0">先演练一遍：检查版本口径、线上安装包与签名材料是否就位。<b>全部只读，不写任何线上数据。</b></p>
     <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pf-run" style="flex:1;min-width:140px">一键预检</button></div>
     <div id="pf-list"><p class="tip" style="margin:6px 0 0">尚未预检。</p></div>
     <details style="margin-top:8px">
@@ -388,13 +434,12 @@
     </details>
   </div>
 
-  <div class="zone"><h3>一 · 发布新版</h3><p>新版安装包由发布脚本推送上线，控制台不负责传包；这一区管上线后的版本门槛：哪些老版本必须更新、哪些可以继续用。</p></div>
+  <div class="zone"><h3><span class="znum">一</span> · 发布新版</h3><p>管版本门槛：哪些老版本必须更新才能用（安装包由发布脚本上线）。</p></div>
 
   <div class="card">
-    <h2>版本门槛（最低可用版本 / 强制更新）</h2>
+    <h2>版本门槛（最低可用版本）</h2>
     <p class="tip" style="margin:0">
-      让太旧的版本<b>必须更新</b>才能用：选一个最低可用版本，低于它的客户端会被拦住并要求更新。
-      日常停用 / 恢复用「三 · 云控与功能开关」区的应用总开关就够了；这里是给「老版本有严重问题」准备的。
+      选一个最低可用版本，低于它的客户端<b>必须更新</b>才能用。这里只给「老版本有严重问题」时用；日常停用请用「三」区的应用总开关。
     </p>
     <p class="tip" id="mv-online">线上最新版：读取中…</p>
     <div class="row">
@@ -405,15 +450,12 @@
     </div>
     <p class="tip" id="mv-now">当前生效：读取中…</p>
     <p class="tip">
-      低于所选版本的客户端会弹出<b>无法关闭</b>的提示「请更新至最新版本，否则无法继续使用」；它及之后的版本照常可用。
-      选「不限制」即可恢复所有版本可用。<b>v5.6 及更早</b>客户端读不懂版本规则，启用限制后会被整体停用。
+      低于所选版本会弹<b>无法关闭</b>的更新提示；选「不限制」恢复全部可用。注意：<b>v5.6 及更早</b>版本读不懂规则，启用后会被整体停用。
     </p>
     <details>
       <summary>按版本精细控制（规则编辑器）</summary>
       <p class="tip" style="margin:8px 0 0">
-        规则按<b>版本码区间</b>匹配，数组里靠前的优先；没命中任何规则就走<b>默认策略</b>。
-        把默认策略设成「停用」，再给当前版本加一条「放行」，之后发布的任何新版本都会自动落入停用——
-        <b>控制台不用跟着升级</b>。开区间（最高版本填 0）可直接覆盖未来版本。
+        规则按<b>版本码区间</b>匹配，靠前的优先；没命中就走<b>默认策略</b>。最高版本填 0 ＝覆盖未来所有新版本，控制台不用跟着升级。
       </p>
       <div class="row">
         <label style="margin:0"><em>选版本（自动填区间）</em>
@@ -467,16 +509,16 @@
           <button class="btn ghost" id="b-open">在 GitHub 查看</button>
         </div>
       </details>
-      <p class="tip">「强制更新」会弹出<b>无法取消</b>的更新提示，必须升级后才能使用，并提供下载入口；其余两种模式保持原有表现。</p>
+      <p class="tip">「强制更新」会弹<b>无法取消</b>的更新提示，必须升级才能继续用。</p>
     </details>
   </div>
 
-  <div class="zone"><h3>二 · 热更新补丁</h3><p>不发新版，直接给已安装的设备下发样式、文案与小功能；「三 · 云控与功能开关」区里改的东西，也在这里统一发布。</p></div>
+  <div class="zone"><h3><span class="znum">二</span> · 热更新补丁</h3><p>不发新版，给已安装的设备换外观、加小功能；「三」区的改动也在这里一起发布。</p></div>
 
   <div class="card" id="card-hot">
-    <h2>热更新补丁（统一在这里发布）</h2>
+    <h2>热更新补丁</h2>
     <p class="tip" style="margin:0 0 4px">
-      不改包、不发版，直接给已安装的设备换外观或加小功能。「公告与文案」「功能开关」里改的东西，也在这里点一次「发布补丁」一起生效。
+      不改包、不发版，直接下发到已安装的设备；「三」区改的公告与开关也在这里点「发布补丁」一起生效。
     </p>
     <div class="goal">
       <div><b>样式补丁</b>间距、配色、字号、显隐</div>
@@ -496,7 +538,7 @@
       <label style="flex:1;min-width:150px;margin:0"><em>灰度放量（%）：先给一部分设备生效，稳定了再拉满到 100</em><input id="h-gray" type="number" min="0" max="100" step="5" value="100"></label>
       <span id="h-gray-badge" class="chip allow" style="margin-bottom:10px">全量发布</span>
     </div>
-    <p class="tip">灰度按设备稳定分桶，同一台设备结果恒定；未命中的设备只收到样式 / 文案，脚本、模块与开关改动不生效。功能模块还能单独设放量（在「四 · 功能模块」里）。</p>
+    <p class="tip">灰度按设备分桶，同一台设备结果恒定；未命中的设备只收到样式与文案。功能模块可在「四」里单独设放量。</p>
     <div class="impact" id="hot-diff"><b>本次改动</b>：正在读取线上现状…</div>
     <div class="row">
       <button class="btn" id="h-save">发布补丁</button>
@@ -504,29 +546,27 @@
       <button class="btn ghost" id="h-copy">复制热更新 JSON</button>
     </div>
     <div id="hot-size" class="tip" style="margin-top:2px">载荷大小：—</div>
-    <p class="tip">发布成功会弹提示并显示节点同步进度；客户端最迟下次启动时生效。发布前会自动检查 JS 语法与 JSON 格式，写错了会拦下来并告诉你错在哪。</p>
-    <p class="tip">补丁签名私钥（auth3）已移到上方「发布凭据」区统一填写；没填私钥的补丁不带 auth3，未签名补丁在新版客户端只能改样式 / 文案，脚本与模块不会执行。</p>
+    <p class="tip">发布后客户端最迟下次启动生效；发布前自动查语法与格式，错了会拦下。签名私钥在上方「发布凭据」区填写，没填的补丁只能改样式与文案。</p>
     <details><summary>查看补丁 JSON（发布时实际写出的内容）</summary><pre id="h-preview">—</pre></details>
   </div>
 
-  <div class="zone"><h3>三 · 云控与功能开关</h3><p>线上实时控制：全局停用 / 恢复、公告与文案、功能熔断与默认参数。总开关按下即发布；公告与功能开关改完，要去「二 · 热更新补丁」点「发布补丁」才生效。</p></div>
+  <div class="zone"><h3><span class="znum">三</span> · 云控与功能开关</h3><p>实时控制所有客户端：总开关、公告文案、功能开关与参数。总开关按下即发布，其余改完去「二」点「发布补丁」生效。</p></div>
 
   <div class="card">
-    <h2>应用总开关（所有版本）</h2>
+    <h2>应用总开关</h2>
     <p class="tip" style="margin:0">
-      让所有人的知课<b>全部能用</b>或<b>全部停用</b>。两个按钮按下即发布，不用再点别的。
-      控制台只用来防止软件被滥用：不做用户管理、不收集任何数据、不影响本机已缓存的内容。
+      让所有人的知课<b>全部能用</b>或<b>全部停用</b>，按下即发布。控制台只防滥用：不收集数据，不动本机缓存。
     </p>
     <div class="bigseg">
       <button type="button" id="b-on" class="go"><b>启动所有用户服务</b><small>全部放行 · 需密钥签名</small></button>
       <button type="button" id="b-off" class="stop"><b>停止所有用户服务</b><small>所有版本停用 · 需密钥签名</small></button>
     </div>
-    <p class="tip">发布凭据（控制台密钥、发布令牌）在上方「发布凭据」区填写；填好后回到这里点按钮即可，发布时会自动带上签名。</p>
+    <p class="tip">发布前先在上方「发布凭据」区备好密钥，点按钮时自动带上签名。</p>
     <details>
       <summary>可选：停用原因（仅自己记录，不会显示给用户）</summary>
       <label><em>说明</em><textarea id="i-reason" placeholder="例如：服务维护中，预计今晚恢复。"></textarea></label>
     </details>
-    <p class="tip">停用期间 App 只显示「连接不上服务器」，与一次普通网络故障没有区别；恢复后自动回到正常界面。最迟 1 分钟覆盖在线设备。</p>
+    <p class="tip">停用期间 App 只显示「连接不上服务器」，恢复后自动正常；最迟 1 分钟覆盖在线设备。</p>
   </div>
 
   <div class="card" id="card-notice">
@@ -567,7 +607,7 @@
       </div>
     </div>
     <h3 class="subh">界面文案替换</h3>
-    <p class="tip" style="margin:0">想改知课里某句话的措辞：一行填一处——左边是这句话的「位置」（页面选择器），右边是新文字。不确定位置就不要用这一项。</p>
+    <p class="tip" style="margin:0">改知课里某句话的措辞：一行填一处——左边是「位置」（页面选择器），右边是新文字。不确定位置就不要用。</p>
     <div id="text-rows"></div>
     <div class="row"><button type="button" class="btn ghost" id="text-add">＋ 再加一条</button></div>
   </div>
@@ -576,7 +616,7 @@
     <h2>功能开关</h2>
     <p class="tip" style="margin:0">哪个功能出问题，先在这里熔断它，用户端就不再显示；修好再打开。改完同样去 <a href="#card-hot" class="lnk" style="font-size:12.5px">二 · 热更新补丁</a> 点「发布补丁」才真正生效。</p>
     <h3 class="subh" style="margin-top:14px">功能熔断（紧急关停）</h3>
-    <p class="tip" style="margin:0">熔断 = 紧急关停某个功能。关掉某个开关时会先弹确认，把关掉的后果讲清楚；确认后还要发布补丁才对用户端生效。熔断只能关、不能远程打开用户自己关掉的功能：这里恢复开启后，用户端也只是「不再被云端拦着」，各功能仍以用户在 App 里的开关为准。</p>
+    <p class="tip" style="margin:0">熔断＝紧急关停某个功能。关掉时先弹确认讲清后果，发布补丁后才对用户端生效；熔断只能关——恢复后也只是不再被云端拦着，用户本地开关为准。</p>
     <h3 class="subh">学习通</h3>
     <div class="swrow">
       <div class="swtxt"><b>学习通（全部）</b><span>关掉后：知课里所有学习通入口消失，后台同步也一并停</span></div>
@@ -655,7 +695,7 @@
       <label class="sw"><input type="checkbox" id="f-diag"><i></i></label>
     </div>
     <h3 class="subh">运营参数（云控下发 · 客户端自动钳制到合法区间）</h3>
-    <p class="tip" style="margin:0">留空 = 不下发（用 App 默认）。两个「间隔」是默认值口径：用户在 App 里手动改过的不会被覆盖。填了越界的值也没关系：客户端会钳制到区间边界并在诊断页记一笔，不会把功能搞坏。</p>
+    <p class="tip" style="margin:0">留空＝用 App 默认；用户在 App 里改过的不会被覆盖。越界值会被自动钳制到合法区间，不会把功能搞坏。</p>
     <div class="row">
       <label style="margin:0"><em>学习通后台同步间隔（小时 · 1~24）</em>
         <input id="f-cx-hours" type="number" min="1" max="24" step="1" placeholder="不设置（默认 3）">
@@ -687,13 +727,12 @@
     </div>
   </div>
 
-  <div class="zone"><h3>四 · 功能模块</h3><p>不用发版就能上线的小功能，单独启停、互不影响；添加后去「二 · 热更新补丁」点「发布补丁」发布。</p></div>
+  <div class="zone"><h3><span class="znum">四</span> · 功能模块</h3><p>不用发版上线小功能，单独启停、互不影响；添加后去「二」发布。</p></div>
 
   <div class="card" id="card-mods">
     <h2>功能模块</h2>
     <p class="tip" style="margin:0">
-      模块 = 不用发新版就能上线的小功能，只有 <b>v5.34 以上</b>的知课会执行。每个模块可单独启停，
-      某个模块代码出错只会停它自己，不影响 App 打开。改完去「二 · 热更新补丁」点「发布补丁」生效。
+      模块只在 <b>v5.34 以上</b>执行，可单独启停；某个模块出错只停它自己，不影响 App 打开。改完去「二」点「发布补丁」生效。
     </p>
     <div id="mod-panel">
       <div id="mod-list"></div>
@@ -724,12 +763,12 @@
     </div>
   </div>
 
-  <div class="zone"><h3>五 · 发布历史</h3><p>每次热更新发布的存档：整份补丁、配置（cfg）与开关（flags）都留痕并带改动摘要；发错了可整份回滚，也可只回滚配置或开关。</p></div>
+  <div class="zone"><h3><span class="znum">五</span> · 发布历史</h3><p>每次发布的存档；发错了可整份回滚，也可只回滚配置或开关。</p></div>
 
   <div class="card" id="card-hist">
     <h2>发布历史与回滚</h2>
     <div id="hist-panel">
-      <p class="tip" style="margin:0">每次发布热更新都会自动存一份快照：最近 10 份存整份载荷（可整份回滚），更早的只存配置与开关（仍可单独回滚配置 / 开关）。每份都带改动摘要，按类型分 tab 查看。<b>回滚</b>就是用某一份旧快照覆盖当前线上内容。</p>
+      <p class="tip" style="margin:0">每次发布自动存快照（最近 10 份存整份、更早只存配置与开关），带改动摘要。<b>回滚</b>＝用旧快照覆盖当前线上内容。</p>
       <div class="row" id="hist-tabs" style="gap:6px;margin:10px 0 4px">
         <button type="button" class="mini htab on" data-htab="all">全部</button>
         <button type="button" class="mini htab" data-htab="patch">补丁</button>
@@ -742,21 +781,20 @@
   </div>
 
   <details class="card fold" id="card-adv">
-    <summary class="foldsum">⚙ 高级设置（原始数据 · 云控模板 · 签名说明）</summary>
+    <summary class="foldsum">高级设置（原始数据与说明）</summary>
     <div class="foldbody">
       <p class="tip" style="margin:0">
-        这里是「公告与文案」「功能开关」两张卡背后的<b>原始数据</b>。表单里改的内容会自动同步到这里；在这里直接改、发布时也照样生效。
-        <b>看不懂就不要动这里</b>，日常操作用前面的卡片就够了。
+        这里是前面卡片背后的<b>原始数据</b>，改表单会自动同步到这里。<b>看不懂就不要动</b>，日常用卡片就够了。
       </p>
       <div class="cred-guide" id="guide-token">
         <h3>应急发布通道（网关不可用时才用，平时不用）</h3>
-        <p class="tip" style="margin:0 0 6px">正常发布走网关、只填密钥，这里的令牌直连只是备用：先在「发布凭据」区把发布方式切到「应急（令牌直连）」，再用下面这张卡。网关恢复后切回去即可。</p>
+        <p class="tip" style="margin:0 0 6px">正常发布只填密钥；这里是备用通道：先在「发布凭据」区把发布方式切到「应急」，再用这张卡。</p>
         <ol>
           <li><b>这是什么</b>：代表你 GitHub 账号的发布通行证，应急通道靠它把文件直接写进仓库完成发布。</li>
-          <li><b>去哪弄</b>：在 <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">GitHub 令牌设置页（github.com/settings/tokens）</a>生成：选「Tokens (classic)」新建，勾选 <b>repo</b> 权限即可（只需能读写 PWHbut/zk-guard 与 PWHbut/zhike 两仓）；或用细粒度令牌（Fine-grained）只授权这两个仓库的 Contents 读写。生成后只显示一次，立刻复制。</li>
+          <li><b>去哪弄</b>：在 <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">GitHub 令牌设置页</a>新建「Tokens (classic)」，勾 <b>repo</b> 权限（能读写 zk-guard 与 zhike 两仓即可）。生成后只显示一次，立刻复制。</li>
           <li><b>填在哪</b>：就填在下方输入框，粘贴一次即可。</li>
-          <li><b>存在哪</b>：默认记住在本设备浏览器的本地存储（localStorage），后续打开自动就绪；勾「仅本次会话」则只存 sessionStorage。它绝不进仓库、安装包或任何下发文件。</li>
-          <li><b>丢了 / 泄了怎么办</b>：去同一设置页把旧令牌 <b>Revoke（吊销）</b>后重新生成，再回这里粘贴新的；泄漏的旧令牌一旦吊销立即失效。</li>
+          <li><b>存在哪</b>：默认记住在本设备浏览器（localStorage），打开自动就绪；勾「仅本次会话」则只存 sessionStorage。绝不进仓库与安装包。</li>
+          <li><b>丢了 / 泄了怎么办</b>：去同一设置页把旧令牌 <b>Revoke（吊销）</b>后重新生成，再回这里粘贴新的。</li>
         </ol>
         <label><em>发布令牌（应急通道专用；填一次记住在本设备浏览器）</em>
           <input id="i-token" type="password" autocomplete="off" placeholder="ghp_… / github_pat_…">
@@ -776,17 +814,15 @@
       <label><em>文案替换（JSON：{"选择器":"新文本"}，与「公告与文案」卡的文案行是同一份）</em><textarea id="h-text" class="code" placeholder='{"#crumb":"当前位置"}'></textarea></label>
       <label><em>通用配置（JSON：合并进 window.__zkCfg，「公告与文案」「功能开关」两张卡的表单是它的遥控器）</em><textarea id="h-cfg" class="code" placeholder='{"examcd":false,"kpiCount":4}'>{}</textarea></label>
       <label><em>导航布局（JSON：order/hide/rename/disabled）</em><textarea id="h-nav" class="code" placeholder='{"hide":["cet"],"rename":{"kb":"课表V2"}}'></textarea></label>
-      <details id="cloud-panel" style="margin:10px 0 4px;border:1px solid var(--line,#e3e8f0);border-radius:10px;padding:10px 12px;background:var(--bg,#fafbfe)">
-        <summary style="cursor:pointer;font-weight:600;font-size:13px">☁ 云控模板（一键把示例合并进「通用配置」）</summary>
-        <p class="tip" style="margin:8px 0;line-height:1.7">
-          点模板按钮会把示例<b>合并</b>进上方「通用配置」，不会覆盖你已填好的其它键。常用键：
-          <b>notice</b> 首页公告条、<b>features</b> 功能开关（quickLinks / inAppUpdate）、<b>schemes</b> 一键直达链、
-          <b>update</b> 应用内下载源与主备下载页、<b>quickActions / quickGroups</b> 目录与动作表、
-          <b>kbHeight</b> 课表高度、<b>ocrTimeoutMs</b> 验证码识别超时、<b>hotSyncMinutes</b> 热更新拉取间隔、
-          <b>diagVisible</b> 诊断入口显隐、<b>cxBgHours / watchHours</b> 默认同步间隔。
-          这些键在「公告与文案」「功能开关」卡里都有对应的开关和表单，一般不用到这里手写。
+      <details id="cloud-panel">
+        <summary>云控模板（一键把示例合并进「通用配置」）</summary>
+        <p class="tip" style="margin:8px 0">
+          点模板会把示例<b>合并</b>进上方「通用配置」，不覆盖已有键。常用键：
+          <b>notice</b> 公告条、<b>features</b> 功能开关、<b>schemes</b> 直达链、<b>update</b> 下载源、
+          <b>kbHeight</b> 课表高度、<b>ocrTimeoutMs</b> 识别超时、<b>hotSyncMinutes</b> 热更新间隔、
+          <b>diagVisible</b> 诊断入口、<b>cxBgHours / watchHours</b> 同步间隔。这些键在前面的卡片里都有开关，一般不用手写。
         </p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">
+        <div class="tplrow">
           <button type="button" class="btn ghost" data-tpl="notice">＋ 首页公告条</button>
           <button type="button" class="btn ghost" data-tpl="features">＋ 功能开关</button>
           <button type="button" class="btn ghost" data-tpl="schemes">＋ 扫码直达链</button>
@@ -794,24 +830,18 @@
           <button type="button" class="btn ghost" data-tpl="directory">＋ 综合目录动作</button>
           <button type="button" class="btn ghost" data-tpl="cloudx">＋ 云控扩展（v5.34）</button>
         </div>
-        <div id="cloud-keys" style="font-size:11.5px;color:var(--ink-4,#7b8494);margin:6px 0">当前云控键：—</div>
-        <pre id="cloud-pre" style="background:#f6f8fc;border:1px solid #e3e8f0;border-radius:8px;padding:10px;font-size:11px;max-height:170px;overflow:auto;margin:0;white-space:pre-wrap">{}</pre>
+        <div id="cloud-keys">当前云控键：—</div>
+        <pre id="cloud-pre">{}</pre>
       </details>
-      <p class="tip"><b>签名是怎么回事</b>：配置文件放在公开仓库里，谁都能看、理论上谁都能改；所以发布时页面会用你的密钥给内容加上签名，
-        客户端验不过签名就当没看见，防止别人乱改搞破坏。你不用管细节，只要发布时填了密钥即可。
-        两代签名并存：<b>auth</b> 是老公式（覆盖基础补丁，老客户端验它），<b>auth2</b> 覆盖全部字段含模块（新客户端执行模块前验它）；
-        老客户端不认识模块字段，会直接忽略，不受影响。热更新补丁还有第三代 <b>auth3</b>：非对称签名——私钥只在「发布凭据」区由你粘贴保管，
-        客户端只内置公钥验章，公钥被扒走也伪造不出补丁。</p>
-      <p class="tip"><b>发布凭据是怎么回事</b>：正常发布走<b>网关</b>——控制台用你的签名私钥给请求签名，
-        网关验签后用它服务端保管的令牌把文件写进仓库，你全程不接触令牌。只有网关不可用时才用上方这张应急卡：
-        把发布方式切到「应急（令牌直连）」，再把 GitHub 令牌粘贴到应急卡的框里直连发布。
-        令牌默认只保存在你这台设备的浏览器本地存储里（localStorage），绝不进仓库、安装包或任何下发文件，应急卡里可随时一键清除。
-        <b>不要在公共或他人设备上保存令牌</b>：那种场合请勾「仅本次会话」，或用完立即点「清除令牌」。
-        （旧版随包分发的加密凭据文件 cred.json 已于 v5.42 移出仓库，令牌须按已轮换处理。）</p>
+      <details>
+        <summary>签名与发布凭据的原理（可选读）</summary>
+        <p class="tip"><b>签名</b>：配置放在公开仓库，谁都能改；所以发布时用你的密钥给内容签名，客户端验不过就当没看见。现有三代：<b>auth / auth2</b> 是对称签名（auth 覆盖基础内容、auth2 覆盖全部字段含模块），<b>auth3</b> 是非对称签名——私钥只在你手里，客户端只内置公钥验章，扒走公钥也伪造不出补丁。</p>
+        <p class="tip"><b>发布凭据</b>：正常发布只填密钥，写仓库的令牌由网关服务器保管，你不接触；网关不可用时才用上方应急卡直连发布。应急令牌只存本设备浏览器，可随时清除；<b>不要在公共或他人设备上保存</b>，那种场合勾「仅本次会话」。</p>
+      </details>
     </div>
   </details>
 
-  <div class="zone"><h3>参考与说明</h3><p>用户端会看到什么、指令怎么生效、文档与密钥位置、发布后如何验证效果。</p></div>
+  <div class="zone"><h3>参考与说明</h3><p>用户端看到什么、怎么生效、密钥在哪、如何验证效果。</p></div>
 
   <div class="card">
     <h2>用户端会看到什么</h2>
@@ -824,34 +854,29 @@
       <span>请检查网络后重试。如果网络正常，可能是服务正在维护，稍后再试。</span>
       <u>重试</u>
     </div>
-    <p class="tip">默认「停用」只有这一段：没有「已暂停」「权限受限」之类的字样，不出现版本号，也不显示原因。只有显式选择「强制更新」或触发最低版本限制，才会显示无法关闭的更新提示。</p>
+    <p class="tip">停用时用户端只有这一段：不显示原因与版本号。只有「强制更新」或版本门槛才会弹无法关闭的更新提示。</p>
   </div>
 
   <div class="card">
     <h2>怎么生效 · 兼容性</h2>
     <p class="tip">
-      · App 启动时、回到前台时、以及每 <b>1 分钟</b>读一次 <b>guard.json</b>（取不到时退避到 3 / 9 / 27 分钟）；<br>
-      · 状态切换最迟 <b>1 分钟</b>覆盖全部在线设备；<br>
-      · 控制指令必须带<b>密钥签名</b>（<code>auth</code> 旧公式 + <code>authV2</code> 整份策略），否则客户端忽略；<br>
-      · 读不到配置时一律<b>按可用处理</b>，不会因为断网把所有人挡在外面；<br>
-      · <b>v5.6 及更早客户端</b>只认全局开关（<code>enabled</code>），仍能被「停止 / 恢复所有用户」控制，但读不懂按版本规则；<br>
-      · <b>v5.7 及以后客户端</b>支持按版本码区间精确控制；再往后的新版本由默认策略与开区间规则自动覆盖，控制台无需改动；<br>
-      · 控制台与客户端都从 <b>4 个源并发读取并取最新</b>，避免某个 CDN 缓存旧值；<br>
-      · 若页面版本号不是 <b id="ver-note">v5.44.0</b>，说明浏览器缓存了旧页面，强制刷新即可。
+      · App 启动、回到前台、以及每 <b>1 分钟</b>读一次 <b>guard.json</b>；状态切换最迟 <b>1 分钟</b>覆盖全部在线设备；<br>
+      · 指令必须带<b>密钥签名</b>才生效；读不到配置时一律<b>按可用处理</b>，不会因断网把人挡在外面；<br>
+      · <b>v5.6 及更早</b>只认全局开关；<b>v5.7 及以后</b>支持按版本码区间控制，未来新版本由默认策略自动覆盖，控制台无需改动；<br>
+      · 若页面版本号不是 <b id="ver-note">v5.44.0</b>，是浏览器缓存了旧页面，强制刷新即可。
     </p>
   </div>
 
   <div class="card">
     <h2>使用说明与密钥位置</h2>
     <p class="tip" style="margin:0 0 10px">
-      完整操作步骤、密钥是什么 / 存放在哪里 / 如何使用与轮换、版本控制协议字段说明、常见故障排查，都写在仓库文档里。
-      <b>明文密钥只放在私有源码仓库，公开仓库只有哈希与位置说明。</b>
+      操作步骤、密钥位置与轮换、协议字段、故障排查都在仓库文档里。<b>明文密钥只放私有仓库，公开仓库只有哈希。</b>
     </p>
     <div class="doclinks">
-      <a href="https://github.com/PWHbut/zk-guard/blob/main/KEY.md" target="_blank" rel="noopener">🔑 密钥是什么 · 存放位置 · 使用与轮换</a>
-      <a href="https://github.com/PWHbut/zk-guard/blob/main/POLICY.md" target="_blank" rel="noopener">🧩 版本控制协议（字段、优先级、兼容矩阵）</a>
-      <a href="https://github.com/PWHbut/zk-guard/blob/main/GUIDE.md" target="_blank" rel="noopener">📖 控制台使用说明（详细）</a>
-      <a href="https://github.com/PWHbut/zhike/blob/c138559/CONSOLE_KEY.txt" target="_blank" rel="noopener">🔒 明文密钥（私有仓库，仅仓库所有者可见）</a>
+      <a href="https://github.com/PWHbut/zk-guard/blob/main/KEY.md" target="_blank" rel="noopener">密钥是什么 · 存放位置 · 使用与轮换</a>
+      <a href="https://github.com/PWHbut/zk-guard/blob/main/POLICY.md" target="_blank" rel="noopener">版本控制协议（字段、优先级、兼容矩阵）</a>
+      <a href="https://github.com/PWHbut/zk-guard/blob/main/GUIDE.md" target="_blank" rel="noopener">控制台使用说明（详细）</a>
+      <a href="https://github.com/PWHbut/zhike/blob/c138559/CONSOLE_KEY.txt" target="_blank" rel="noopener">明文密钥（私有仓库，仅仓库所有者可见）</a>
     </div>
     <details style="margin-top:12px">
       <summary>密钥放在哪（速览）</summary>
@@ -865,7 +890,7 @@
   </div>
 
   <div class="card">
-    <p class="tip"><b>两把密钥，就能控制所有客户端：</b>填入控制台密钥、粘贴签名私钥后直接点「停止 / 启动」按钮。页面用密钥签名、经网关把指令发布到 <code>guard.json</code> 并刷新 CDN，回读校验通过才算成功，客户端最长 1 分钟内进入不可用 / 恢复正常状态。<b>不用令牌、不用手动提交；网关不可用时可在高级设置里切应急通道，缺失材料会明确报错</b>。</p>
+    <p class="tip"><b>两把密钥，就能控制所有客户端：</b>填好密钥后点「停止 / 启动」，指令签名发布到 <code>guard.json</code>，回读校验通过才算成功，最长 1 分钟生效。<b>不用令牌、不用手动提交。</b></p>
     <div class="row" style="margin-top:10px">
       <button type="button" id="b-verify" class="btn ghost">验证控制效果</button>
       <span id="verify-out" class="muted small">读取线上 guard.json，确认客户端当前是否不可用</span>
