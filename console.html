@@ -324,7 +324,7 @@
     </div>
     <div class="note">
       <b>密钥填一次就行</b>：勾选「记住」后存在这台设备里，下次打开不用再填。
-      密钥明文只放在<b>私有仓库</b> <code>PWHbut/zhike</code> 的 <code>CONSOLE_KEY.txt</code> 里，公开仓库只有它的哈希——
+      控制台密钥请存进你自己的密码管理器；忘了可从私有仓库 <code>PWHbut/zhike</code> 的历史版本里找回——
       别人就算打开这个页面，没有密钥也发不了任何指令。
     </div>
     <div class="cred-guide" id="guide-privkey">
@@ -851,12 +851,12 @@
       <a href="https://github.com/PWHbut/zk-guard/blob/main/KEY.md" target="_blank" rel="noopener">🔑 密钥是什么 · 存放位置 · 使用与轮换</a>
       <a href="https://github.com/PWHbut/zk-guard/blob/main/POLICY.md" target="_blank" rel="noopener">🧩 版本控制协议（字段、优先级、兼容矩阵）</a>
       <a href="https://github.com/PWHbut/zk-guard/blob/main/GUIDE.md" target="_blank" rel="noopener">📖 控制台使用说明（详细）</a>
-      <a href="https://github.com/PWHbut/zhike/blob/main/CONSOLE_KEY.txt" target="_blank" rel="noopener">🔒 明文密钥（私有仓库，仅仓库所有者可见）</a>
+      <a href="https://github.com/PWHbut/zhike/blob/c138559/CONSOLE_KEY.txt" target="_blank" rel="noopener">🔒 明文密钥（私有仓库，仅仓库所有者可见）</a>
     </div>
     <details style="margin-top:12px">
       <summary>密钥放在哪（速览）</summary>
       <div class="keyquick">
-        <div><b>① 明文密钥</b><span>私有仓库 <code>PWHbut/zhike</code> → <code>CONSOLE_KEY.txt</code>；本机 <code>/workspace/CONSOLE_KEY.txt</code>；建议再存一份到密码管理器</span></div>
+        <div><b>① 控制台密钥</b><span>存你自己的密码管理器；忘了可从私有仓库 <code>PWHbut/zhike</code> 的历史版本（CONSOLE_KEY.txt）里找回</span></div>
         <div><b>② 密钥哈希</b><span>本公开仓库 <code>key.json</code> 的 <code>hash</code>，仅供控制台校验输入是否正确，单向不可逆</span></div>
         <div><b>③ 验签常量</b><span>客户端私有源码里内置的 <code>GUARD_SECRET</code>，值＝①，用来校验控制指令签名</span></div>
         <div><b>④ 指令签名</b><span><code>guard.json</code> 里的 <code>auth</code>（旧客户端）与 <code>authV2</code>（新客户端），只有摘要，没有密钥</span></div>
@@ -992,7 +992,7 @@ async function guardHealth(){
   }
   if (!GATEWAY_URL){
     if (PUB_MODE === "auto"){
-      el.textContent = "当前发布方式：本机令牌（填一次自动记住，之后发布什么都不用填）";
+      el.textContent = "当前发布方式：只填密钥即可发布（不用令牌）";
       el.style.color = "";
     } else {
       el.textContent = "网关未部署：先用应急通道发布（高级设置里切换），或部署网关后把地址填进控制台";
@@ -1482,14 +1482,44 @@ function notePub(name, ok, label){
     el.className = ok ? "ok" : "bad";
   } catch (e) {}
 }
+/* 密钥解锁发布材料：cred.json 是用「控制台密钥」加密过的发布凭据，
+   操作员只填密钥就能发布，全程不接触令牌。解出的令牌只存本页内存，
+   不写入任何存储。密钥不对 → 解不开 → 明确报错，绝不假成功。 */
+var _credCache = "";
+async function unlockCred(){
+  if (_credCache) return _credCache;
+  var key = keyValue();
+  if (!key) return "";
+  try {
+    var r = await readJson("cred.json");
+    var c = r && r.data;
+    if (!c || !c.data || !c.salt || !c.iv) return "";
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(key),
+                                             "PBKDF2", false, ["deriveKey"]);
+    var k = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64d(c.salt), iterations: 100000, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(c.iv) }, k, b64d(c.data));
+    _credCache = new TextDecoder().decode(pt).trim();
+    return _credCache;
+  } catch (e) { return ""; }
+}
 async function publishToken(){
   if (CTX_TK) return CTX_TK;
-  var t = tokenValue();   /* 内存未命中时依次看输入框与本机存储（localStorage / sessionStorage） */
-  if (!t) throw new Error("未填写发布令牌：请在上方「发布令牌」框粘贴 GitHub 令牌（填一次，本设备自动记住）");
-  CTX_TK = t;
-  storeToken(t);          /* 按凭据区勾选落盘：默认记住在本设备，勾「仅本次会话」则只存会话 */
-  tkStateSync();
-  return t;
+  var t = tokenValue();   /* 本机存过的令牌（应急通道）优先 */
+  if (t) {
+    CTX_TK = t;
+    storeToken(t);          /* 按凭据区勾选落盘：默认记住在本设备，勾「仅本次会话」则只存会话 */
+    tkStateSync();
+    return t;
+  }
+  var t2 = await unlockCred();   /* 只填密钥：用控制台密钥解锁发布材料 */
+  if (t2) {
+    CTX_TK = t2;
+    setChannel("发布通道：密钥已解锁 · 可发布", true);
+    return t2;
+  }
+  throw new Error("发布材料解不开：请确认上方控制台密钥填写正确");
 }
 function b64d(s){
   var bin = atob(String(s || "").replace(/\s/g, "")), u = new Uint8Array(bin.length);
@@ -1505,10 +1535,10 @@ async function initChannel(){
   if (pubMode() === "auto"){
     guardHealth();
     if (await gatewayUsable()) return true;
-    var hasA = !!tokenValue();
-    setChannel(hasA ? "令牌已就绪 · 可发布" : "填入发布令牌后即可发布（填一次，本设备自动记住）", hasA);
+    var hasK = !!keyValue() || !!tokenValue();
+    setChannel(hasK ? "密钥已就绪 · 可发布" : "填入控制台密钥后即可发布", hasK);
     tkStateSync();
-    return hasA;
+    return hasK;
   }
   var has = !!tokenValue();
   setChannel(has ? "令牌已就绪 · 可发布" : "填入发布令牌后即可发布（填一次，本设备自动记住）", has);
