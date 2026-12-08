@@ -70,11 +70,17 @@
         "https://wwaxc.lanzouq.com/b01i5zis9g"
       ],
       "pw": "f3sa"
+    },
+    "notice": {
+      "text": "hi",
+      "tone": "info",
+      "dismiss": true
     }
   },
   "note": "自愈：修复 v7 空 nav 压扁的抽屉图标与校园服务同名；不再带 nav/text，杜绝再次触发",
-  "updated": "2026-11-10 02:04",
+  "updated": "2026-12-08 10:35",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "3cf0e9b7bacbf7b42898dfd94367ce8617c5a6f832127cd832d95dd5dc505a74"
+  "auth": "a118533c2bd85fc1289fdb10d37822081f429fcb3b72ae7772c53deb2cc6e219",
+  "auth2": "21b80033b9614d715cf6068bd6481f95b6ac02efe01d2a9fa68d382fc726de95"
 }
