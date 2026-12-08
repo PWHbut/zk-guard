@@ -1,20 +1,20 @@
 {
   "enabled": false,
-  "minBuild": 77,
+  "minBuild": 76,
   "reason": "",
-  "updated": "2026-12-08 16:14",
-  "rev": 1796717648,
+  "updated": "2026-12-08 16:15",
+  "rev": 1796717716,
   "default": "block",
   "rules": [
     {
       "minBuild": 0,
-      "maxBuild": 76,
+      "maxBuild": 75,
       "mode": "upgrade",
       "reason": "",
       "label": "低于最低版本 → 强制更新（无法取消）"
     },
     {
-      "minBuild": 77,
+      "minBuild": 76,
       "maxBuild": 0,
       "mode": "allow",
       "reason": "",
@@ -22,6 +22,6 @@
     }
   ],
   "consoleVer": "5.44.0",
-  "auth": "a4ae895615cabae6c76f3ea5bf0fdb98899a14b64dee0f9e52d6e1c44995e9dd",
-  "authV2": "1027d4c8ba4046042006525ee986c1deeab27c5985d03b51ecb6c8335fad5d25"
+  "auth": "09c16b339b09366afe75c7a1dfd9bea98c3240bda4859bc7cd53b0ef11f8bb65",
+  "authV2": "6efa41aaba07d484792df191d466ac21f7755cbb39d2412d9f09872b2a204996"
 }
