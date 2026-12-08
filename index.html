@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>知课 · 控制台 v5.43 · 只要密钥</title>
+<title>知课 · 控制台 v5.44 · 只要密钥</title>
 <meta name="description" content="知课客户端的全局开关、按版本控制策略、界面热更新与密钥签名控制台">
 <style>
   :root{
@@ -113,6 +113,7 @@
     font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;line-height:1.4;
   }
   .mini:hover{color:var(--blue-600);border-color:var(--blue)}
+  .mini.htab.on{background:var(--blue);border-color:var(--blue);color:#fff}
   pre{
     margin:12px 0 0;padding:12px 14px;border-radius:11px;background:var(--bg);
     font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--ink-2);
@@ -226,6 +227,12 @@
 
   /* 5.36：任务卡片的表单控件（开关行 / 折叠卡 / 文案行 / 滑杆） */
   .subh{font-size:13px;margin:18px 0 2px;font-weight:600}
+  /* 凭据指南卡（v5.45）：令牌 / 私钥各一张小卡，五件事写齐 */
+  .cred-guide{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;background:var(--card-2, rgba(127,150,190,.05))}
+  .cred-guide h3{font-size:14px;margin:0 0 6px;font-weight:700}
+  .cred-guide ol{margin:0 0 4px;padding-left:19px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+  .cred-guide ol b{color:var(--ink)}
+  .cred-guide a{color:var(--blue-600);text-decoration:underline;text-underline-offset:3px}
   .swrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
   .swrow:last-child{border-bottom:0}
   .swtxt{flex:1;min-width:0}
@@ -252,10 +259,10 @@
 <div class="wrap">
   <header>
     <span class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M9 21V11l7 5 7-5v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.43.0</span></h1><span>防止软件被滥用 · 密钥签名 + 发布令牌（粘贴，不保存）</span></div>
+    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.44.0</span></h1><span>防止软件被滥用 · 密钥签名 + 发布令牌（粘贴，本设备记住）</span></div>
   </header>
   <div class="verbar">
-    <span>控制台 <b id="ver-foot">v5.43.0</b> · 客户端 <b>全版本</b> · <b>密钥负责签名，发布令牌发布时粘贴</b></span>
+    <span>控制台 <b id="ver-foot">v5.44.0</b> · 客户端 <b>全版本</b> · <b>密钥负责签名，发布令牌发布时粘贴</b></span>
     <button type="button" id="b-refresh" class="lnk" title="绕过 CDN 缓存重新读取最新配置">强制刷新配置</button>
   </div>
 
@@ -288,46 +295,96 @@
         <div><b>🎨 改颜色 / 改一句话</b><span>改外观去「二 · 热更新补丁」填样式补丁；改界面文字去「公告与文案」的文案替换。都不用发新版。</span></div>
         <div><b>🧩 加一个新功能（不发版）</b><span>去「四 · 功能模块」添加模块，再到「二 · 热更新补丁」发布，只有 v5.34 以上的知课会执行；某个模块出错只影响它自己。</span></div>
         <div><b>↩️ 发错了</b><span>去「五 · 发布历史」，点某一份的「回滚」，就会把当时的内容以新版本号重新发布出去。</span></div>
-        <div><b>🔑 关于密钥</b><span>发布前先在上方「发布凭据」区备好三样：控制台密钥（勾选「记住」下次不用再填）、发布令牌、补丁签名私钥。密钥在哪看，见最下方「使用说明与密钥位置」。</span></div>
+        <div><b>🔑 关于密钥</b><span>发布前先在上方「发布凭据」区备好两样：控制台密钥（勾选「记住」下次不用再填）和签名私钥（每次发布粘贴一次）。发布走网关，不用令牌。密钥在哪看，见最下方「使用说明与密钥位置」。</span></div>
       </div>
       <p class="tip">「公告与文案」「功能开关」里改的东西，都要到「二 · 热更新补丁」点「发布补丁」才真正生效；发布前那里会列出「本次改动」清单，发布后会弹提示告诉你成功还是失败、失败是什么原因。</p>
     </div>
   </details>
 
-  <div class="zone"><h3>发布凭据</h3><p>发布任何东西之前先备好这三样。发布令牌与补丁签名私钥只存本页内存、关页即失；控制台密钥勾选「记住」后才存这台设备。</p></div>
+  <div class="zone"><h3>发布凭据</h3><p>发布只用密钥，不用令牌：备好控制台密钥和签名私钥，点发布就行，剩下的事网关替你做。签名私钥只存本页内存、关页即失；控制台密钥勾选「记住」后才存这台设备。</p></div>
 
   <div class="card" id="card-cred">
     <h2>发布凭据（发布前先备好）</h2>
-    <p class="tip" style="margin:0 0 4px">三样凭据各管一件事、互不通用：<b>控制台密钥</b>给发布内容签名（证明「是管理员发的」）；
-      <b>发布令牌</b>把文件写进仓库（真正执行发布）；<b>补丁签名私钥</b>给热更新补丁做 auth3 非对称签名。
-      发布总开关 / 版本策略需要密钥 + 令牌；发布热更新补丁时，有私钥才带 auth3。</p>
+    <p class="tip" style="margin:0 0 4px">发布只用两把密钥：<b>控制台密钥</b>给发布内容签名（证明「是管理员发的」）；
+      <b>签名私钥</b>给热更新补丁签名，并向网关证明这次发布是你本人。把文件写进仓库的令牌在网关服务器里，
+      你不用看、不用填。发布方式默认走网关；网关不可用时可切到应急通道（令牌直连，在高级设置里）。</p>
+    <div class="checkline">
+      <span id="gw-state" class="muted small">网关状态：检查中…</span>
+      <span class="muted small">发布方式：</span>
+      <button type="button" class="mini on" id="pm-gw">网关（只填密钥）</button>
+      <button type="button" class="mini" id="pm-tk">应急（令牌直连）</button>
+    </div>
     <label><em>控制台密钥（发布任何东西都要先填它；填一次并勾选记住即可）</em>
       <input id="i-key" type="password" autocomplete="off" placeholder="zk-ctrl-…">
-    </label>
-    <label><em>发布令牌（GitHub 令牌，发布时粘贴；只存本页内存，不保存、关页即失）</em>
-      <input id="i-token" type="password" autocomplete="off" placeholder="ghp_… / github_pat_…">
     </label>
     <div class="checkline">
       <input type="checkbox" id="i-remember" checked><label for="i-remember" style="margin:0">在这台设备记住密钥</label>
       <a href="https://github.com/PWHbut/zk-guard/blob/main/KEY.md" target="_blank" rel="noopener">密钥是什么 / 放哪 / 怎么用 →</a>
-    </div>
-    <div class="checkline">
-      <span id="link-status" class="muted small">发布通道：填入发布令牌后即可发布（仅存本页内存）</span>
-      <button type="button" id="b-link" class="btn">检查发布通道</button>
     </div>
     <div class="note">
       <b>密钥填一次就行</b>：勾选「记住」后存在这台设备里，下次打开不用再填。
       密钥明文只放在<b>私有仓库</b> <code>PWHbut/zhike</code> 的 <code>CONSOLE_KEY.txt</code> 里，公开仓库只有它的哈希——
       别人就算打开这个页面，没有密钥也发不了任何指令。
     </div>
-    <div class="divider"></div>
-    <h3 class="subh">补丁签名私钥（auth3 · 非对称签名）</h3>
-    <label><em>补丁签名私钥（auth3 · ECDSA P-256 的 JWK，只存本页内存、关页即失；不填则不带 auth3）</em><textarea id="h-privkey" class="code" placeholder='{"kty":"EC","crv":"P-256","x":"…","y":"…","d":"…"}'></textarea></label>
-    <div class="row">
-      <button class="btn ghost" id="h-genkey" type="button">生成新密钥对</button>
-      <span class="tip" id="h-pubkey" style="align-self:center">尚无密钥对</span>
+    <div class="cred-guide" id="guide-privkey">
+      <h3>签名私钥（你唯一要保管的东西）</h3>
+      <ol>
+        <li><b>这是什么</b>：一把钥匙。每次发布都用它证明「是我本人」——发补丁、走网关发布，都靠它。</li>
+        <li><b>在哪生成</b>：点下面「生成新密钥对」，就在这页生成，不经过任何人。生成后把页面显示的<b>公钥</b>发给开发方装进 App；装好后下面会标「已就绪」。</li>
+        <li><b>填在哪</b>：生成时自动填好；以后每次发布，把你备份的私钥粘回这个框就行。</li>
+        <li><b>怎么保管</b>：只存你自己的离线备份（密码管理器或 U 盘），<b>不要发给任何人</b>。这页关掉就忘掉它，不替你存。</li>
+        <li><b>丢了 / 泄了怎么办</b>：点「生成新密钥对」换一把新的，把新公钥发开发方换上，旧的立刻作废。</li>
+      </ol>
+      <label><em>签名私钥（粘贴到这里；只存本页内存，关页即失）</em><textarea id="h-privkey" class="code" placeholder='{"kty":"EC","crv":"P-256","x":"…","y":"…","d":"…"}'></textarea></label>
+      <div class="row">
+        <button class="btn ghost" id="h-genkey" type="button">生成新密钥对</button>
+        <span class="tip" id="h-pubkey" style="align-self:center">尚无密钥对</span>
+        <span class="tip" id="h-pubstate" style="align-self:center">尚未填写私钥</span>
+      </div>
+      <p class="tip">没填私钥：网关发布发不了，补丁也不会带签名（新版客户端只认签名过的脚本补丁）。</p>
     </div>
-    <p class="tip">auth3 是非对称签名：私钥只在你这里保管，客户端只内置公钥验签，公钥被提取也伪造不了。没填私钥发布的补丁<b>不带 auth3</b>（预览 JSON 里也没有，属正常）——过渡期内新版客户端仍认 auth/auth2，但要注意：<b>未签名补丁在新版客户端只能改样式/文案，脚本与模块不会执行</b>。启用 auth3：点「生成新密钥对」，把私钥 JWK 自己存好，并把页面显示的公钥发给开发方内置进客户端后，再用该私钥发布。</p>
+  </div>
+
+  <div class="zone"><h3>发布向导（推荐主路径）</h3><p>发版一条线走完：填版本与说明 → 核对线上安装包 → 自动校验 → 发布。安装包本身仍由发布脚本推送上线；向导先核对它是否就位，版本对不上当场拦下并说清差在哪。原有各区分散入口都保留，向导只是把它们串起来。</p></div>
+
+  <div class="card" id="wz-card">
+    <h2>发布向导</h2>
+    <p class="tip" style="margin:0"><b>第 1 步 · 版本与说明</b></p>
+    <div class="row">
+      <label style="margin:0;flex:1;min-width:180px"><em>目标版本</em><select id="wz-ver"></select></label>
+      <label style="margin:0;flex:2;min-width:220px"><em>版本说明（选「随版本发布公告」时用作公告文案）</em><input id="wz-note" placeholder="例如：知课新版已发布，本次更新：……"></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>随版本发布公告</b><span>把版本说明挂到用户首页公告条（走下方公告区的同一条发布通道）</span></div>
+      <label class="sw"><input type="checkbox" id="wz-notice-on"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>同时设置最低可用版本</b><span>低于所选版本的用户必须更新才能继续用（走下方版本门槛的同一条发布通道）</span></div>
+      <label class="sw"><input type="checkbox" id="wz-gate-on"><i></i></label>
+    </div>
+    <div class="row">
+      <label style="margin:0;flex:1;min-width:200px"><em>最低可用版本（勾上项后生效）</em><select id="wz-gate-ver"></select></label>
+    </div>
+    <p class="tip" style="margin:14px 0 0"><b>第 2 步 · 线上安装包核对</b></p>
+    <p class="tip" id="wz-pkg" style="margin:4px 0 0">点下方「校验」后，这里会显示线上安装包（latest.json）与目标版本是否一致。</p>
+    <p class="tip" style="margin:14px 0 0"><b>第 3 步 · 自动校验</b>（版本口径 / 完整性清单 / 控制台锚点 / 签名材料，全只读）</p>
+    <div id="wz-checks"><p class="tip" style="margin:4px 0 0">尚未校验。</p></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn ghost" id="wz-run" style="flex:1;min-width:140px">校验（只读）</button>
+      <button type="button" class="btn" id="wz-publish" style="flex:1;min-width:140px" disabled>第 4 步 · 发布</button>
+    </div>
+    <p class="tip" id="wz-msg"></p>
+  </div>
+
+  <div class="card" id="pf-card">
+    <h2>发布前预检（只读演练）</h2>
+    <p class="tip" style="margin:0">不发布、先演练：一键检查版本口径一致性、latest.json 将被客户端读到的内容、控制台版本锚点、签名材料是否就位，出一张预检单。<b>全部只读，不写任何线上数据。</b></p>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pf-run" style="flex:1;min-width:140px">一键预检</button></div>
+    <div id="pf-list"><p class="tip" style="margin:6px 0 0">尚未预检。</p></div>
+    <details style="margin-top:8px">
+      <summary>latest.json 预览（客户端将读到的原文）</summary>
+      <pre id="pf-latest" style="white-space:pre-wrap;word-break:break-all">尚未预检</pre>
+    </details>
   </div>
 
   <div class="zone"><h3>一 · 发布新版</h3><p>新版安装包由发布脚本推送上线，控制台不负责传包；这一区管上线后的版本门槛：哪些老版本必须更新、哪些可以继续用。</p></div>
@@ -434,6 +491,11 @@
       <label style="flex:1;min-width:150px;margin:0"><em>最低客户端版本码（0 不限）</em><input id="h-min" type="number" min="0" value="0"></label>
       <label style="flex:1;min-width:150px;margin:0"><em>最高客户端版本码（0 不限）</em><input id="h-max" type="number" min="0" value="0"></label>
     </div>
+    <div class="row" style="gap:10px;align-items:flex-end">
+      <label style="flex:1;min-width:150px;margin:0"><em>灰度放量（%）：先给一部分设备生效，稳定了再拉满到 100</em><input id="h-gray" type="number" min="0" max="100" step="5" value="100"></label>
+      <span id="h-gray-badge" class="chip allow" style="margin-bottom:10px">全量发布</span>
+    </div>
+    <p class="tip">灰度按设备稳定分桶，同一台设备结果恒定；未命中的设备只收到样式 / 文案，脚本、模块与开关改动不生效。功能模块还能单独设放量（在「四 · 功能模块」里）。</p>
     <div class="impact" id="hot-diff"><b>本次改动</b>：正在读取线上现状…</div>
     <div class="row">
       <button class="btn" id="h-save">发布补丁</button>
@@ -476,6 +538,13 @@
     <div id="notice-fields">
       <label><em>公告内容（一句话即可）</em><input id="f-notice-text" placeholder="例如：12 月 20 日开放选课，记得提前选课"></label>
       <div class="row">
+        <label style="margin:0"><em>公告级别</em>
+          <select id="f-notice-level">
+            <option value="info">普通（首页一条公告）</option>
+            <option value="important">重要（加粗描边，更醒目）</option>
+            <option value="maint">维护（弹维护页 + 暂停联网刷新，本地缓存照常看）</option>
+          </select>
+        </label>
         <label style="margin:0"><em>公告颜色</em>
           <select id="f-notice-tone">
             <option value="info">蓝色（普通通知）</option>
@@ -483,6 +552,13 @@
             <option value="ok">绿色（好消息）</option>
           </select>
         </label>
+      </div>
+      <div class="row">
+        <label style="margin:0"><em>展示开始时间（留空 = 立即展示）</em><input id="f-notice-from" type="datetime-local"></label>
+        <label style="margin:0"><em>展示结束时间（留空 = 长期有效）</em><input id="f-notice-to" type="datetime-local"></label>
+      </div>
+      <p class="tip" id="f-notice-state" style="margin:0">展示状态：—</p>
+      <div class="row">
         <label style="margin:0"><em>点公告打开的链接（可留空）</em><input id="f-notice-link" placeholder="https://…"></label>
       </div>
       <div class="checkline">
@@ -499,22 +575,70 @@
     <h2>功能开关</h2>
     <p class="tip" style="margin:0">哪个功能出问题，先在这里熔断它，用户端就不再显示；修好再打开。改完同样去 <a href="#card-hot" class="lnk" style="font-size:12.5px">二 · 热更新补丁</a> 点「发布补丁」才真正生效。</p>
     <h3 class="subh" style="margin-top:14px">功能熔断（紧急关停）</h3>
-    <p class="tip" style="margin:0">熔断 = 紧急关停某个功能。关掉某个开关时会先弹确认，把关掉的后果讲清楚；确认后还要发布补丁才对用户端生效。</p>
+    <p class="tip" style="margin:0">熔断 = 紧急关停某个功能。关掉某个开关时会先弹确认，把关掉的后果讲清楚；确认后还要发布补丁才对用户端生效。熔断只能关、不能远程打开用户自己关掉的功能：这里恢复开启后，用户端也只是「不再被云端拦着」，各功能仍以用户在 App 里的开关为准。</p>
+    <h3 class="subh">学习通</h3>
     <div class="swrow">
-      <div class="swtxt"><b>学习通</b><span>关掉后：知课里所有学习通入口消失，后台同步也一并停</span></div>
+      <div class="swtxt"><b>学习通（全部）</b><span>关掉后：知课里所有学习通入口消失，后台同步也一并停</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-cx"><i></i></label>
     </div>
     <div class="swrow">
-      <div class="swtxt"><b>教务变动监测</b><span>关掉后：出分 / 调课的后台监测与通知停用</span></div>
-      <label class="sw"><input type="checkbox" id="f-kill-watch"><i></i></label>
+      <div class="swtxt"><b>作业中心</b><span>关掉后：学习通「作业」入口消失，其它学习通页面不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-cxwork"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>学习通考试</b><span>关掉后：学习通「考试」入口消失</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-cxexam"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>通知 / 课程动态</b><span>关掉后：学习通「通知」入口消失</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-cxnotice"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>课件资料</b><span>关掉后：学习通「资料」入口消失，已下载到本机的文件不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-cxres"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>课程绑定</b><span>关掉后：学习通「课程绑定」入口消失，已绑定的关系保留</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-cxbind"><i></i></label>
     </div>
     <div class="swrow">
       <div class="swtxt"><b>知课内作答</b><span>关掉后：作业旁边的「作答」入口消失（本来也需要用户自己在设置里开启 + 每次确认）</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-submit"><i></i></label>
     </div>
     <div class="swrow">
+      <div class="swtxt"><b>作业实况通知</b><span>关掉后：新作业 / 临近截止的实况通知卡停用，普通截止提醒不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-cxlive"><i></i></label>
+    </div>
+    <h3 class="subh">教务</h3>
+    <div class="swrow">
+      <div class="swtxt"><b>教务变动监测</b><span>关掉后：出分 / 调课的后台监测与通知停用</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-watch"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>培养计划</b><span>关掉后：培养计划入口消失，课表 / 成绩不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-plan"><i></i></label>
+    </div>
+    <div class="swrow">
       <div class="swtxt"><b>空闲教室</b><span>关掉后：空闲教室查询入口消失</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-free"><i></i></label>
+    </div>
+    <h3 class="subh">通知</h3>
+    <div class="swrow">
+      <div class="swtxt"><b>实况通知（课程进度）</b><span>关掉后：上课进度实况卡停用，课前提醒不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-livenote"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>课间休息显示</b><span>关掉后：连堂课的实况通知回到整块连续计时，不再单列课间</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-livebreak"><i></i></label>
+    </div>
+    <h3 class="subh">其他</h3>
+    <div class="swrow">
+      <div class="swtxt"><b>验证码 OCR 自动登录</b><span>关掉后：登录时验证码不再自动识别，全部手输</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-ocr"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>桌面小部件</b><span>关掉后：不能再添加桌面小部件（已添加的由系统管理，App 无法远程删除）</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-widgets"><i></i></label>
     </div>
     <h3 class="subh">其它常用开关</h3>
     <div class="swrow">
@@ -529,49 +653,27 @@
       <div class="swtxt"><b>诊断入口</b><span>设置里的「诊断」页面，出问题排查时才用</span></div>
       <label class="sw"><input type="checkbox" id="f-diag"><i></i></label>
     </div>
-    <h3 class="subh">默认参数（只影响没在 App 里手动改过的用户）</h3>
+    <h3 class="subh">运营参数（云控下发 · 客户端自动钳制到合法区间）</h3>
+    <p class="tip" style="margin:0">留空 = 不下发（用 App 默认）。两个「间隔」是默认值口径：用户在 App 里手动改过的不会被覆盖。填了越界的值也没关系：客户端会钳制到区间边界并在诊断页记一笔，不会把功能搞坏。</p>
     <div class="row">
-      <label style="margin:0"><em>学习通后台同步 · 默认间隔</em>
-        <select id="f-cx-hours">
-          <option value="">不设置（用 App 默认 3 小时）</option>
-          <option value="1">每 1 小时</option>
-          <option value="2">每 2 小时</option>
-          <option value="3">每 3 小时</option>
-          <option value="6">每 6 小时</option>
-          <option value="12">每 12 小时</option>
-          <option value="24">每 24 小时</option>
-        </select>
+      <label style="margin:0"><em>学习通后台同步间隔（小时 · 1~24）</em>
+        <input id="f-cx-hours" type="number" min="1" max="24" step="1" placeholder="不设置（默认 3）">
       </label>
-      <label style="margin:0"><em>教务监测检查 · 默认间隔</em>
-        <select id="f-watch-hours">
-          <option value="">不设置（用 App 默认 3 小时）</option>
-          <option value="1">每 1 小时</option>
-          <option value="2">每 2 小时</option>
-          <option value="3">每 3 小时</option>
-          <option value="6">每 6 小时</option>
-          <option value="12">每 12 小时</option>
-          <option value="24">每 24 小时</option>
-        </select>
+      <label style="margin:0"><em>教务监测检查间隔（小时 · 1~24）</em>
+        <input id="f-watch-hours" type="number" min="1" max="24" step="1" placeholder="不设置（默认 3）">
       </label>
     </div>
     <div class="row">
-      <label style="margin:0"><em>验证码识别 · 最长等待</em>
-        <select id="f-ocr">
-          <option value="">不设置（默认 2.5 秒）</option>
-          <option value="1500">1.5 秒（更快，准头略降）</option>
-          <option value="2500">2.5 秒</option>
-          <option value="4000">4 秒（更稳，登录略慢）</option>
-          <option value="6000">6 秒</option>
-        </select>
+      <label style="margin:0"><em>验证码识别最长等待（毫秒 · 800~8000）</em>
+        <input id="f-ocr" type="number" min="800" max="8000" step="100" placeholder="不设置（默认 2500）">
       </label>
-      <label style="margin:0"><em>热更新自动检查</em>
-        <select id="f-hotsync">
-          <option value="">不设置（只在打开 App 时检查）</option>
-          <option value="0">关闭自动检查</option>
-          <option value="15">每 15 分钟</option>
-          <option value="30">每 30 分钟</option>
-          <option value="60">每 60 分钟</option>
-        </select>
+      <label style="margin:0"><em>热更新自动检查间隔（分钟 · 0~240，0 = 只在打开 App 时）</em>
+        <input id="f-hotsync" type="number" min="0" max="240" step="5" placeholder="不设置">
+      </label>
+    </div>
+    <div class="row">
+      <label style="margin:0"><em>作业提醒提前量（小时，逗号分隔 · 每档 0.25~168，最多 6 档）</em>
+        <input id="f-remind-hours" placeholder="不设置（默认 72,24,4,1）">
       </label>
     </div>
     <div class="swrow">
@@ -604,6 +706,7 @@
           <label style="flex:2;min-width:150px;margin:0"><em>只在这些页面生效（逗号分隔，留空 = 不限）</em><input id="m-routes" placeholder="home,kb"></label>
           <label style="flex:1;min-width:110px;margin:0"><em>最低版本码（0 不限）</em><input id="m-min" type="number" min="0" value="0"></label>
           <label style="flex:1;min-width:110px;margin:0"><em>最高版本码（0 不限）</em><input id="m-max" type="number" min="0" value="0"></label>
+          <label style="flex:1;min-width:110px;margin:0"><em>灰度放量 %（100 全量）</em><input id="m-pct" type="number" min="0" max="100" value="100"></label>
         </div>
         <label><em>模块代码（JS，可用 ZkMod；每次打开 App 都会跑一遍，写时要保证重复跑不出问题）</em><textarea id="m-js" class="code" placeholder="/* 例：if (!ZkMod.store('notice2').get('seen')) { ZkMod.toast('新功能上线'); ZkMod.store('notice2').set('seen', 1); } */"></textarea></label>
         <div class="row">
@@ -620,12 +723,18 @@
     </div>
   </div>
 
-  <div class="zone"><h3>五 · 发布历史</h3><p>每次热更新发布的存档（最近 10 份）；发错了在这里一键回滚。</p></div>
+  <div class="zone"><h3>五 · 发布历史</h3><p>每次热更新发布的存档：整份补丁、配置（cfg）与开关（flags）都留痕并带改动摘要；发错了可整份回滚，也可只回滚配置或开关。</p></div>
 
   <div class="card" id="card-hist">
     <h2>发布历史与回滚</h2>
     <div id="hist-panel">
-      <p class="tip" style="margin:0">每次发布热更新都会自动存一份快照（最近 10 份）。<b>回滚</b>就是用某一份旧快照覆盖当前线上内容：发错了，点某一份的「回滚」，就会把那时的内容填回「二 · 热更新补丁」并以新版本号重新发布。</p>
+      <p class="tip" style="margin:0">每次发布热更新都会自动存一份快照：最近 10 份存整份载荷（可整份回滚），更早的只存配置与开关（仍可单独回滚配置 / 开关）。每份都带改动摘要，按类型分 tab 查看。<b>回滚</b>就是用某一份旧快照覆盖当前线上内容。</p>
+      <div class="row" id="hist-tabs" style="gap:6px;margin:10px 0 4px">
+        <button type="button" class="mini htab on" data-htab="all">全部</button>
+        <button type="button" class="mini htab" data-htab="patch">补丁</button>
+        <button type="button" class="mini htab" data-htab="cfg">配置</button>
+        <button type="button" class="mini htab" data-htab="flags">开关</button>
+      </div>
       <div id="hist-list"><div class="empty">尚未读取</div></div>
       <div class="row"><button type="button" class="btn" id="hist-load">读取发布历史</button></div>
     </div>
@@ -638,6 +747,30 @@
         这里是「公告与文案」「功能开关」两张卡背后的<b>原始数据</b>。表单里改的内容会自动同步到这里；在这里直接改、发布时也照样生效。
         <b>看不懂就不要动这里</b>，日常操作用前面的卡片就够了。
       </p>
+      <div class="cred-guide" id="guide-token">
+        <h3>应急发布通道（网关不可用时才用，平时不用）</h3>
+        <p class="tip" style="margin:0 0 6px">正常发布走网关、只填密钥，这里的令牌直连只是备用：先在「发布凭据」区把发布方式切到「应急（令牌直连）」，再用下面这张卡。网关恢复后切回去即可。</p>
+        <ol>
+          <li><b>这是什么</b>：代表你 GitHub 账号的发布通行证，应急通道靠它把文件直接写进仓库完成发布。</li>
+          <li><b>去哪弄</b>：在 <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">GitHub 令牌设置页（github.com/settings/tokens）</a>生成：选「Tokens (classic)」新建，勾选 <b>repo</b> 权限即可（只需能读写 PWHbut/zk-guard 与 PWHbut/zhike 两仓）；或用细粒度令牌（Fine-grained）只授权这两个仓库的 Contents 读写。生成后只显示一次，立刻复制。</li>
+          <li><b>填在哪</b>：就填在下方输入框，粘贴一次即可。</li>
+          <li><b>存在哪</b>：默认记住在本设备浏览器的本地存储（localStorage），后续打开自动就绪；勾「仅本次会话」则只存 sessionStorage。它绝不进仓库、安装包或任何下发文件。</li>
+          <li><b>丢了 / 泄了怎么办</b>：去同一设置页把旧令牌 <b>Revoke（吊销）</b>后重新生成，再回这里粘贴新的；泄漏的旧令牌一旦吊销立即失效。</li>
+        </ol>
+        <label><em>发布令牌（应急通道专用；填一次记住在本设备浏览器）</em>
+          <input id="i-token" type="password" autocomplete="off" placeholder="ghp_… / github_pat_…">
+        </label>
+        <div class="checkline">
+          <input type="checkbox" id="i-tk-session"><label for="i-tk-session" style="margin:0">仅本次会话（不记住，关浏览器即失）</label>
+          <span class="muted small">在公共 / 他人设备上使用时请勾上，或用完点下方「清除令牌」</span>
+        </div>
+        <div class="checkline">
+          <span id="link-status" class="muted small">发布通道：填入发布令牌后即可发布（填一次，本设备自动记住）</span>
+          <span id="tk-state" class="muted small">令牌未填写</span>
+          <button type="button" id="b-tk-clear" class="btn" style="display:none">清除令牌</button>
+          <button type="button" id="b-link" class="btn">检查发布通道</button>
+        </div>
+      </div>
       <label><em>开关默认值（JSON：「功能开关」卡里熔断开关与默认值的原始数据）</em><textarea id="h-flags" class="code" placeholder="{}">{}</textarea></label>
       <label><em>文案替换（JSON：{"选择器":"新文本"}，与「公告与文案」卡的文案行是同一份）</em><textarea id="h-text" class="code" placeholder='{"#crumb":"当前位置"}'></textarea></label>
       <label><em>通用配置（JSON：合并进 window.__zkCfg，「公告与文案」「功能开关」两张卡的表单是它的遥控器）</em><textarea id="h-cfg" class="code" placeholder='{"examcd":false,"kpiCount":4}'>{}</textarea></label>
@@ -668,8 +801,11 @@
         两代签名并存：<b>auth</b> 是老公式（覆盖基础补丁，老客户端验它），<b>auth2</b> 覆盖全部字段含模块（新客户端执行模块前验它）；
         老客户端不认识模块字段，会直接忽略，不受影响。热更新补丁还有第三代 <b>auth3</b>：非对称签名——私钥只在「发布凭据」区由你粘贴保管，
         客户端只内置公钥验章，公钥被扒走也伪造不出补丁。</p>
-      <p class="tip"><b>发布凭据是怎么回事</b>：页面不保存任何令牌。发布时把 GitHub 令牌粘贴到「发布令牌」框，
-        页面只在本页内存里用它把文件写进仓库并回读校验，关掉页面即消失；密钥只负责签名，与令牌是两回事。
+      <p class="tip"><b>发布凭据是怎么回事</b>：正常发布走<b>网关</b>——控制台用你的签名私钥给请求签名，
+        网关验签后用它服务端保管的令牌把文件写进仓库，你全程不接触令牌。只有网关不可用时才用上方这张应急卡：
+        把发布方式切到「应急（令牌直连）」，再把 GitHub 令牌粘贴到应急卡的框里直连发布。
+        令牌默认只保存在你这台设备的浏览器本地存储里（localStorage），绝不进仓库、安装包或任何下发文件，应急卡里可随时一键清除。
+        <b>不要在公共或他人设备上保存令牌</b>：那种场合请勾「仅本次会话」，或用完立即点「清除令牌」。
         （旧版随包分发的加密凭据文件 cred.json 已于 v5.42 移出仓库，令牌须按已轮换处理。）</p>
     </div>
   </details>
@@ -700,7 +836,7 @@
       · <b>v5.6 及更早客户端</b>只认全局开关（<code>enabled</code>），仍能被「停止 / 恢复所有用户」控制，但读不懂按版本规则；<br>
       · <b>v5.7 及以后客户端</b>支持按版本码区间精确控制；再往后的新版本由默认策略与开区间规则自动覆盖，控制台无需改动；<br>
       · 控制台与客户端都从 <b>4 个源并发读取并取最新</b>，避免某个 CDN 缓存旧值；<br>
-      · 若页面版本号不是 <b id="ver-note">v5.43.0</b>，说明浏览器缓存了旧页面，强制刷新即可。
+      · 若页面版本号不是 <b id="ver-note">v5.44.0</b>，说明浏览器缓存了旧页面，强制刷新即可。
     </p>
   </div>
 
@@ -728,7 +864,7 @@
   </div>
 
   <div class="card">
-    <p class="tip"><b>密钥 + 发布令牌，就能控制所有客户端：</b>填入密钥并粘贴发布令牌后直接点「停止 / 启动」按钮。页面用密钥验签、用令牌直接把指令发布到 <code>guard.json</code> 并刷新 CDN，回读校验通过才算成功，客户端最长 1 分钟内进入不可用 / 恢复正常状态。<b>无需后端、无需填地址、无需手动提交；令牌不保存，缺失会明确报错</b>。</p>
+    <p class="tip"><b>两把密钥，就能控制所有客户端：</b>填入控制台密钥、粘贴签名私钥后直接点「停止 / 启动」按钮。页面用密钥签名、经网关把指令发布到 <code>guard.json</code> 并刷新 CDN，回读校验通过才算成功，客户端最长 1 分钟内进入不可用 / 恢复正常状态。<b>不用令牌、不用手动提交；网关不可用时可在高级设置里切应急通道，缺失材料会明确报错</b>。</p>
     <div class="row" style="margin-top:10px">
       <button type="button" id="b-verify" class="btn ghost">验证控制效果</button>
       <span id="verify-out" class="muted small">读取线上 guard.json，确认客户端当前是否不可用</span>
@@ -750,7 +886,7 @@
 <script>
 "use strict";
 var REPO = "PWHbut/zk-guard", BRANCH = "main";
-var CONSOLE_VER = "5.43.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
+var CONSOLE_VER = "5.44.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
 var FILE = "guard.json", HFile = "hot.json";
 /* 真实 versionCode 映射：从各版 APK 的 aapt badging 与 build.gradle 反查得到。 */
 var VERSIONS = [
@@ -761,7 +897,7 @@ var VERSIONS = [
   { code: 57, name: "v5.6" }, { code: 58, name: "v5.7" }, { code: 59, name: "v5.8" },
   { code: 60, name: "v5.9" }, { code: 61, name: "v5.10" },
   { code: 62, name: "v5.11" }, { code: 63, name: "v5.12" },
-  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43（当前）" }
+  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44（当前）" }
 ];
 var RAW = function(n){
   var t = Date.now();
@@ -777,6 +913,123 @@ var RAW = function(n){
   ]);
 };
 var PUSH = function(n){ return "https://api.github.com/repos/" + REPO + "/contents/" + n; };
+
+/* ============ v5.46 发布网关（只填密钥发布） ============
+   默认发布通道：控制台把待写文件打包，用「补丁签名私钥」（与 auth3
+   共用同一个框）给请求签名，发给网关；网关验签后用它自己保管的
+   令牌（服务端环境变量）把文件原子提交进仓库。操作员全程只接触
+   密钥，不再粘贴任何令牌。网关不可用时可在「发布凭据」区切到
+   应急通道（原令牌直连，收在高级设置里）。
+   GATEWAY_URL：网关部署后把地址填在这里（如 "https://xxx.hf.space"），
+   留空 = 未部署，状态灯会如实显示且发布会明确提示走应急通道。 */
+var GATEWAY_URL = "";
+/* === GATEWAY-PURE-BEGIN === */
+/* 文件清单摘要与待签规范串：必须与服务端 guard_gateway.py 逐字一致
+   （共享 fixture：tests/fixtures/gateway_fixture.json，两侧测试共同断言）。
+   map 为 {文件名: 文本内容}；清单按文件名排序逐行拼接后整体再哈希。 */
+function guardFilesDigest(map){
+  var paths = Object.keys(map).sort();
+  var man = "";
+  for (var i = 0; i < paths.length; i++)
+    man += paths[i] + "\n" + sha256Hex(String(map[paths[i]])) + "\n";
+  return sha256Hex(man);
+}
+function guardCanonical(map, ts, nonce){
+  return "publish:" + ts + ":" + nonce + ":" + guardFilesDigest(map);
+}
+/* === GATEWAY-PURE-END === */
+var PUB_MODE = (function(){
+  try { return localStorage.getItem("zk-pub-mode") === "token" ? "token" : "gateway"; }
+  catch (e) { return "gateway"; }
+})();
+function pubMode(){ return PUB_MODE; }
+function setPubMode(m){
+  PUB_MODE = (m === "token") ? "token" : "gateway";
+  try { localStorage.setItem("zk-pub-mode", PUB_MODE); } catch (e) {}
+  modeSync();
+}
+function modeSync(){
+  var gw = $("#pm-gw"), tk = $("#pm-tk");
+  if (gw) gw.className = "mini" + (PUB_MODE === "gateway" ? " on" : "");
+  if (tk) tk.className = "mini" + (PUB_MODE === "token" ? " on" : "");
+  guardHealth();
+}
+/* 网关状态灯：探活 /guard/health。在线才说在线，未部署、异常都如实显示。 */
+async function guardHealth(){
+  var el = $("#gw-state"); if (!el) return;
+  if (PUB_MODE === "token"){
+    el.textContent = "当前发布方式：应急通道（令牌直连）";
+    el.style.color = "";
+    return;
+  }
+  if (!GATEWAY_URL){
+    el.textContent = "网关未部署：先用应急通道发布（高级设置里切换），或部署网关后把地址填进控制台";
+    el.style.color = "var(--bad, #d64a3f)";
+    return;
+  }
+  el.textContent = "网关状态：检查中…"; el.style.color = "";
+  try {
+    var ac = new AbortController();
+    var tm = setTimeout(function(){ ac.abort(); }, 4000);
+    var r = await fetch(GATEWAY_URL.replace(/\/$/, "") + "/guard/health",
+                        { cache: "no-store", signal: ac.signal });
+    clearTimeout(tm);
+    var j = r.ok ? await r.json().catch(function(){ return {}; }) : {};
+    if (r.ok && j.ok){
+      el.textContent = "网关在线 · 发布只填密钥即可";
+      el.style.color = "var(--ok, #12945f)";
+    } else {
+      el.textContent = "网关异常（HTTP " + r.status + "）：可切应急通道发布";
+      el.style.color = "var(--bad, #d64a3f)";
+    }
+  } catch (e) {
+    el.textContent = "网关连不上：检查网络，或切应急通道发布";
+    el.style.color = "var(--bad, #d64a3f)";
+  }
+}
+/* 网关发布：filesMap 为 {文件名: 文本内容}。用签名私钥按规范串签名后
+   POST /guard/publish；网络/网关侧失败用同一 nonce 自动重试 2 次
+   （服务端对同 nonce 同内容幂等，不会重复提交）。 */
+async function gatewayPublish(filesMap, message){
+  if (!GATEWAY_URL)
+    throw new Error("网关还没部署好：请在「发布凭据」切到应急通道发布");
+  var key = await importPrivKey();
+  if (!key)
+    throw new Error("请先在「发布凭据」粘贴签名私钥（发布和补丁签名共用这一个框）");
+  var ts = Math.floor(Date.now() / 1000);
+  var nb = new Uint8Array(16);
+  crypto.getRandomValues(nb);
+  var nonce = "";
+  for (var i = 0; i < nb.length; i++) nonce += (nb[i] < 16 ? "0" : "") + nb[i].toString(16);
+  var canon = guardCanonical(filesMap, ts, nonce);
+  var sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key,
+                                     new TextEncoder().encode(canon));
+  var files = {};
+  Object.keys(filesMap).forEach(function(p){ files[p] = b64(filesMap[p]); });
+  var body = JSON.stringify({ files: files, message: message, ts: ts,
+                              nonce: nonce, sig: b64e(new Uint8Array(sig)) });
+  var lastErr = null;
+  for (var attempt = 0; attempt < 3; attempt++){
+    try {
+      var r = await fetch(GATEWAY_URL.replace(/\/$/, "") + "/guard/publish", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: body });
+      var j = await r.json().catch(function(){ return {}; });
+      if (r.ok && j.ok) return j;
+      if (r.status === 401 || r.status === 409){
+        var de = new Error(j.error || "网关拒绝了这次发布");
+        de.noRetry = true;                 /* 验签/过期/冲突是确定性失败，重试也没用 */
+        throw de;
+      }
+      lastErr = new Error(j.error || ("网关返回 HTTP " + r.status));
+    } catch (e) {
+      if (e && e.noRetry) throw e;
+      lastErr = e;
+    }
+    if (attempt < 2) await new Promise(function(res){ setTimeout(res, 1200 * (attempt + 1)); });
+  }
+  throw new Error("网关发布失败：" + ((lastErr && lastErr.message) || "网络错误")
+                  + "（可切应急通道再发）");
+}
 
 var state = { enabled: true, reason: "", minBuild: 0, def: "allow", rules: [], updated: "", rev: 0 };
 var hot = { v: 1, css: "", js: "", flags: {}, note: "", updated: "" };
@@ -798,6 +1051,10 @@ function normMod(m){
   if (rs.length) o.routes = rs;
   if (Number(m.minBuild)) o.minBuild = Number(m.minBuild);
   if (Number(m.maxBuild)) o.maxBuild = Number(m.maxBuild);
+  /* v5.44 模块灰度：pct<100 才写（100/缺失 = 全量）；在 mods JSON 内，
+     被 auth2/auth3 签名覆盖，改放量必须重新签名发布 */
+  var pct = Number(m.pct);
+  if (isFinite(pct) && pct >= 0 && pct < 100) o.pct = Math.round(pct);
   return o;
 }
 /* JSON 字段解析：出错时把引擎给的 position 换算成行/列，方便定位到具体字符。 */
@@ -966,6 +1223,12 @@ function hotPayload(){
             note: $("#h-note").value || "", updated: today(),
             minBuild: Number(($("#h-min") || {}).value) || 0,
             maxBuild: Number(($("#h-max") || {}).value) || 0 };
+  /* v5.44 补丁级灰度：<100 才写 grayPct（缺失 = 全量）。注意 grayPct 不在
+     auth/auth2/auth3 的签名覆盖串内（公式一字未动，保证老补丁验签不破）：
+     它只是放量节流阀——能改它的人本来就能改仓库，只能加速/暂停一份
+     已签名补丁的放量，造不出新内容。 */
+  var gp = Number(($("#h-gray") || {}).value);
+  if (isFinite(gp) && gp < 100) o.grayPct = Math.max(0, Math.round(gp));
   // mods 与 text/nav 不同：无密钥的旧式发布也带上（客户端按「无签名=与 js 同信任级」处理）
   if (mods.length) o.mods = mods;
   var key = ($("#i-key") && $("#i-key").value || "").trim();
@@ -1020,10 +1283,25 @@ async function attachAuth3(o){
   o.auth3 = b64e(new Uint8Array(sig));
   return o;
 }
+/* 凭据指南卡·私钥就绪状态（v5.45）：客户端现行内置公钥的 x 坐标（公钥本就是
+   公开信息，写在这里无泄密风险）。框中私钥的 x 与它一致 → 已就绪；不一致 →
+   尚未内置，签出的补丁现行客户端验不过，先把公钥发开发方。 */
+var BUILTIN_PUB_X = "6w7JPbnHOve-_uDfqU668l_8P5GD3UX367QIO8xcJNY";
+function pubkeyStateSync(){
+  var el = $("#h-pubstate"); if (!el) return;
+  var txt = (($("#h-privkey") && $("#h-privkey").value) || "").trim();
+  if (!txt) { el.textContent = "尚未填写私钥"; return; }
+  var jwk = null;
+  try { jwk = JSON.parse(txt); } catch (e) { el.textContent = "私钥格式不对（需要 JWK JSON）"; return; }
+  if (!jwk || !jwk.x) { el.textContent = "私钥里缺少公钥坐标（x），无法核对"; return; }
+  el.textContent = (jwk.x === BUILTIN_PUB_X)
+    ? "已就绪：与客户端内置公钥一致，签出的补丁可被现行客户端验签"
+    : "尚未内置：这把公钥还没进客户端，请把公钥发给开发方内置后再用它发布";
+}
 
 function verName(b){
   for (var i=0;i<VERSIONS.length;i++) if (VERSIONS[i].code === b) return VERSIONS[i].name;
-  if (b > 94) return "v5.43 及以后（" + b + "）";
+  if (b > 95) return "v5.44 及以后（" + b + "）";
   if (b > 0 && b < 45) return "早期版本（" + b + "）";
   return "版本码 " + b;
 }
@@ -1103,18 +1381,62 @@ function setSeg(sel, val){
 }
 function keyValue(){ return ($("#i-key").value || "").trim(); }
 
-/* ============ 发布通道（v5.42 改版）：密钥签名 + 发布令牌粘贴 ============
+/* ============ 发布通道（v5.42 改版 / v5.45 令牌会话级保持）：密钥签名 + 发布令牌粘贴 ============
    控制台是纯静态页（GitHub Pages、本地文件、App 内嵌都能打开），不依赖任何服务端。
    旧版把发布凭据密文（cred.json）随仓库与 APK 分发、解密材料同仓托管，等于凭据
    半公开——v5.42 起 cred.json 已移出仓库：发布令牌由操作员在发布时粘贴到
-   「发布令牌」框，只存本页内存（CTX_TK），不写入任何存储、关页即失；
-   缺失时明确报错，绝不静默降级。控制台密钥只负责给发布内容签名，与令牌无关。 */
+   「发布令牌」框。v5.45 起默认「本设备记住」：令牌只存用户自己浏览器的
+   localStorage（绝不进仓库 / APK / 任何下发文件），首次粘贴后后续打开自动
+   就绪、发布零打扰；凭据区可勾「仅本次会话」改存 sessionStorage（关浏览器
+   即失），也可随时一键清除。缺失时明确报错，绝不静默降级。
+   控制台密钥只负责给发布内容签名，与令牌无关。 */
 function setChannel(txt, ok){
   var s = $("#link-status"); if (!s) return;
   s.textContent = "发布通道：" + txt;
   s.style.color = ok ? "var(--ok, #12945f)" : "var(--bad, #d64a3f)";
 }
-function tokenValue(){ return (($("#i-token") && $("#i-token").value) || "").trim(); }
+/* 发布令牌的保持口径（v5.45 再调整）：默认「本设备记住」——存 localStorage，
+   只在用户自己浏览器的本地存储里，绝不进仓库 / APK / 任何下发文件；首次粘贴后
+   后续打开控制台自动就绪。凭据区勾选「仅本次会话」则只存 sessionStorage
+   （关浏览器即失）。读取顺序：本页内存 CTX_TK → localStorage / sessionStorage。 */
+var TK_LS_KEY = "zk-pub-token";
+var TK_SS_KEY = "zk-pub-token";
+function tkSessionOnly(){ var cb = $("#i-tk-session"); return !!(cb && cb.checked); }
+function tkLsGet(){ try { return (localStorage.getItem(TK_LS_KEY) || "").trim(); } catch (e) { return ""; } }
+function tkSsGet(){ try { return (sessionStorage.getItem(TK_SS_KEY) || "").trim(); } catch (e) { return ""; } }
+function storedToken(){ return tkLsGet() || tkSsGet(); }
+function storedWhere(){ return tkLsGet() ? "device" : (tkSsGet() ? "session" : ""); }
+function storeToken(t){
+  try {
+    if (!t) { localStorage.removeItem(TK_LS_KEY); sessionStorage.removeItem(TK_SS_KEY); return; }
+    if (tkSessionOnly()) { sessionStorage.setItem(TK_SS_KEY, t); localStorage.removeItem(TK_LS_KEY); }
+    else { localStorage.setItem(TK_LS_KEY, t); sessionStorage.removeItem(TK_SS_KEY); }
+  } catch (e) {}
+}
+function tokenValue(){
+  var v = (($("#i-token") && $("#i-token").value) || "").trim();
+  return v || storedToken();
+}
+/* 凭据区令牌状态行：写清令牌存在哪里，并亮出清除按钮。 */
+function tkStateSync(){
+  var w = storedWhere();
+  var has = !!tokenValue();
+  var st = $("#tk-state");
+  if (st) st.textContent = !has ? "令牌未填写"
+    : w === "device" ? "令牌已就绪（已记住在本设备）"
+    : w === "session" ? "令牌已就绪（仅本次会话）"
+    : "令牌已就绪";
+  var bc = $("#b-tk-clear");
+  if (bc) bc.style.display = has ? "" : "none";
+  return has;
+}
+function clearToken(){
+  CTX_TK = "";
+  storeToken("");
+  var inp = $("#i-token"); if (inp) inp.value = "";
+  tkStateSync();
+  setChannel("发布令牌已清除：重新粘贴一次即可发布", false);
+}
 /* 最近一次发布结果（本页内发生过的）：状态总览「最近发布」格的数据来源。
    push() 成功 / 失败各记一笔；页面刚打开时由 load() 用线上 hot.updated 兜底。
    纯界面记录，不参与任何发布逻辑。 */
@@ -1129,9 +1451,11 @@ function notePub(name, ok, label){
 }
 async function publishToken(){
   if (CTX_TK) return CTX_TK;
-  var t = tokenValue();
-  if (!t) throw new Error("未填写发布令牌：请在上方「发布令牌」框粘贴 GitHub 令牌（只存本页内存，不保存）");
+  var t = tokenValue();   /* 内存未命中时依次看输入框与本机存储（localStorage / sessionStorage） */
+  if (!t) throw new Error("未填写发布令牌：请在上方「发布令牌」框粘贴 GitHub 令牌（填一次，本设备自动记住）");
   CTX_TK = t;
+  storeToken(t);          /* 按凭据区勾选落盘：默认记住在本设备，勾「仅本次会话」则只存会话 */
+  tkStateSync();
   return t;
 }
 function b64d(s){
@@ -1144,8 +1468,10 @@ function b64toText(s){
   return new TextDecoder().decode(u);
 }
 async function initChannel(){
+  if (pubMode() === "gateway"){ guardHealth(); return !!GATEWAY_URL; }
   var has = !!tokenValue();
-  setChannel(has ? "令牌已填 · 可发布（令牌仅存本页内存）" : "填入发布令牌后即可发布（cred.json 已移除，令牌不保存）", has);
+  setChannel(has ? "令牌已就绪 · 可发布" : "填入发布令牌后即可发布（填一次，本设备自动记住）", has);
+  tkStateSync();
   return has;
 }
 /* 兼容旧调用名 */
@@ -1168,6 +1494,8 @@ function renderHot(){
   $("#h-v").value = hot.v || 1;
   $("#h-css").value = hot.css || "";
   $("#h-js").value = hot.js || "";
+  $("#h-gray").value = hot.grayPct == null ? 100 : hot.grayPct;
+  grayBadgeSync();
   $("#h-flags").value = JSON.stringify(hot.flags || {});
   $("#h-text").value = JSON.stringify(hot.text || {});
   $("#h-cfg").value = JSON.stringify(hot.cfg || {});
@@ -1185,6 +1513,7 @@ function renderHot(){
    配置时做全量渲染，其余编辑流一律走这里或 renderHotLite()。 */
 function refreshHotPreview(){
   var sz = $("#hot-size");
+  try { grayBadgeSync(); } catch (e) {}
   try {
     var p = hotPayload();
     $("#h-preview").textContent = JSON.stringify(p, null, 2);
@@ -1222,17 +1551,23 @@ function updateHotDiff(){
   var bc = hotBase.cfg || {}, cc = cur.cfg || {};
   if (J(bc.notice) !== J(cc.notice)) lines.push(cc.notice ? "首页公告：开启或修改" : "首页公告：关闭");
   var bf = hotBase.flags || {}, cf = cur.flags || {};
-  var killNames = { feat_cx: "学习通", feat_watch: "教务变动监测", feat_cxsubmit: "知课内作答", feat_freeclass: "空闲教室" };
+  var killNames = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_cxexam: "学习通考试",
+    feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
+    feat_cxsubmit: "知课内作答", feat_cxlive: "作业实况通知", feat_watch: "教务变动监测",
+    feat_plan: "培养计划", feat_freeclass: "空闲教室", feat_livenote: "实况通知",
+    feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件" };
   Object.keys(killNames).forEach(function(k){
     var was = bf[k] !== false, now = cf[k] !== false;
     if (was !== now) lines.push("功能开关：" + killNames[k] + (now ? " 恢复开启" : " 已停用"));
   });
   var known = { notice: 1, features: 1, diagVisible: 1, kbHeight: 1, ocrTimeoutMs: 1,
-                hotSyncMinutes: 1, cxBgHours: 1, watchHours: 1 };
-  ["features", "diagVisible", "kbHeight", "ocrTimeoutMs", "hotSyncMinutes", "cxBgHours", "watchHours"]
+                hotSyncMinutes: 1, cxBgHours: 1, watchHours: 1, cxRemindHours: 1 };
+  ["features", "diagVisible", "kbHeight", "ocrTimeoutMs", "hotSyncMinutes", "cxBgHours", "watchHours", "cxRemindHours"]
     .forEach(function(k){
       if (J(bc[k]) !== J(cc[k])) lines.push("云控参数：" + k + " 有变化");
     });
+  if ((cur.grayPct || 100) !== (hotBase.grayPct || 100))
+    lines.push("灰度放量：" + (hotBase.grayPct || 100) + "% → " + (cur.grayPct || 100) + "%");
   var otherCfg = 0, allKeys = {};
   Object.keys(bc).concat(Object.keys(cc)).forEach(function(k){ allKeys[k] = 1; });
   Object.keys(allKeys).forEach(function(k){
@@ -1252,6 +1587,23 @@ function updateHotDiff(){
     ? "<br>· " + lines.join("<br>· ")
     : "还没有改动（和线上正在生效的内容一样）");
 }
+/* v5.44 灰度状态标注：补丁放量 <100 或任一模块带 pct 时亮「灰度中」 */
+function grayBadgeSync(){
+  var b = $("#h-gray-badge"); if (!b) return;
+  var gp = Number(($("#h-gray") || {}).value);
+  var modGray = hotMods.some(function(m){ return m.pct != null && Number(m.pct) < 100; });
+  if (isFinite(gp) && gp < 100) {
+    b.textContent = "灰度中 · 补丁放量 " + Math.round(gp) + "%";
+    b.className = "chip upgrade";
+  } else if (modGray) {
+    b.textContent = "灰度中 · 有模块单独放量";
+    b.className = "chip upgrade";
+  } else {
+    b.textContent = "全量发布";
+    b.className = "chip allow";
+  }
+  b.style.marginBottom = "10px";
+}
 /* 模块列表渲染（编辑状态 hotMods；发布后才真正下发） */
 function renderMods(){
   var box = $("#mod-list");
@@ -1264,6 +1616,7 @@ function renderMods(){
     var meta = [];
     if (Array.isArray(m.routes) && m.routes.length) meta.push("路由 " + m.routes.join("/"));
     if (m.minBuild || m.maxBuild) meta.push("版本码 " + (m.minBuild || 0) + "~" + (m.maxBuild || "∞"));
+    if (m.pct != null) meta.push("灰度 " + m.pct + "%");
     meta.push(String(m.js || "").length + " 字节");
     return '<div class="rule">'
       + '<span class="ri">' + (i+1) + '</span>'
@@ -1285,6 +1638,7 @@ function fillModEditor(m){
   $("#m-routes").value = Array.isArray(m.routes) ? m.routes.join(",") : "";
   $("#m-min").value = m.minBuild || 0;
   $("#m-max").value = m.maxBuild || 0;
+  $("#m-pct").value = m.pct == null ? 100 : m.pct;
   $("#m-js").value = m.js || "";
 }
 
@@ -1441,44 +1795,59 @@ async function push(name, obj, msg, btn, idle){
   if (idle === null) btn.classList.add("busy");
   else btn.textContent = "发布中…";
   try {
-    // ① 密钥负责签名、令牌负责发布：令牌只读本页输入框，未填明确报错不静默
+    // ① 控制台密钥负责给内容签名（两种通道都要）；写入通道按发布方式分流：
+    //    网关（默认）只用签名私钥，令牌在网关服务端；应急通道沿用令牌直连。
     var key = keyValue();
     if (!key) { toast("请先填入控制台密钥"); return; }
-    var tk = await publishToken();
-    CTX_TK = tk;                          // 之后所有读操作都带认证，避免匿名 60 次/小时被限流
-    var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
+    var gw = pubMode() === "gateway";
+    var text = JSON.stringify(obj, null, 2) + "\n";
+    if (gw) {
+      // 网关通道：打包 → 私钥签名 → 网关验签后原子提交。失败在 gatewayPublish 里明确抛错。
+      var filesMap = {}; filesMap[name] = text;
+      await gatewayPublish(filesMap, msg + " " + today());
+    } else {
+      var tk = await publishToken();
+      CTX_TK = tk;                        // 之后所有读操作都带认证，避免匿名 60 次/小时被限流
+      var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
 
-    // ② 读当前文件 sha
-    var cur = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                          { headers: head, cache: "no-store" });
-    if (cur.status === 401 || cur.status === 403) throw new Error("发布凭据已失效，请联系管理员更新");
-    if (!cur.ok) throw new Error("读取线上配置失败 HTTP " + cur.status);
-    var info = await cur.json();
+      // ② 读当前文件 sha
+      var cur = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                            { headers: head, cache: "no-store" });
+      if (cur.status === 401 || cur.status === 403) throw new Error("发布凭据已失效，请联系管理员更新");
+      if (!cur.ok) throw new Error("读取线上配置失败 HTTP " + cur.status);
+      var info = await cur.json();
 
-    // ③ 真实写入
-    var body = { message: msg + " " + today(),
-                 content: b64(JSON.stringify(obj, null, 2) + "\n"),
-                 branch: BRANCH, sha: info.sha };
-    var put = await fetch(PUSH(name), {
-      method: "PUT",
-      headers: Object.assign({ "Content-Type": "application/json" }, head),
-      body: JSON.stringify(body)
-    });
-    if (!put.ok){
-      var e = await put.json().catch(function(){ return {}; });
-      throw new Error((e && e.message) || ("写入失败 HTTP " + put.status));
+      // ③ 真实写入
+      var body = { message: msg + " " + today(),
+                   content: b64(text),
+                   branch: BRANCH, sha: info.sha };
+      var put = await fetch(PUSH(name), {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json" }, head),
+        body: JSON.stringify(body)
+      });
+      if (!put.ok){
+        var e = await put.json().catch(function(){ return {}; });
+        throw new Error((e && e.message) || ("写入失败 HTTP " + put.status));
+      }
     }
 
     // ④ 刷新 CDN（允许失败，不影响权威写入）
     try { await fetch("https://purge.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name,
                       { mode: "no-cors", cache: "no-store" }); } catch (e) {}
 
-    // ⑤ 权威回读校验：rev / v 与本次发布一致才算成功，绝不「假成功」
-    var back = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                           { headers: head, cache: "no-store" });
-    var bj = await back.json().catch(function(){ return {}; });
+    // ⑤ 权威回读校验：rev / v 与本次发布一致才算成功，绝不「假成功」。
+    //    网关通道没有令牌，走公开多源读取（readJson 内部并发取最新一份）。
     var got = null;
-    try { got = JSON.parse(b64toText(bj.content)); } catch (e) {}
+    if (gw) {
+      var rb = await readJson(name);
+      got = rb && rb.data;
+    } else {
+      var back = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                             { headers: head, cache: "no-store" });
+      var bj = await back.json().catch(function(){ return {}; });
+      try { got = JSON.parse(b64toText(bj.content)); } catch (e) {}
+    }
     var want = (name === "hot.json") ? Number(obj.v) : Number(obj.rev);
     var have = got ? ((name === "hot.json") ? Number(got.v) : Number(got.rev)) : NaN;
     if (!got || have !== want) throw new Error("写入后回读校验未通过，指令可能未生效，请重试");
@@ -1491,7 +1860,7 @@ async function push(name, obj, msg, btn, idle){
       lastPublishedRev = Number(obj.rev) || 0;
       try { localStorage.setItem("zk-last-rev", String(lastPublishedRev)); } catch (e) {}
     }
-    setChannel("密钥直连 CDN · 已发布 " + (name === "hot.json" ? "v" + obj.v : "rev " + obj.rev)
+    setChannel((gw ? "网关发布" : "应急通道发布") + " · 已发布 " + (name === "hot.json" ? "v" + obj.v : "rev " + obj.rev)
                + (okN ? " · 节点 " + okN + "/" + sync.length + " 已同步" : " · 已写入，节点扩散中"), true);
     notePub(name, true, name === "hot.json" ? "热更新 v" + obj.v : "控制策略 rev " + obj.rev);
     /* 写入本身已经过 ⑤ 的权威回读确认；这里只说「传播」状态，别让 0/3 看起来像失败 */
@@ -1531,16 +1900,22 @@ function rememberKey(){
   else localStorage.removeItem("zk-key");
   tryUnlock();
 }
-/* 令牌一粘贴好就同步进 CTX_TK，让后面每一次读都带认证（5000 次/小时）。
+/* 令牌一粘贴好就同步进 CTX_TK 并提升为会话级保持，让后面每一次读都带认证（5000 次/小时）。
    不这样做的话，只有点「发布」那一刻才有认证，之前所有读取都是匿名的 60 次/小时，
    一旦被限流，页面显示的就是 jsDelivr 上那份 12 小时旧缓存。
-   v5.42：令牌不再由密钥解密 cred.json 得到，只来自「发布令牌」输入框。 */
+   v5.42：令牌不再由密钥解密 cred.json 得到，只来自「发布令牌」输入框；
+   v5.45：输入框的值同步进本机浏览器存储（默认 localStorage 本设备记住，
+   勾「仅本次会话」则 sessionStorage），后续打开控制台自动就绪。 */
 var _tkKey = "", _tkTimer = null;
 function tryUnlock(){
   clearTimeout(_tkTimer);
   _tkTimer = setTimeout(function(){
     CTX_TK = tokenValue();
-    if (CTX_TK) setChannel("令牌已填 · 可发布（令牌仅存本页内存）", true);
+    if (CTX_TK) {
+      storeToken(CTX_TK);   /* 粘贴即按当前勾选落盘（默认本设备记住），后续打开自动就绪 */
+      setChannel("令牌已就绪 · 可发布", true);
+    }
+    tkStateSync();
   }, 400);
 }
 
@@ -1759,6 +2134,7 @@ $("#h-genkey").onclick = async function(){
     $("#h-privkey").value = JSON.stringify(priv);
     var el = $("#h-pubkey");
     if (el) el.textContent = "新公钥（发给开发方内置进客户端）：" + b64e(new Uint8Array(pub));
+    pubkeyStateSync();
     toast("已生成密钥对：私钥已填入上方框，请自行保存好；公钥见旁边文字");
   } catch (e) { toast("生成密钥对失败：" + ((e && e.message) || e)); }
 };
@@ -1784,7 +2160,8 @@ $("#m-add").onclick = function(){
   if (err) { toast("模块 JS 语法错误：" + err); return; }
   var m = normMod({ id: id, name: ($("#m-name").value || "").trim(), on: $("#m-on").checked, js: js,
     routes: ($("#m-routes").value || "").split(",").map(function(s){ return s.trim(); }).filter(function(s){ return !!s; }),
-    minBuild: Number($("#m-min").value) || 0, maxBuild: Number($("#m-max").value) || 0 });
+    minBuild: Number($("#m-min").value) || 0, maxBuild: Number($("#m-max").value) || 0,
+    pct: Number($("#m-pct").value) });
   var ix = -1;
   for (var i = 0; i < hotMods.length; i++) if (hotMods[i].id === id) ix = i;
   if (ix >= 0) hotMods[ix] = m; else hotMods.push(m);
@@ -1800,24 +2177,100 @@ $("#mod-list").addEventListener("click", function(e){
   else if (act === "edit") { fillModEditor(m); return; }
   renderHotLite();
 });
-/* 发布历史：每次发布把整份载荷快照追加进 hot-history.json（保留最近 10 份）。
-   历史写入走与 push 相同的凭据解锁，但失败只静默——它不该拖累发布本身。 */
+/* 熔断键中文名（变更摘要 / 历史摘要共用） */
+var KILL_NAMES = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_cxexam: "学习通考试",
+  feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
+  feat_cxsubmit: "知课内作答", feat_cxlive: "作业实况通知", feat_watch: "教务变动监测",
+  feat_plan: "培养计划", feat_freeclass: "空闲教室", feat_livenote: "实况通知",
+  feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件" };
+/* v5.44 历史分段：判断一份新载荷相对上一份在哪些段变了（patch/cfg/flags）。
+   prev 为 null（首份）时三段全算变。纯函数，离线测试覆盖。 */
+function histSections(prev, cur){
+  var J = function(o){ return JSON.stringify(o == null ? null : o); };
+  cur = cur || {};
+  if (!prev) return { patch: true, cfg: true, flags: true };
+  var patchKeys = ["css", "js", "text", "nav", "mods", "grayPct", "minBuild", "maxBuild"];
+  var patch = patchKeys.some(function(k){ return J(prev[k]) !== J(cur[k]); });
+  return { patch: patch,
+           cfg: J(prev.cfg || {}) !== J(cur.cfg || {}),
+           flags: J(prev.flags || {}) !== J(cur.flags || {}) };
+}
+/* 改动摘要（人话短句数组）：给历史条目与分段回滚确认用 */
+function histSummary(prev, cur){
+  var J = function(o){ return JSON.stringify(o == null ? null : o); };
+  cur = cur || {};
+  if (!prev) return ["首次记录（整份快照）"];
+  var out = [];
+  if (J(prev.css) !== J(cur.css)) out.push("样式补丁有变化");
+  if (J(prev.js) !== J(cur.js)) out.push("脚本补丁有变化");
+  if (J(prev.mods || []) !== J(cur.mods || [])) out.push("功能模块有变化");
+  if (J(prev.text || {}) !== J(cur.text || {})) out.push("文案有变化");
+  if (J(prev.nav || {}) !== J(cur.nav || {})) out.push("菜单有变化");
+  if ((prev.grayPct || 100) !== (cur.grayPct || 100))
+    out.push("灰度放量 " + (prev.grayPct || 100) + "% → " + (cur.grayPct || 100) + "%");
+  var pc = prev.cfg || {}, cc = cur.cfg || {};
+  if (J(pc.notice || null) !== J(cc.notice || null))
+    out.push(cc.notice && cc.notice.text ? "公告：" + String(cc.notice.text).slice(0, 24)
+                                         : "公告：已关闭 / 清空");
+  ["cxBgHours", "watchHours", "ocrTimeoutMs", "hotSyncMinutes", "kbHeight", "cxRemindHours"]
+    .forEach(function(k){
+      if (J(pc[k]) !== J(cc[k])) out.push("参数 " + k + " 有变化");
+    });
+  var pf = prev.flags || {}, cf = cur.flags || {};
+  Object.keys(KILL_NAMES).forEach(function(k){
+    var was = pf[k] !== false, now = cf[k] !== false;
+    if (was !== now) out.push((now ? "恢复开启：" : "熔断关闭：") + KILL_NAMES[k]);
+  });
+  ["cx_sync", "cx_submit"].forEach(function(k){
+    if (J(pf[k]) !== J(cf[k])) out.push("功能开关 " + k + " 有变化");
+  });
+  if (!out.length) out.push("无实质变化（仅版本号 / 说明）");
+  return out;
+}
+/* 发布历史：每次发布把整份载荷快照追加进 hot-history.json。
+   v5.44：保留最近 30 份——前 10 份存整份载荷（可整份回滚），更早的
+   瘦身为只带 cfg/flags 的记录（仍可分段回滚配置 / 开关）；每份带
+   sections（哪段变了）与 summary（改动摘要）。历史写入走与 push 相同
+   的凭据解锁，但失败只静默——它不该拖累发布本身。 */
 async function saveHistory(obj){
   try {
     var key = keyValue(); if (!key) return;
-    var tk = CTX_TK || await publishToken();
-    var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
-    var list = [], sha = null;
-    var cur = await fetch(PUSH(HIST_FILE) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                          { headers: head, cache: "no-store" });
-    if (cur.ok) {
-      var info = await cur.json(); sha = info.sha;
-      try { var old = JSON.parse(b64toText(info.content)); if (Array.isArray(old)) list = old; } catch (e) {}
+    var gw = pubMode() === "gateway";
+    var list = [], sha = null, head = null;
+    if (gw) {
+      /* 网关通道：旧历史走公开多源读（readJson），不需要令牌与 sha */
+      var r0 = await readJson(HIST_FILE);
+      if (r0 && Array.isArray(r0.data)) list = r0.data;
+    } else {
+      var tk = CTX_TK || await publishToken();
+      head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
+      var cur = await fetch(PUSH(HIST_FILE) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                            { headers: head, cache: "no-store" });
+      if (cur.ok) {
+        var info = await cur.json(); sha = info.sha;
+        try { var old = JSON.parse(b64toText(info.content)); if (Array.isArray(old)) list = old; } catch (e) {}
+      }
     }
-    list.unshift({ v: obj.v, note: obj.note || "", updated: obj.updated || today(), payload: obj });
-    list = list.slice(0, 10);
+    list.unshift({ v: obj.v, note: obj.note || "", updated: obj.updated || today(),
+                   sections: histSections(list[0] ? (list[0].payload || list[0]) : null, obj),
+                   summary: histSummary(list[0] ? (list[0].payload || list[0]) : null, obj),
+                   payload: obj });
+    list = list.slice(0, 30).map(function(e, i){
+      if (i < 10 || !e.payload) return e;
+      /* 瘦身记录：去掉大字段，只留 cfg/flags 供分段回滚 */
+      return { v: e.v, note: e.note, updated: e.updated,
+               sections: e.sections, summary: e.summary,
+               cfg: e.payload.cfg || {}, flags: e.payload.flags || {}, slim: true };
+    });
+    var histText = JSON.stringify(list, null, 2) + "\n";
+    if (gw) {
+      var filesMap = {}; filesMap[HIST_FILE] = histText;
+      await gatewayPublish(filesMap, "chore(hot): 发布历史 v" + obj.v);
+      histList = list; renderHist();
+      return;
+    }
     var body = { message: "chore(hot): 发布历史 v" + obj.v,
-                 content: b64(JSON.stringify(list, null, 2) + "\n"), branch: BRANCH };
+                 content: b64(histText), branch: BRANCH };
     if (sha) body.sha = sha;
     var put = await fetch(PUSH(HIST_FILE), { method: "PUT",
       headers: Object.assign({ "Content-Type": "application/json" }, head),
@@ -1830,23 +2283,46 @@ async function loadHistory(){
   histList = (r && Array.isArray(r.data)) ? r.data : [];
   renderHist();
 }
+/* 历史 tab：all / patch / cfg / flags（按条目的 sections 过滤） */
+var histTab = "all";
 function renderHist(){
   var box = $("#hist-list"); if (!box) return;
   if (!histList.length){
     box.innerHTML = '<div class="empty">暂无发布历史（发布一次热更新后自动记录）</div>';
     return;
   }
-  box.innerHTML = histList.map(function(s, i){
-    var mods = (s.payload && Array.isArray(s.payload.mods)) ? s.payload.mods.length : 0;
+  var rows = histList.map(function(s, i){ return [s, i]; }).filter(function(pair){
+    var s = pair[0];
+    if (histTab === "all") return true;
+    var sec = s.sections || { patch: true };
+    return !!sec[histTab];
+  });
+  if (!rows.length){
+    box.innerHTML = '<div class="empty">这个分类下暂无记录</div>';
+    return;
+  }
+  box.innerHTML = rows.map(function(pair){
+    var s = pair[0], i = pair[1];
+    var full = s.payload || {};
+    var mods = Array.isArray(full.mods) ? full.mods.length : 0;
+    var sum = Array.isArray(s.summary) ? s.summary.join("；") : "整份快照（旧格式）";
+    var btns = "";
+    if (s.payload) btns += '<button class="mini" data-hact="back" data-i="' + i + '" title="把这份内容以新版本号重新发布">整份回滚</button>';
+    if (s.payload || s.cfg) btns += '<button class="mini" data-hact="cfg" data-i="' + i + '" title="只把配置（公告 / 参数）恢复到这份">回滚配置</button>';
+    if (s.payload || s.flags) btns += '<button class="mini" data-hact="flags" data-i="' + i + '" title="只把功能开关 / 熔断恢复到这份">回滚开关</button>';
     return '<div class="rule"><span class="ri">' + (i+1) + '</span>'
       + '<div class="rb"><b>v' + (Number(s.v) || "?") + (s.note ? " · " + escH(s.note) : "") + '</b>'
-      + '<span>' + escH(s.updated || "") + (mods ? " · 含 " + mods + " 个模块" : "") + '</span></div>'
-      + '<div class="ra"><button class="mini" data-hact="back" data-i="' + i + '" title="把这份内容以新版本号重新发布">回滚</button></div></div>';
+      + '<span>' + escH(s.updated || "") + (mods ? " · 含 " + mods + " 个模块" : "")
+      + (s.slim ? " · 轻量记录" : "") + '</span>'
+      + '<span>' + escH(sum) + '</span></div>'
+      + '<div class="ra">' + btns + '</div></div>';
   }).join("");
 }
 function fillHotEditor(p){
   p = p || {};
   $("#h-css").value = p.css || ""; $("#h-js").value = p.js || "";
+  $("#h-gray").value = p.grayPct == null ? 100 : p.grayPct;
+  grayBadgeSync();
   $("#h-flags").value = JSON.stringify(p.flags || {});
   $("#h-text").value = JSON.stringify(p.text || {});
   $("#h-cfg").value = JSON.stringify(p.cfg || {});
@@ -1869,9 +2345,37 @@ async function rollbackHist(i){
   renderHotLite();
   $("#h-save").click();
 }
+/* v5.44 分段回滚：只恢复 cfg 或 flags 一段，其余保持当前编辑内容，
+   然后照常走整份发布（签名通道不变，客户端无感知差异）。 */
+async function rollbackSection(i, kind){
+  var s = histList[i]; if (!s) return;
+  var src = s.payload ? (kind === "cfg" ? s.payload.cfg : s.payload.flags)
+                      : (kind === "cfg" ? s.cfg : s.flags);
+  if (src == null) return;
+  var label = kind === "cfg" ? "配置（公告 / 运营参数）" : "功能开关 / 熔断";
+  var ok = await confirmDlg("确认回滚" + (kind === "cfg" ? "配置" : "开关"),
+    "只把" + label + "恢复到历史 v" + s.v + " 的内容，其余（补丁 / 模块 / 另一段）保持当前不变，并以新版本号重新发布？",
+    "确认回滚并发布", true);
+  if (!ok) return;
+  if (kind === "cfg") setJson("#h-cfg", src); else setJson("#h-flags", src);
+  syncForms();
+  var live = Number(hot.v) || 0;
+  $("#h-v").value = Math.max(live, Number($("#h-v").value) || 0) + 1;
+  renderHotLite();
+  $("#h-save").click();
+}
 $("#hist-list").addEventListener("click", function(e){
-  var b = e.target.closest("button"); if (!b || b.dataset.hact !== "back") return;
-  rollbackHist(Number(b.dataset.i));
+  var b = e.target.closest("button"); if (!b || !b.dataset.hact) return;
+  if (b.dataset.hact === "back") rollbackHist(Number(b.dataset.i));
+  else rollbackSection(Number(b.dataset.i), b.dataset.hact);
+});
+$("#hist-tabs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-htab]"); if (!b) return;
+  histTab = b.dataset.htab;
+  this.querySelectorAll(".htab").forEach(function(x){
+    x.classList.toggle("on", x === b);
+  });
+  renderHist();
 });
 $("#hist-load").onclick = function(){
   loadHistory().then(function(){ toast("发布历史已读取（" + histList.length + " 份）"); });
@@ -1892,7 +2396,7 @@ var CLOUD_TPL = {
     acts: ["com.tencent.mm.plugin.scanner.ui.BaseScanUI"],
     schemes: ["weixin://scanqrcode", "weixin://dl/scanqrcode"] } } },
   update: { update: {
-    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.43/zhike-5.43.apk"],
+    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.44/zhike-5.44.apk"],
     pages: ["https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#", "https://wwaxc.lanzouq.com/b01i5zis9g"],
     pw: "f3sa" } },
   directory: { quickActions: [
@@ -1900,7 +2404,7 @@ var CLOUD_TPL = {
       desc: "学校统一身份认证", url: "https://example.edu.cn/" } ] },
   /* v5.34 云控扩展键（顶层标量/开关，合并时直接赋值，见下方合并逻辑） */
   cloudx: { kbHeight: 760, ocrTimeoutMs: 2500, hotSyncMinutes: 30, diagVisible: true,
-            cxBgHours: 3, watchHours: 3 }
+            cxBgHours: 3, watchHours: 3, cxRemindHours: [72, 24, 4, 1] }
 };
 function cloudSync(){
   var o = {};
@@ -1930,7 +2434,7 @@ document.querySelectorAll("[data-tpl]").forEach(function(b){
 $("#h-cfg").addEventListener("input", cloudSync);
 cloudSync();
 
-["h-v","h-css","h-js","h-flags","h-text","h-cfg","h-nav","h-note","h-min","h-max","i-key"].forEach(function(id){
+["h-v","h-css","h-js","h-flags","h-text","h-cfg","h-nav","h-note","h-min","h-max","h-gray","i-key"].forEach(function(id){
   $("#" + id).addEventListener("input", function(){
     refreshHotPreview();
     if (id === "h-flags" || id === "h-text" || id === "h-cfg"){ try { syncForms(); } catch (e) {} }
@@ -1939,12 +2443,23 @@ cloudSync();
 });
 $("#i-remember").addEventListener("change", rememberKey);
 $("#i-token").addEventListener("input", tryUnlock);
+$("#h-privkey").addEventListener("input", pubkeyStateSync);
 $("#i-reason").addEventListener("input", function(){ state.reason = this.value; render(); });
 $("#b-refresh").onclick = function(){
   $("#m-src").textContent = "读取中…";
   load().then(function(){ toast("已重新读取线上配置源的最新值"); });
 };
-$("#b-link").onclick = function(){ initChannel().then(function(ok){ toast(ok ? "发布通道已就绪：填密钥、点按钮即可发布" : "还没填发布令牌：粘贴到「发布令牌」框即可发布（不保存）"); }); };
+$("#b-link").onclick = function(){ initChannel().then(function(ok){ toast(ok ? "发布通道已就绪：填密钥、点按钮即可发布" : "还没填发布令牌：粘贴到高级设置里应急卡的「发布令牌」框即可发布（填一次，本设备记住）"); }); };
+$("#pm-gw").onclick = function(){ setPubMode("gateway"); toast("已切到网关发布：只填密钥即可"); };
+$("#pm-tk").onclick = function(){ setPubMode("token"); toast("已切到应急通道：用高级设置里的发布令牌直连发布"); };
+$("#b-tk-clear").onclick = function(){ clearToken(); toast("发布令牌已清除"); };
+/* 切换「仅本次会话」：已有令牌按新口径迁移存放位置（两处只留一处），状态行同步。 */
+$("#i-tk-session").addEventListener("change", function(){
+  var t = tokenValue();
+  if (t) { storeToken(t); }
+  tkStateSync();
+  toast(tkSessionOnly() ? "已切换为仅本次会话：关浏览器后令牌失效" : "已切换为本设备记住：下次打开自动就绪");
+});
 
 /* 验证控制效果：从线上四个源读回 guard.json，用与客户端一致的策略函数
    按控制台内置的最新版本码判断当前客户端会不会被拦截，直接告诉操作员结果。 */
@@ -1975,16 +2490,23 @@ $("#b-verify").onclick = async function(){
 $("#ver-badge").textContent = "v" + CONSOLE_VER;
 var _vFoot = $("#ver-foot"); if (_vFoot) _vFoot.textContent = "v" + CONSOLE_VER;
 var _vNote = $("#ver-note"); if (_vNote) _vNote.textContent = "v" + CONSOLE_VER;
-document.title = "知课 · 控制台 v" + CONSOLE_VER + " · 密钥签名 + 发布令牌";
+document.title = "知课 · 控制台 v" + CONSOLE_VER + " · 密钥签名 + 发布网关";
 if (localStorage.getItem("zk-key")) $("#i-key").value = localStorage.getItem("zk-key");
 setSeg("#r-mode", ruleMode);
-/* 令牌不落盘：页面打开时输入框里有什么就用什么（通常为空，发布前粘贴即可）。
+/* 发布令牌本设备记住（v5.45）：页面打开时先从本机浏览器存储恢复到输入框，
+   首次粘贴后后续打开自动就绪；勾「仅本次会话」时只恢复 sessionStorage 的那份。
    没有令牌时读操作走匿名（60 次/小时），可能读到 jsDelivr 旧缓存，页面上有标注；
    发布动作缺令牌会明确报错，不会静默失败。 */
 function timeout(ms){ return new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("timeout")); }, ms); }); }
 async function boot(){
+  var savedTk = storedToken();
+  if (savedTk && $("#i-token") && !$("#i-token").value) $("#i-token").value = savedTk;
+  var ssCb = $("#i-tk-session");
+  if (ssCb && !tkLsGet() && tkSsGet()) ssCb.checked = true;   /* 上次选的是仅本次会话，勾选态跟着恢复 */
   try { await Promise.race([initChannel(), timeout(3000)]); } catch (e) {}
   if (tokenValue()) CTX_TK = tokenValue();
+  tkStateSync();
+  modeSync();        /* v5.46：发布方式按钮态 + 网关状态灯 */
   load();
   loadHistory();   // v5.34：发布历史顺带读一份（失败静默，面板里可手动重读）
 }
@@ -2011,10 +2533,47 @@ function afterFormEdit(){
 function badJsonToast(){ toast("高级设置里的 JSON 有错误，先修正再用表单"); }
 
 /* ---- 首页公告（cfg.notice） ---- */
+/* datetime-local ↔ 毫秒时间戳（按本机时区解释，与客户端 cloudNow 校正
+   时间同口径比较；控制台这里只做编辑与预览，判定在客户端）。 */
+function dtLocalToMs(v){
+  if (!v) return 0;
+  var t = Date.parse(v);
+  return isFinite(t) ? t : 0;
+}
+function msToDtLocal(ms){
+  if (!ms) return "";
+  var d = new Date(Number(ms));
+  if (!isFinite(d.getTime())) return "";
+  var p = function(x){ return String(x).padStart(2, "0"); };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())
+    + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+/* 展示状态预览：按当前编辑值 + 本机时钟估算（客户端会用服务器校正
+   时间判定，个别设备时钟不准时以客户端结果为准）。 */
+function noticePreview(){
+  var el = $("#f-notice-state"); if (!el) return;
+  var on = $("#f-notice-on").checked;
+  var from = dtLocalToMs($("#f-notice-from").value), to = dtLocalToMs($("#f-notice-to").value);
+  var now = Date.now();
+  var lv = $("#f-notice-level").value;
+  var s;
+  if (!on) s = "展示状态：公告未开启，用户端不显示";
+  else if (from && to && to <= from) s = "展示状态：⚠ 结束时间不晚于开始时间，用户端永远不会显示，请改一下";
+  else if (from && now < from) s = "展示状态：未到展示期（" + new Date(from).toLocaleString() + " 开始），用户端暂不显示";
+  else if (to && now >= to) s = "展示状态：展示期已结束（" + new Date(to).toLocaleString() + "），用户端已自动撤下";
+  else s = "展示状态：正在展示期" + (lv === "maint" ? "（维护级：用户端显示维护页并暂停联网刷新）" : "")
+    + (to ? "，到 " + new Date(to).toLocaleString() + " 自动撤下" : "，长期有效");
+  el.textContent = s;
+}
 function noticeFromFields(base){
   var n = (base && typeof base === "object") ? base : {};
   n.text = $("#f-notice-text").value || "";
   n.tone = $("#f-notice-tone").value || "info";
+  var lv = $("#f-notice-level").value || "info";
+  if (lv && lv !== "info") n.level = lv; else delete n.level;
+  var from = dtLocalToMs($("#f-notice-from").value), to = dtLocalToMs($("#f-notice-to").value);
+  if (from) n.from = from; else delete n.from;
+  if (to) n.to = to; else delete n.to;
   var link = ($("#f-notice-link").value || "").trim();
   if (link) n.link = link; else delete n.link;
   if ($("#f-notice-dismiss").checked) n.dismiss = true; else delete n.dismiss;
@@ -2026,28 +2585,52 @@ function bindNotice(){
     var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
     if (this.checked) cfg.notice = noticeFromFields(cfg.notice);
     else delete cfg.notice;
-    setJson("#h-cfg", cfg); afterFormEdit();
+    setJson("#h-cfg", cfg); afterFormEdit(); noticePreview();
   });
-  ["f-notice-text", "f-notice-tone", "f-notice-link", "f-notice-dismiss"].forEach(function(id){
+  ["f-notice-text", "f-notice-tone", "f-notice-link", "f-notice-dismiss",
+   "f-notice-level", "f-notice-from", "f-notice-to"].forEach(function(id){
     $("#" + id).addEventListener("input", function(){
-      if (!$("#f-notice-on").checked) return;
+      if (!$("#f-notice-on").checked) { noticePreview(); return; }
       var cfg = jsonOf("#h-cfg"); if (!cfg) return;
       cfg.notice = noticeFromFields(cfg.notice);
-      setJson("#h-cfg", cfg); afterFormEdit();
+      setJson("#h-cfg", cfg); afterFormEdit(); noticePreview();
     });
   });
 }
 
 /* ---- 功能熔断（flags.feat_*，关 = 写 false，开 = 删键） ----
-   每项带名称与「关掉的后果」，熔断时先弹确认层讲清后果（见 bindSwitches）。 */
-var KILL_FIELDS = [["#f-kill-cx", "feat_cx", "学习通",
+   每项带名称与「关掉的后果」，熔断时先弹确认层讲清后果（见 bindSwitches）。
+   v5.44：与客户端 FEAT_KILL_META 逐项对应（15 键，分组呈现）。 */
+var KILL_FIELDS = [["#f-kill-cx", "feat_cx", "学习通（全部）",
                     "关掉后：知课里所有学习通入口消失，后台同步一并停；之后重新开启，需要用户在知课设置里手动恢复同步。"],
-                   ["#f-kill-watch", "feat_watch", "教务变动监测",
-                    "关掉后：出分 / 调课的后台监测与通知停用；之后重新开启，需要用户在知课设置里手动恢复。"],
+                   ["#f-kill-cxwork", "feat_cxwork", "作业中心",
+                    "关掉后：学习通「作业」入口消失，其它学习通页面不受影响。"],
+                   ["#f-kill-cxexam", "feat_cxexam", "学习通考试",
+                    "关掉后：学习通「考试」入口消失。"],
+                   ["#f-kill-cxnotice", "feat_cxnotice", "通知 / 课程动态",
+                    "关掉后：学习通「通知」入口消失。"],
+                   ["#f-kill-cxres", "feat_cxres", "课件资料",
+                    "关掉后：学习通「资料」入口消失，已下载到本机的文件不受影响。"],
+                   ["#f-kill-cxbind", "feat_cxbind", "课程绑定",
+                    "关掉后：学习通「课程绑定」入口消失，已绑定的关系保留。"],
                    ["#f-kill-submit", "feat_cxsubmit", "知课内作答",
                     "关掉后：作业旁的「作答」入口消失，用户不能再在知课内提交作业（学习通 App 不受影响）。"],
+                   ["#f-kill-cxlive", "feat_cxlive", "作业实况通知",
+                    "关掉后：新作业 / 临近截止的实况通知卡停用（服务端设置一并关掉），普通截止提醒不受影响；重新开启需用户在学习通设置里手动打开。"],
+                   ["#f-kill-watch", "feat_watch", "教务变动监测",
+                    "关掉后：出分 / 调课的后台监测与通知停用；之后重新开启，需要用户在知课设置里手动恢复。"],
+                   ["#f-kill-plan", "feat_plan", "培养计划",
+                    "关掉后：培养计划入口消失，课表 / 成绩不受影响。"],
                    ["#f-kill-free", "feat_freeclass", "空闲教室",
-                    "关掉后：空闲教室查询入口消失。"]];
+                    "关掉后：空闲教室查询入口消失。"],
+                   ["#f-kill-livenote", "feat_livenote", "实况通知（课程进度）",
+                    "关掉后：上课进度实况卡停用（原生开关一并关掉），课前提醒不受影响；重新开启需用户在设置里手动打开。"],
+                   ["#f-kill-livebreak", "feat_livebreak", "课间休息显示",
+                    "关掉后：连堂课实况通知回到整块连续计时；重新开启需用户在设置里手动打开。"],
+                   ["#f-kill-ocr", "feat_ocr", "验证码 OCR 自动登录",
+                    "关掉后：登录时验证码不再自动识别，全部手输；用户本地开关保留，恢复后按用户设置生效。"],
+                   ["#f-kill-widgets", "feat_widgets", "桌面小部件",
+                    "关掉后：不能再添加桌面小部件；已添加到桌面的由系统管理，App 无法远程删除。"]];
 /* ---- 页面功能开关（cfg.features，关 = 写 false，开 = 删键） ---- */
 var FEAT_FIELDS = [["#f-feat-quick", "quickLinks"], ["#f-feat-update", "inAppUpdate"]];
 function bindSwitches(){
@@ -2094,6 +2677,16 @@ function bindCfgForms(){
       else cfg[pair[1]] = Number(this.value);
       setJson("#h-cfg", cfg); afterFormEdit();
     });
+  });
+  /* v5.44 作业提醒提前量：逗号分隔的小时数 → cfg.cxRemindHours 数组。
+     这里只做解析与粗筛，精确钳制（0.25~168、去重、降序、≤6 档）在客户端
+     与服务端各做一遍，填错了不会把提醒搞坏。 */
+  $("#f-remind-hours").addEventListener("change", function(){
+    var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
+    var parts = (this.value || "").split(",").map(function(s){ return Number(s.trim()); })
+      .filter(function(x){ return isFinite(x) && x > 0; });
+    if (parts.length) cfg.cxRemindHours = parts; else delete cfg.cxRemindHours;
+    setJson("#h-cfg", cfg); afterFormEdit();
   });
   $("#f-kb-on").addEventListener("change", function(){
     var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
@@ -2160,15 +2753,20 @@ function syncForms(){
     if (n) {
       setVal($("#f-notice-text"), n.text || "");
       setVal($("#f-notice-tone"), n.tone || "info");
+      setVal($("#f-notice-level"), n.level || "info");
+      setVal($("#f-notice-from"), msToDtLocal(n.from));
+      setVal($("#f-notice-to"), msToDtLocal(n.to));
       setVal($("#f-notice-link"), n.link || "");
       setChk($("#f-notice-dismiss"), !!n.dismiss);
     }
+    try { noticePreview(); } catch (e) {}
     var feats = (cfg.features && typeof cfg.features === "object") ? cfg.features : {};
     FEAT_FIELDS.forEach(function(pair){ setChk($(pair[0]), feats[pair[1]] !== false); });
     setChk($("#f-diag"), cfg.diagVisible !== false);
     CFG_SELECTS.forEach(function(pair){
       setVal($(pair[0]), cfg[pair[1]] == null ? "" : String(cfg[pair[1]]));
     });
+    setVal($("#f-remind-hours"), Array.isArray(cfg.cxRemindHours) ? cfg.cxRemindHours.join(",") : "");
     var kb = typeof cfg.kbHeight === "number" ? cfg.kbHeight : null;
     setChk($("#f-kb-on"), kb != null);
     if (kb != null) { setVal($("#f-kb-range"), kb); $("#f-kb-val").textContent = kb + " px"; }
@@ -2176,6 +2774,197 @@ function syncForms(){
   if (flags) KILL_FIELDS.forEach(function(pair){ setChk($(pair[0]), flags[pair[1]] !== false); });
   if (text) buildTextRows(text);
 }
+/* ================= v5.45 发布向导 + 发布前预检 =================
+   向导把控制台侧发版动作串成一条线（版本与说明 → 安装包核对 →
+   自动校验 → 发布）；预检是同一套校验的只读演练版。发布动作不
+   另起炉灶：一律调用既有通道（公告走公告表单 + #h-save 发布补丁，
+   门槛走 #mv-apply），校验判定收进 WIZARD-PURE 区，离线可测。 */
+/* === WIZARD-PURE-BEGIN === */
+function wizNormVer(s){
+  var v = String(s == null ? "" : s).trim().replace(/^v/i, "");
+  if (/\.0$/.test(v)) v = v.slice(0, -2);
+  return v;
+}
+function wizCheckLatest(latest, targetVer){
+  if (!latest) return { level: "fail", name: "线上安装包",
+    msg: "latest.json 读不到，无法确认线上版本——先检查网络，或确认发布脚本已把安装包推送上线" };
+  var lv = wizNormVer(latest.name), tv = wizNormVer(targetVer);
+  if (lv !== tv) return { level: "fail", name: "线上安装包",
+    msg: "线上还是 v" + lv + "（build " + (latest.build || "?") + "），目标 v" + tv +
+         " 尚未上线——先用发布脚本推送安装包，再回向导" };
+  return { level: "ok", name: "线上安装包",
+    msg: "latest.json 已是 v" + lv + "（build " + latest.build + "），与目标版本一致" };
+}
+function wizCheckIntegrity(latest){
+  if (!latest) return { level: "fail", name: "完整性清单", msg: "latest.json 读不到，完整性无从核对" };
+  var bad = [];
+  if (!/^[0-9a-f]{64}$/i.test(String(latest.sha256 || ""))) bad.push("sha256 缺失或格式不对");
+  if (!(Number(latest.size) > 0)) bad.push("安装包大小缺失");
+  if (!latest.url && !(latest.sources && latest.sources.length)) bad.push("下载地址缺失");
+  if (bad.length) return { level: "fail", name: "完整性清单",
+    msg: bad.join("；") + "——客户端会因此拒绝更新，请让发布脚本重新生成 latest.json" };
+  return { level: "ok", name: "完整性清单",
+    msg: "sha256 与大小齐备（约 " + (Math.round(Number(latest.size) / 104857.6) / 10) +
+         " MB），下载源 " + ((latest.sources || []).length || 1) + " 条" };
+}
+function wizCheckAnchor(consoleVer, latest){
+  if (!latest) return { level: "warn", name: "控制台锚点", msg: "latest.json 读不到，控制台版本锚点暂无法核对" };
+  var cv = wizNormVer(consoleVer), lv = wizNormVer(latest.name);
+  if (cv !== lv) return { level: "warn", name: "控制台锚点",
+    msg: "控制台是 v" + cv + "、线上是 v" + lv + "——不拦本次发布，但控制台应随版本一起更新锚点" };
+  return { level: "ok", name: "控制台锚点", msg: "控制台版本 v" + cv + " 与线上一致" };
+}
+function wizCheckTable(versions, latest){
+  if (!latest) return { level: "warn", name: "版本表", msg: "latest.json 读不到，版本表暂无法核对" };
+  var top = (versions || [])[(versions || []).length - 1];
+  if (top && Number(top.code) === Number(latest.build))
+    return { level: "ok", name: "版本表", msg: "版本表已收录线上 build " + latest.build + "（" + top.name + "）" };
+  return { level: "warn", name: "版本表",
+    msg: "版本表最新只到 build " + (top ? top.code : "?") + "，线上已是 build " + latest.build +
+         "——发版流程会补齐，不拦发布" };
+}
+function wizCheckTpl(tplUrl, latest){
+  if (!latest) return { level: "warn", name: "模板锚点", msg: "latest.json 读不到，云控模板的示例下载地址暂无法核对" };
+  var lv = wizNormVer(latest.name);
+  if (String(tplUrl || "").indexOf("zhike-" + lv + ".apk") >= 0)
+    return { level: "ok", name: "模板锚点", msg: "云控模板的示例地址已指向 v" + lv };
+  return { level: "warn", name: "模板锚点",
+    msg: "云控模板的示例下载地址还不是 v" + lv + "——只是示例，不影响发布，用模板时记得改" };
+}
+function wizSummarize(checks){
+  var fail = 0, warn = 0;
+  (checks || []).forEach(function(c){
+    if (c.level === "fail") fail++; else if (c.level === "warn") warn++;
+  });
+  return { fail: fail, warn: warn, canPublish: fail === 0 };
+}
+/* === WIZARD-PURE-END === */
+
+function wizFetchLatest(){
+  return fetch("latest.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .catch(function(){ return null; });
+}
+function wizMaterialChecks(){
+  var out = [];
+  var tk = "";
+  try { tk = storedToken(); } catch (e) {}
+  if (tk) out.push({ level: "ok", name: "发布令牌",
+    msg: "已就绪（" + (storedWhere() === "session" ? "仅本次会话" : "本设备记住") + "）" });
+  else out.push({ level: "fail", name: "发布令牌",
+    msg: "还没填发布令牌——去上方「发布凭据」卡粘贴一次，本设备会记住，之后不用再填" });
+  var key = "";
+  try { key = keyValue(); } catch (e) {}
+  if (key) out.push({ level: "ok", name: "签名密钥", msg: "版本策略的签名密钥已填" });
+  else out.push({ level: "warn", name: "签名密钥",
+    msg: "没填版本策略密钥——只发公告用不到它；要动版本门槛 / 应用总开关才需要" });
+  var priv = ($("#h-privkey") && $("#h-privkey").value || "").trim();
+  var ps = $("#h-pubstate") ? $("#h-pubstate").textContent : "";
+  if (!priv) out.push({ level: "warn", name: "auth3 私钥",
+    msg: "没填 auth3 私钥——补丁会走过渡签名（auth2），能发，但建议按凭据指南卡补上" });
+  else if (ps.indexOf("一致") >= 0) out.push({ level: "ok", name: "auth3 私钥", msg: "已填，且与客户端内置公钥一致" });
+  else out.push({ level: "fail", name: "auth3 私钥",
+    msg: "填了私钥但与客户端内置公钥不一致——发出去的补丁客户端验不过，先按凭据指南卡处理" });
+  return out;
+}
+async function runWizChecks(targetVer){
+  var latest = await wizFetchLatest();
+  var checks = [
+    wizCheckLatest(latest, targetVer),
+    wizCheckIntegrity(latest),
+    wizCheckAnchor(CONSOLE_VER, latest),
+    wizCheckTable(VERSIONS, latest),
+    wizCheckTpl(CLOUD_TPL.update.update.sources[0], latest)
+  ].concat(wizMaterialChecks());
+  return { latest: latest, checks: checks, sum: wizSummarize(checks) };
+}
+function wizRenderChecks(el, checks){
+  if (!el) return;
+  el.innerHTML = checks.map(function(c){
+    var mark = c.level === "ok" ? "✓" : (c.level === "warn" ? "⚠" : "✗");
+    var cls = c.level === "ok" ? "ok" : (c.level === "warn" ? "warn" : "bad");
+    return '<p class="tip" style="margin:4px 0"><b class="' + cls + '">' + mark + " " +
+      escH(c.name) + "</b>　" + escH(c.msg) + "</p>";
+  }).join("");
+}
+function wizPkgText(latest){
+  if (!latest) return "latest.json 读不到，无法核对线上安装包。";
+  return "线上安装包：zhike-" + wizNormVer(latest.name) + ".apk · build " + latest.build +
+    " · 约 " + (Math.round(Number(latest.size || 0) / 104857.6) / 10) + " MB · sha256 " +
+    String(latest.sha256 || "").slice(0, 12) + "… · 更新于 " + (latest.updated || "—");
+}
+function wizInit(){
+  var sel = $("#wz-ver"), gate = $("#wz-gate-ver");
+  if (!sel || !gate) return;
+  var names = VERSIONS.map(function(v){ return v.name.replace("（当前）", ""); });
+  sel.innerHTML = names.slice().reverse().map(function(n){
+    return '<option value="' + escH(n) + '">' + escH(n) + "</option>";
+  }).join("");
+  gate.innerHTML = '<option value="0">不限制（所有版本均可正常使用）</option>' + VERSIONS.map(function(v){
+    return '<option value="' + v.code + '">' + escH(v.name) + " 及以上可用</option>";
+  }).join("");
+  gate.value = "0";
+}
+$("#wz-run").onclick = async function(){
+  var ver = $("#wz-ver").value;
+  $("#wz-checks").innerHTML = '<p class="tip" style="margin:4px 0">校验中…</p>';
+  var r = await runWizChecks(ver);
+  $("#wz-pkg").textContent = wizPkgText(r.latest);
+  wizRenderChecks($("#wz-checks"), r.checks);
+  $("#wz-publish").disabled = !r.sum.canPublish;
+  $("#wz-msg").textContent = r.sum.canPublish
+    ? "校验通过，可以发布。" + (r.sum.warn ? "有 " + r.sum.warn + " 项提醒（⚠），不拦发布，自己留意。" : "")
+    : "校验没通过：" + r.sum.fail + " 项必须先处理（见上方 ✗），处理完重新点校验。";
+};
+$("#wz-publish").onclick = function(){
+  var acts = [];
+  if ($("#wz-notice-on").checked) {
+    var note = ($("#wz-note").value || "").trim();
+    if (!note) { toast("勾了「随版本发布公告」但没填版本说明"); return; }
+    $("#f-notice-text").value = note;
+    var on = $("#f-notice-on");
+    on.checked = true;
+    on.dispatchEvent(new Event("change"));   // 公告表单的既有联动：写进 cfg 并刷新预览
+    acts.push("公告");
+    $("#h-save").click();                    // 既有发布通道：校验 + auth3 签名 + 推送 + 存历史
+  }
+  if ($("#wz-gate-on").checked) {
+    $("#mv-ver").value = $("#wz-gate-ver").value;
+    acts.push("版本门槛");
+    var apply = function(){ $("#mv-apply").click(); };   // 既有通道，带自己的确认弹窗
+    if (acts.length > 1) setTimeout(apply, 600); else apply();
+  }
+  $("#wz-msg").textContent = acts.length
+    ? "已交给现有发布流程：" + acts.join("、") + "（各自的确认弹窗照常出现；结果看各区状态与发布历史）。"
+    : "本次没勾选任何发布动作：线上安装包已就位，客户端会自动检测到新版，无需控制台再做什么。";
+};
+$("#pf-run").onclick = async function(){
+  $("#pf-list").innerHTML = '<p class="tip" style="margin:6px 0 0">预检中…</p>';
+  var latest = await wizFetchLatest();
+  var checks;
+  if (latest) {
+    checks = [
+      wizCheckIntegrity(latest),
+      wizCheckAnchor(CONSOLE_VER, latest),
+      wizCheckTable(VERSIONS, latest),
+      wizCheckTpl(CLOUD_TPL.update.update.sources[0], latest)
+    ].concat(wizMaterialChecks());
+    $("#pf-latest").textContent = JSON.stringify(latest, null, 2);
+  } else {
+    checks = [{ level: "fail", name: "线上安装包", msg: "latest.json 读不到，预检单不完整——先检查网络" }]
+      .concat(wizMaterialChecks());
+    $("#pf-latest").textContent = "latest.json 读不到";
+  }
+  var sum = wizSummarize(checks);
+  wizRenderChecks($("#pf-list"), checks);
+  var tail = document.createElement("p");
+  tail.className = "tip";
+  tail.style.margin = "8px 0 0";
+  tail.textContent = "预检结论：" + (sum.fail ? sum.fail + " 项不通过（✗），发布前先处理" :
+    "全部通过" + (sum.warn ? "（另有 " + sum.warn + " 项提醒）" : "")) + "。本次预检只读，未写任何线上数据。";
+  $("#pf-list").appendChild(tail);
+};
+wizInit();
 bindNotice(); bindSwitches(); bindCfgForms(); bindTextRows();
 boot();
 </script>
