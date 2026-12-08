@@ -311,7 +311,8 @@
     <div class="checkline">
       <span id="gw-state" class="muted small">网关状态：检查中…</span>
       <span class="muted small">发布方式：</span>
-      <button type="button" class="mini on" id="pm-gw">网关（只填密钥）</button>
+      <button type="button" class="mini on" id="pm-auto">自动（推荐）</button>
+      <button type="button" class="mini" id="pm-gw">网关（只填密钥）</button>
       <button type="button" class="mini" id="pm-tk">应急（令牌直连）</button>
     </div>
     <label><em>控制台密钥（发布任何东西都要先填它；填一次并勾选记住即可）</em>
@@ -939,20 +940,47 @@ function guardCanonical(map, ts, nonce){
 }
 /* === GATEWAY-PURE-END === */
 var PUB_MODE = (function(){
-  try { return localStorage.getItem("zk-pub-mode") === "token" ? "token" : "gateway"; }
-  catch (e) { return "gateway"; }
+  try {
+    var m = localStorage.getItem("zk-pub-mode");
+    return (m === "token" || m === "gateway") ? m : "auto";
+  } catch (e) { return "auto"; }
 })();
 function pubMode(){ return PUB_MODE; }
 function setPubMode(m){
-  PUB_MODE = (m === "token") ? "token" : "gateway";
+  PUB_MODE = (m === "token" || m === "gateway") ? m : "auto";
   try { localStorage.setItem("zk-pub-mode", PUB_MODE); } catch (e) {}
   modeSync();
 }
 function modeSync(){
-  var gw = $("#pm-gw"), tk = $("#pm-tk");
+  var au = $("#pm-auto"), gw = $("#pm-gw"), tk = $("#pm-tk");
+  if (au) au.className = "mini" + (PUB_MODE === "auto" ? " on" : "");
   if (gw) gw.className = "mini" + (PUB_MODE === "gateway" ? " on" : "");
   if (tk) tk.className = "mini" + (PUB_MODE === "token" ? " on" : "");
   guardHealth();
+}
+/* 自动模式的网关探活缓存：30 秒内复用结果，避免每次发布都先等探活。 */
+var _gwOkAt = 0, _gwOk = false;
+async function gatewayUsable(){
+  if (!GATEWAY_URL) return false;
+  if (Date.now() - _gwOkAt < 30000) return _gwOk;
+  try {
+    var ac = new AbortController();
+    var tm = setTimeout(function(){ ac.abort(); }, 4000);
+    var r = await fetch(GATEWAY_URL.replace(/\/$/, "") + "/guard/health",
+                        { cache: "no-store", signal: ac.signal });
+    clearTimeout(tm);
+    var j = r.ok ? await r.json().catch(function(){ return {}; }) : {};
+    _gwOk = !!(r.ok && j.ok);
+  } catch (e) { _gwOk = false; }
+  _gwOkAt = Date.now();
+  return _gwOk;
+}
+/* 本次发布实际走哪条通道：自动模式下网关可用走网关，否则走本机令牌，
+   永远不让「网关没部署」拦住发布；只有显式选了网关才严格走网关。 */
+async function useGateway(){
+  if (PUB_MODE === "token") return false;
+  if (PUB_MODE === "gateway") return true;
+  return gatewayUsable();
 }
 /* 网关状态灯：探活 /guard/health。在线才说在线，未部署、异常都如实显示。 */
 async function guardHealth(){
@@ -963,8 +991,13 @@ async function guardHealth(){
     return;
   }
   if (!GATEWAY_URL){
-    el.textContent = "网关未部署：先用应急通道发布（高级设置里切换），或部署网关后把地址填进控制台";
-    el.style.color = "var(--bad, #d64a3f)";
+    if (PUB_MODE === "auto"){
+      el.textContent = "当前发布方式：本机令牌（填一次自动记住，之后发布什么都不用填）";
+      el.style.color = "";
+    } else {
+      el.textContent = "网关未部署：先用应急通道发布（高级设置里切换），或部署网关后把地址填进控制台";
+      el.style.color = "var(--bad, #d64a3f)";
+    }
     return;
   }
   el.textContent = "网关状态：检查中…"; el.style.color = "";
@@ -1469,6 +1502,14 @@ function b64toText(s){
 }
 async function initChannel(){
   if (pubMode() === "gateway"){ guardHealth(); return !!GATEWAY_URL; }
+  if (pubMode() === "auto"){
+    guardHealth();
+    if (await gatewayUsable()) return true;
+    var hasA = !!tokenValue();
+    setChannel(hasA ? "令牌已就绪 · 可发布" : "填入发布令牌后即可发布（填一次，本设备自动记住）", hasA);
+    tkStateSync();
+    return hasA;
+  }
   var has = !!tokenValue();
   setChannel(has ? "令牌已就绪 · 可发布" : "填入发布令牌后即可发布（填一次，本设备自动记住）", has);
   tkStateSync();
@@ -1799,13 +1840,21 @@ async function push(name, obj, msg, btn, idle){
     //    网关（默认）只用签名私钥，令牌在网关服务端；应急通道沿用令牌直连。
     var key = keyValue();
     if (!key) { toast("请先填入控制台密钥"); return; }
-    var gw = pubMode() === "gateway";
+    var gw = await useGateway();
     var text = JSON.stringify(obj, null, 2) + "\n";
     if (gw) {
-      // 网关通道：打包 → 私钥签名 → 网关验签后原子提交。失败在 gatewayPublish 里明确抛错。
+      // 网关通道：打包 → 私钥签名 → 网关验签后原子提交。
+      // 自动模式下网关临时失败不拦发布：自动改用本机令牌把这一发出去。
       var filesMap = {}; filesMap[name] = text;
-      await gatewayPublish(filesMap, msg + " " + today());
-    } else {
+      try {
+        await gatewayPublish(filesMap, msg + " " + today());
+      } catch (e) {
+        if (PUB_MODE !== "auto") throw e;
+        gw = false;
+        toast("网关暂时不可用，已自动改用本机令牌发布");
+      }
+    }
+    if (!gw) {
       var tk = await publishToken();
       CTX_TK = tk;                        // 之后所有读操作都带认证，避免匿名 60 次/小时被限流
       var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
@@ -2235,7 +2284,7 @@ function histSummary(prev, cur){
 async function saveHistory(obj){
   try {
     var key = keyValue(); if (!key) return;
-    var gw = pubMode() === "gateway";
+    var gw = await useGateway();
     var list = [], sha = null, head = null;
     if (gw) {
       /* 网关通道：旧历史走公开多源读（readJson），不需要令牌与 sha */
@@ -2450,6 +2499,7 @@ $("#b-refresh").onclick = function(){
   load().then(function(){ toast("已重新读取线上配置源的最新值"); });
 };
 $("#b-link").onclick = function(){ initChannel().then(function(ok){ toast(ok ? "发布通道已就绪：填密钥、点按钮即可发布" : "还没填发布令牌：粘贴到高级设置里应急卡的「发布令牌」框即可发布（填一次，本设备记住）"); }); };
+$("#pm-auto").onclick = function(){ setPubMode("auto"); toast("已切到自动：网关可用走网关，否则走本机令牌，不会拦你"); };
 $("#pm-gw").onclick = function(){ setPubMode("gateway"); toast("已切到网关发布：只填密钥即可"); };
 $("#pm-tk").onclick = function(){ setPubMode("token"); toast("已切到应急通道：用高级设置里的发布令牌直连发布"); };
 $("#b-tk-clear").onclick = function(){ clearToken(); toast("发布令牌已清除"); };
