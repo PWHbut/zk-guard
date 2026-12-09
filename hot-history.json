@@ -1,0 +1,35 @@
+[
+  {
+    "v": 9,
+    "note": "",
+    "updated": "2026-12-09 13:33",
+    "sections": {
+      "patch": true,
+      "cfg": true,
+      "flags": true
+    },
+    "summary": [
+      "首次记录（整份快照）"
+    ],
+    "payload": {
+      "v": 9,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "notice": {
+          "text": "",
+          "tone": "warn",
+          "dismiss": true,
+          "to": 1796794440000
+        }
+      },
+      "note": "",
+      "updated": "2026-12-09 13:33",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "cc72212227323752a0b5ea7a5c79d5f1f9ba78671d5ab2042769c7904e056a2d",
+      "auth2": "cc6152bf3ea6953e68b78fe35e04c591315ef21534bf18e58ac827d7b03cef50"
+    }
+  }
+]
