@@ -406,14 +406,19 @@
       <label class="sw"><input type="checkbox" id="wz-notice-on"><i></i></label>
     </div>
     <div class="row">
-      <label style="margin:0;flex:1;min-width:200px"><em>公告展示时长（勾上项后生效；不设结束时间会一直显示）</em>
+      <label style="margin:0;flex:1;min-width:200px"><em>公告展示时长（勾上项后生效；选好自动算出结束时间）</em>
         <select id="wz-notice-dur">
-          <option value="forever">一直显示（不设结束时间）</option>
-          <option value="24h">24 小时后自动结束</option>
-          <option value="7d">7 天后自动结束</option>
+          <option value="forever">一直显示（不自动结束）</option>
+          <option value="12h">12 小时</option>
+          <option value="24h" selected>24 小时</option>
+          <option value="3d">3 天</option>
+          <option value="7d">7 天</option>
+          <option value="30d">30 天</option>
+          <option value="custom">自定义（用公告区手填的起止时间）</option>
         </select>
       </label>
     </div>
+    <p class="tip" id="wz-notice-dur-result" style="margin:4px 0 0"></p>
     <div class="swrow">
       <div class="swtxt"><b>同时设置最低可用版本</b><span>低于所选版本的用户必须更新才能继续用（走下方版本门槛的同一条发布通道）</span></div>
       <label class="sw"><input type="checkbox" id="wz-gate-on"><i></i></label>
@@ -587,6 +592,23 @@
     </div>
     <div id="notice-fields">
       <label><em>公告内容（一句话即可）</em><input id="f-notice-text" placeholder="例如：12 月 20 日开放选课，记得提前选课"></label>
+      <h3 class="subh">展示时长</h3>
+      <label style="margin:0"><em>这条公告挂多久（选好自动算出结束时间，不用手算日期）</em>
+        <select id="f-notice-dur">
+          <option value="forever">一直显示（不自动结束）</option>
+          <option value="12h">12 小时</option>
+          <option value="24h" selected>24 小时</option>
+          <option value="3d">3 天</option>
+          <option value="7d">7 天</option>
+          <option value="30d">30 天</option>
+          <option value="custom">自定义起止时间（用下方两个时间框）</option>
+        </select>
+      </label>
+      <p class="tip" id="f-notice-dur-result" style="margin:0">将一直显示，直到手动关闭</p>
+      <div class="row">
+        <label style="margin:0"><em>展示开始时间（留空 = 发布即开始）</em><input id="f-notice-from" type="datetime-local"></label>
+        <label style="margin:0"><em>展示结束时间（选「自定义」时在这里改）</em><input id="f-notice-to" type="datetime-local"></label>
+      </div>
       <div class="row">
         <label style="margin:0"><em>公告级别</em>
           <select id="f-notice-level">
@@ -603,21 +625,7 @@
           </select>
         </label>
       </div>
-      <div class="row">
-        <label style="margin:0"><em>展示开始时间（留空 = 立即展示）</em><input id="f-notice-from" type="datetime-local"></label>
-        <label style="margin:0"><em>展示结束时间（建议设置；留空 = 一直显示）</em><input id="f-notice-to" type="datetime-local"></label>
-      </div>
-      <div class="row">
-        <label style="margin:0"><em>展示时长（快捷设置：一键算好结束时间，不用手算日期）</em>
-          <select id="f-notice-dur">
-            <option value="forever">一直显示（不设结束时间）</option>
-            <option value="24h">24 小时后自动结束</option>
-            <option value="7d">7 天后自动结束</option>
-            <option value="custom">自定义起止时间（用上方两个时间框）</option>
-          </select>
-        </label>
-      </div>
-      <p class="tip" style="margin:0">未设结束时间将一直显示，直到手动关闭——临时公告建议用上面的「展示时长」给它设个结束点，到点用户端自动撤下。</p>
+      <p class="tip" style="margin:0">未设结束时间将一直显示，直到手动关闭——临时公告建议在上方「展示时长」里选个时长，到点用户端自动撤下。</p>
       <p class="tip" id="f-notice-state" style="margin:0">展示状态：—</p>
       <div class="row">
         <label style="margin:0"><em>点公告打开的链接（可留空）</em><input id="f-notice-link" placeholder="https://…"></label>
@@ -1665,11 +1673,20 @@ function updateHotDiff(){
   if ((cur.css || "") !== (hotBase.css || "")) lines.push("样式补丁" + (cur.css ? "：已填写" : "：已清空"));
   if ((cur.js || "") !== (hotBase.js || "")) lines.push("脚本补丁" + (cur.js ? "：已填写" : "：已清空"));
   var bc = hotBase.cfg || {}, cc = cur.cfg || {};
-  if (J(bc.notice) !== J(cc.notice)) lines.push(cc.notice ? "首页公告：开启或修改" : "首页公告：关闭");
-  /* v5.49：公告开着却没设结束时间——发布前就在改动摘要里点明，
-     免得用户以为会自动过期（客户端行为没错：没给结束点就是一直挂着） */
-  if (cc.notice && cc.notice.text && !cc.notice.to)
-    lines.push("⚠ 首页公告未设结束时间：将一直显示，去「公告与文案」给它设个展示时长");
+  var noticeChanged = J(bc.notice) !== J(cc.notice);
+  if (noticeChanged) lines.push(cc.notice ? "首页公告：开启或修改" : "首页公告：关闭");
+  /* 公告的最终下场直接写进摘要：有结束点就报「将显示到 …」，没设就
+     点明会一直显示并给一个跳去公告卡时长控件的入口。cc 读的是
+     hotPayload 的最终值，高级 JSON 手改 cfg 也如实反映。没设结束点
+     不是客户端的错——没给结束点就是一直挂着，发布前先让用户看见。 */
+  if (cc.notice && cc.notice.text) {
+    if (cc.notice.to) {
+      if (noticeChanged) lines.push("首页公告：" + noticeSummaryText(cc.notice));
+    } else {
+      lines.push("⚠ 首页公告未设结束时间：将一直显示"
+        + '，<a href="#card-notice" class="lnk">去「公告与文案」设置展示时长</a>');
+    }
+  }
   var bf = hotBase.flags || {}, cf = cur.flags || {};
   var killNames = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_cxexam: "学习通考试",
     feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
@@ -1935,19 +1952,64 @@ function pubMergeHistory(remoteList, entry, slimFn){
   if (!dup) list.unshift(entry);
   return slimFn(list);
 }
-/* 公告展示时长（快捷选项）→ 时间窗：kind ∈ forever / 24h / 7d / custom。
+/* 公告展示时长档位（毫秒）：设置公告时正式的一步——选档位即按
+   「开始时间（留空 = 发布即开始）+ 时长」算好结束时间，不用手算日期。 */
+var NOTICE_DUR_MS = { "12h": 12 * 3600 * 1000, "24h": 24 * 3600 * 1000,
+                      "3d": 3 * 24 * 3600 * 1000, "7d": 7 * 24 * 3600 * 1000,
+                      "30d": 30 * 24 * 3600 * 1000 };
+/* 档位 → 时间窗：kind ∈ forever / 12h / 24h / 3d / 7d / 30d / custom。
    返回 null = 不改动现有起止字段（custom）；否则返回 {from, to}
-   （毫秒时间戳，0 = 该侧清空）。 */
-function noticeWindowFor(kind, now){
+   （毫秒时间戳，0 = 该侧清空）。fromMs > 0 时以开始时间为基准算结束
+   （开始时间手填了，就从那一刻起算时长）；fromMs 为空则以 now 为
+   基准、from 保持为空（= 发布即开始，语义与既有 from/to 不变）。 */
+function noticeWindowFor(kind, now, fromMs){
   var t = Number(now) || 0;
-  if (kind === "24h") return { from: 0, to: t + 24 * 3600 * 1000 };
-  if (kind === "7d") return { from: 0, to: t + 7 * 24 * 3600 * 1000 };
   if (kind === "forever") return { from: 0, to: 0 };
-  return null;
+  var dur = NOTICE_DUR_MS[kind];
+  if (!dur) return null;
+  var f = Number(fromMs) || 0;
+  return { from: f, to: (f || t) + dur };
 }
-/* 字段里已有 from/to 时，快捷选择回填显示哪一档。 */
-function noticeDurKind(from, to){
-  return (Number(from) || Number(to)) ? "custom" : "forever";
+/* 已有 from/to 时回填显示哪一档：无窗 = 一直显示；跨度与某档吻合 =
+   该档（起点在场时容差 90 秒——手填时间框只有分钟精度；起点为空时
+   基准是当初的发布时间、已经流逝了一阵，容差放宽到 10 分钟）；其余
+   = 自定义。仅用于显示回填，不改字段本身。 */
+function noticeDurKind(from, to, now){
+  var f = Number(from) || 0, t = Number(to) || 0;
+  if (!f && !t) return "forever";
+  if (t) {
+    var base = f || (Number(now) || 0);
+    if (base) {
+      var span = t - base, tol = f ? 90 * 1000 : 10 * 60 * 1000;
+      for (var k in NOTICE_DUR_MS)
+        if (Math.abs(span - NOTICE_DUR_MS[k]) <= tol) return k;
+    }
+  }
+  return "custom";
+}
+/* 是不是「还没建过的公告」：无文案、无起止窗。新公告默认给 24 小时
+   档（见 syncForms），免得随手一发就成了没有结束点的一直显示。 */
+function noticeIsFresh(text, from, to){
+  return !String(text || "").trim() && !(Number(from) || 0) && !(Number(to) || 0);
+}
+/* 大白话时间点：12月10日 14:51（本机时区，与字段口径一致）。 */
+function noticeFmtWhen(ms){
+  var d = new Date(Number(ms) || 0);
+  var p = function(x){ return String(x).padStart(2, "0"); };
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+/* 时长控件旁的实时结果（大白话）：选完档位立刻看到最终下场。 */
+function noticeDurResultText(from, to){
+  var f = Number(from) || 0, t = Number(to) || 0;
+  if (!t) return f ? "将从 " + noticeFmtWhen(f) + " 开始，一直显示，直到手动关闭"
+                   : "将一直显示，直到手动关闭";
+  return "将显示到 " + noticeFmtWhen(t) + " 自动结束";
+}
+/* 改动摘要里的公告结果：如实写出最终下场（高级 JSON 手改 cfg 也经
+   hotPayload 读到最终值，走同一条口径）。 */
+function noticeSummaryText(n){
+  var t = n ? (Number(n.to) || 0) : 0;
+  return t ? "将显示到 " + noticeFmtWhen(t) : "将一直显示（未设结束时间）";
 }
 /* === PUB-PURE-END === */
 
@@ -2764,6 +2826,13 @@ function msToDtLocal(ms){
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())
     + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
 }
+/* 时长控件旁的实时结果：跟随起止字段的当前值，用大白话写出最终
+   下场（将显示到 … 自动结束 / 将一直显示，直到手动关闭）。 */
+function updateNoticeDurResult(){
+  var el = $("#f-notice-dur-result"); if (!el) return;
+  el.textContent = noticeDurResultText(dtLocalToMs($("#f-notice-from").value),
+                                       dtLocalToMs($("#f-notice-to").value));
+}
 /* 展示状态预览：按当前编辑值 + 本机时钟估算（客户端会用服务器校正
    时间判定，个别设备时钟不准时以客户端结果为准）。 */
 function noticePreview(){
@@ -2781,6 +2850,7 @@ function noticePreview(){
   else s = "展示状态：正在展示期" + (lv === "maint" ? "（维护级：用户端显示维护页并暂停联网刷新）" : "")
     + (to ? "，到 " + new Date(to).toLocaleString() + " 自动撤下" : "；未设结束时间，将一直显示，直到手动关闭");
   el.textContent = s;
+  updateNoticeDurResult();
 }
 function noticeFromFields(base){
   var n = (base && typeof base === "object") ? base : {};
@@ -2798,25 +2868,28 @@ function noticeFromFields(base){
   return n;
 }
 function bindNotice(){
-  /* v5.49 展示时长快捷选择：选 24 小时 / 7 天一键把结束时间算好写进
-     字段（再走既有 input 联动进 cfg）；选「一直显示」清空起止；选
-     「自定义」不动字段、用两个时间框手填。手动改起止时间时，选择器
-     回填为「自定义 / 一直显示」，避免显示档位与实际不符。 */
+  /* 展示时长是设置公告时正式的一步：选档位按「开始时间（留空 = 发布
+     即开始）+ 时长」把结束时间算好写进字段（再走既有 input 联动进
+     cfg）；选「一直显示」清空起止；选「自定义」不动字段、用两个时间
+     框手填。手动改起止时间时，档位自动切到「自定义」（两框都清空则
+     回「一直显示」），避免显示档位与实际不符；程序代填期间用
+     durApplying 挡住这个回切，档位保持刚选的那一档。 */
   var durApplying = false;
   function syncNoticeDur(){
     if (durApplying) return;
     var el = $("#f-notice-dur"); if (!el) return;
-    el.value = noticeDurKind(dtLocalToMs($("#f-notice-from").value),
-                             dtLocalToMs($("#f-notice-to").value));
+    var f = dtLocalToMs($("#f-notice-from").value), t = dtLocalToMs($("#f-notice-to").value);
+    el.value = (!f && !t) ? "forever" : "custom";
   }
   $("#f-notice-dur").addEventListener("change", function(){
-    var w = noticeWindowFor(this.value, Date.now());
+    var w = noticeWindowFor(this.value, Date.now(),
+                            dtLocalToMs($("#f-notice-from").value));
     if (!w) { noticePreview(); return; }
     durApplying = true;
     $("#f-notice-from").value = w.from ? msToDtLocal(w.from) : "";
     $("#f-notice-to").value = w.to ? msToDtLocal(w.to) : "";
-    durApplying = false;
     $("#f-notice-to").dispatchEvent(new Event("input"));
+    durApplying = false;
     noticePreview();
   });
   $("#f-notice-on").addEventListener("change", function(){
@@ -2999,7 +3072,17 @@ function syncForms(){
       setChk($("#f-notice-dismiss"), !!n.dismiss);
     }
     var durEl = $("#f-notice-dur");
-    if (durEl) durEl.value = noticeDurKind(n && n.from, n && n.to);
+    if (durEl) {
+      if (noticeIsFresh(n && n.text, n && n.from, n && n.to)) {
+        /* 还没建过的公告：默认选中 24 小时，并把结束时间预填进框里，
+           免得选择器显示 24 小时、实际发布出去却没有结束点。 */
+        durEl.value = "24h";
+        if (!dtLocalToMs($("#f-notice-to").value))
+          setVal($("#f-notice-to"), msToDtLocal(Date.now() + NOTICE_DUR_MS["24h"]));
+      } else {
+        durEl.value = noticeDurKind(n && n.from, n && n.to, Date.now());
+      }
+    }
     try { noticePreview(); } catch (e) {}
     var feats = (cfg.features && typeof cfg.features === "object") ? cfg.features : {};
     FEAT_FIELDS.forEach(function(pair){ setChk($(pair[0]), feats[pair[1]] !== false); });
@@ -3146,6 +3229,17 @@ function wizInit(){
   }).join("");
   gate.value = "0";
 }
+/* 向导的公告时长结果行：与公告卡同一套档位、同一句大白话，选完
+   立刻看到最终下场；「自定义」= 用公告区里手填的起止时间。 */
+function wzDurResult(){
+  var el = $("#wz-notice-dur-result"); if (!el) return;
+  var kind = ($("#wz-notice-dur") || {}).value || "24h";
+  var w = noticeWindowFor(kind, Date.now(), 0);
+  el.textContent = w ? noticeDurResultText(w.from, w.to)
+                     : "将按公告区里手填的起止时间展示";
+}
+$("#wz-notice-dur").addEventListener("change", wzDurResult);
+wzDurResult();
 $("#wz-run").onclick = async function(){
   var ver = $("#wz-ver").value;
   $("#wz-checks").innerHTML = '<p class="tip" style="margin:4px 0">校验中…</p>';
@@ -3163,9 +3257,10 @@ $("#wz-publish").onclick = function(){
     var note = ($("#wz-note").value || "").trim();
     if (!note) { toast("勾了「随版本发布公告」但没填版本说明"); return; }
     $("#f-notice-text").value = note;
-    /* v5.49：向导发公告也能设展示时长——旧实现只填文案，公告发出去
-       没有结束点、会一直挂着。现在按向导里的选择把起止时间一并写进
-       公告表单，再走既有 change 联动进 cfg（noticeFromFields 收口）。 */
+    /* 向导发公告同样要过展示时长这一步（默认 24 小时）：按向导里的
+       选择把起止时间一并写进公告表单，再走既有 change 联动进 cfg
+       （noticeFromFields 收口）；选「自定义」则不动字段、用公告区
+       手填的起止时间。 */
     var wzDur = ($("#wz-notice-dur") || {}).value || "forever";
     var wzWin = noticeWindowFor(wzDur, Date.now());
     if (wzWin) {
