@@ -405,6 +405,15 @@
       <div class="swtxt"><b>随版本发布公告</b><span>把版本说明挂到用户首页公告条（走下方公告区的同一条发布通道）</span></div>
       <label class="sw"><input type="checkbox" id="wz-notice-on"><i></i></label>
     </div>
+    <div class="row">
+      <label style="margin:0;flex:1;min-width:200px"><em>公告展示时长（勾上项后生效；不设结束时间会一直显示）</em>
+        <select id="wz-notice-dur">
+          <option value="forever">一直显示（不设结束时间）</option>
+          <option value="24h">24 小时后自动结束</option>
+          <option value="7d">7 天后自动结束</option>
+        </select>
+      </label>
+    </div>
     <div class="swrow">
       <div class="swtxt"><b>同时设置最低可用版本</b><span>低于所选版本的用户必须更新才能继续用（走下方版本门槛的同一条发布通道）</span></div>
       <label class="sw"><input type="checkbox" id="wz-gate-on"><i></i></label>
@@ -596,8 +605,19 @@
       </div>
       <div class="row">
         <label style="margin:0"><em>展示开始时间（留空 = 立即展示）</em><input id="f-notice-from" type="datetime-local"></label>
-        <label style="margin:0"><em>展示结束时间（留空 = 长期有效）</em><input id="f-notice-to" type="datetime-local"></label>
+        <label style="margin:0"><em>展示结束时间（建议设置；留空 = 一直显示）</em><input id="f-notice-to" type="datetime-local"></label>
       </div>
+      <div class="row">
+        <label style="margin:0"><em>展示时长（快捷设置：一键算好结束时间，不用手算日期）</em>
+          <select id="f-notice-dur">
+            <option value="forever">一直显示（不设结束时间）</option>
+            <option value="24h">24 小时后自动结束</option>
+            <option value="7d">7 天后自动结束</option>
+            <option value="custom">自定义起止时间（用上方两个时间框）</option>
+          </select>
+        </label>
+      </div>
+      <p class="tip" style="margin:0">未设结束时间将一直显示，直到手动关闭——临时公告建议用上面的「展示时长」给它设个结束点，到点用户端自动撤下。</p>
       <p class="tip" id="f-notice-state" style="margin:0">展示状态：—</p>
       <div class="row">
         <label style="margin:0"><em>点公告打开的链接（可留空）</em><input id="f-notice-link" placeholder="https://…"></label>
@@ -1646,6 +1666,10 @@ function updateHotDiff(){
   if ((cur.js || "") !== (hotBase.js || "")) lines.push("脚本补丁" + (cur.js ? "：已填写" : "：已清空"));
   var bc = hotBase.cfg || {}, cc = cur.cfg || {};
   if (J(bc.notice) !== J(cc.notice)) lines.push(cc.notice ? "首页公告：开启或修改" : "首页公告：关闭");
+  /* v5.49：公告开着却没设结束时间——发布前就在改动摘要里点明，
+     免得用户以为会自动过期（客户端行为没错：没给结束点就是一直挂着） */
+  if (cc.notice && cc.notice.text && !cc.notice.to)
+    lines.push("⚠ 首页公告未设结束时间：将一直显示，去「公告与文案」给它设个展示时长");
   var bf = hotBase.flags || {}, cf = cur.flags || {};
   var killNames = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_cxexam: "学习通考试",
     feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
@@ -1885,6 +1909,107 @@ async function probeSources(name, want){
   return first.map(function(x, i){ return (x.hit || !second[i].hit) ? x : second[i]; });
 }
 
+/* === PUB-PURE-BEGIN === */
+/* v5.49 发布韧性（纯函数，离线可测）：GitHub 写入的 SHA 冲突识别、
+   重试退避、发布历史的「基于最新远端合并」、公告展示时长换算。 */
+function pubIsShaConflict(status, message){
+  if (status === 409) return true;
+  var m = String(message || "");
+  /* GitHub Contents PUT 的 sha 不匹配原文有两种格式：
+     「<path> is at <sha> but expected <sha>」与「<sha> does not match …」 */
+  return /is at [0-9a-f]{40} but expected/i.test(m) || /does not match/i.test(m);
+}
+function pubRetryDelay(attempt){           /* attempt：第几次重试（1 起） */
+  var table = [700, 1600, 3000];
+  return table[Math.min(Math.max(attempt, 1), 3) - 1];
+}
+/* 历史合并：把本次发布条目 entry 并入「刚读到的最新远端列表」。
+   若远端头部已有同一份（v 与 payload 逐字相同）——说明上一次尝试
+   其实已写入成功、只是回执丢了——不再重复追加。slimFn 负责既有的
+   30 份保留 / 前 10 份整份、其余瘦身规则（由调用方注入，口径不变）。 */
+function pubMergeHistory(remoteList, entry, slimFn){
+  var list = Array.isArray(remoteList) ? remoteList.slice() : [];
+  var head = list[0];
+  var dup = head && Number(head.v) === Number(entry.v)
+    && JSON.stringify(head.payload || null) === JSON.stringify(entry.payload || null);
+  if (!dup) list.unshift(entry);
+  return slimFn(list);
+}
+/* 公告展示时长（快捷选项）→ 时间窗：kind ∈ forever / 24h / 7d / custom。
+   返回 null = 不改动现有起止字段（custom）；否则返回 {from, to}
+   （毫秒时间戳，0 = 该侧清空）。 */
+function noticeWindowFor(kind, now){
+  var t = Number(now) || 0;
+  if (kind === "24h") return { from: 0, to: t + 24 * 3600 * 1000 };
+  if (kind === "7d") return { from: 0, to: t + 7 * 24 * 3600 * 1000 };
+  if (kind === "forever") return { from: 0, to: 0 };
+  return null;
+}
+/* 字段里已有 from/to 时，快捷选择回填显示哪一档。 */
+function noticeDurKind(from, to){
+  return (Number(from) || Number(to)) ? "custom" : "forever";
+}
+/* === PUB-PURE-END === */
+
+/* v5.49：本地通道写入串行锁。发布入口很多（补丁、向导、回滚、总开关、
+   版本策略、最低版本……），旧实现只禁用被点的那一个按钮，不同入口
+   的写仍可能在同一页面里交叠；再叠加 GitHub 读己之写的一致性延迟
+   （刚提交完立刻读，个别副本还会返回提交前的 sha），单发 GET→PUT
+   一撞乐观校验就整发失败（用户看到的「is at … but expected …」）。
+   现在所有本地通道写入统一排队、一次只跑一笔，写入本身再带冲突
+   重试（见 ghPutWithRetry），两个来源一起堵。 */
+var _pubChain = Promise.resolve();
+function withPubLock(fn){
+  var run = _pubChain.then(fn, fn);
+  _pubChain = run.then(function(){}, function(){});
+  return run;
+}
+function pubSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+/* 本地通道单文件写入（带 SHA 冲突自动重试）：
+   每一次尝试都重新 GET 最新 sha（与内容），makeText(远端解析值) 决定
+   要写的文本——push 的整份快照恒定（单人运维、全量覆盖即既有语义，
+   重取的只是 sha）；发布历史是追加型，由 makeText 基于最新远端列表
+   重新合并，绝不覆盖别人刚写进去的条目。遇 409 / sha 不匹配按
+   pubRetryDelay 退避后重试，最多 3 次；401/403 与其它错误立即抛出，
+   报错口径与旧实现一致。文件不存在（404）时仅追加型（带 makeText）
+   允许无 sha 新建，整份快照仍按旧行为报错。 */
+async function ghPutWithRetry(name, text0, msg, tk, makeText){
+  return withPubLock(async function(){
+    var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
+    var lastErr = null;
+    for (var attempt = 0; attempt < 4; attempt++){
+      if (attempt) await pubSleep(pubRetryDelay(attempt));
+      var cur = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                            { headers: head, cache: "no-store" });
+      if (cur.status === 401 || cur.status === 403)
+        throw new Error("发布凭据已失效，请联系管理员更新");
+      var sha = null, remote = null;
+      if (cur.ok) {
+        var info = await cur.json();
+        sha = info.sha || null;
+        if (makeText) { try { remote = JSON.parse(b64toText(info.content)); } catch (e) {} }
+      } else if (cur.status !== 404 || !makeText) {
+        throw new Error("读取线上配置失败 HTTP " + cur.status);
+      }
+      var text = makeText ? makeText(remote) : text0;
+      var body = { message: msg, content: b64(text), branch: BRANCH };
+      if (sha) body.sha = sha;
+      var put = await fetch(PUSH(name), {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json" }, head),
+        body: JSON.stringify(body)
+      });
+      if (put.ok) return true;
+      var e = await put.json().catch(function(){ return {}; });
+      var em = (e && e.message) || ("写入失败 HTTP " + put.status);
+      if (!pubIsShaConflict(put.status, em)) throw new Error(em);
+      lastErr = new Error(em);   /* sha 冲突：下一轮重取最新 sha 再写 */
+    }
+    throw lastErr || new Error("写入失败");
+  });
+}
+
 async function push(name, obj, msg, btn, idle){
   var originalHTML = btn.innerHTML;      // idle 为 null 时表示按钮是复合结构，需整体还原
   btn.disabled = true;
@@ -1914,26 +2039,10 @@ async function push(name, obj, msg, btn, idle){
       CTX_TK = tk;                        // 之后所有读操作都带认证，避免匿名 60 次/小时被限流
       var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
 
-      // ② 读当前文件 sha
-      var cur = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                            { headers: head, cache: "no-store" });
-      if (cur.status === 401 || cur.status === 403) throw new Error("发布凭据已失效，请联系管理员更新");
-      if (!cur.ok) throw new Error("读取线上配置失败 HTTP " + cur.status);
-      var info = await cur.json();
-
-      // ③ 真实写入
-      var body = { message: msg + " " + today(),
-                   content: b64(text),
-                   branch: BRANCH, sha: info.sha };
-      var put = await fetch(PUSH(name), {
-        method: "PUT",
-        headers: Object.assign({ "Content-Type": "application/json" }, head),
-        body: JSON.stringify(body)
-      });
-      if (!put.ok){
-        var e = await put.json().catch(function(){ return {}; });
-        throw new Error((e && e.message) || ("写入失败 HTTP " + put.status));
-      }
+      // ②+③ 取最新 sha 并写入：遇 sha 冲突（刚发布完紧接着再发、或
+      // 多个发布入口交叠时的一致性延迟）自动重取最新 sha 重试，
+      // 不再把 GitHub 的「is at … but expected …」原文甩给用户。
+      await ghPutWithRetry(name, text, msg + " " + today(), tk, null);
     }
 
     // ④ 刷新 CDN（允许失败，不影响权威写入）
@@ -2226,8 +2335,8 @@ $("#h-save").onclick = async function(){
   /* v5.43：填了 auth3 私钥就异步附加非对称签名；私钥格式坏了要拦下，
      不能静默发一份没签名的补丁出去。 */
   try { obj = await attachAuth3(obj); } catch (e) { toast(e.message); return; }
-  push(HFile, obj, "feat(hot): v" + obj.v, this, "发布补丁");
-  saveHistory(obj);   // 发布历史快照（尽力而为，失败不影响发布本身）
+  await push(HFile, obj, "feat(hot): v" + obj.v, this, "发布补丁");
+  saveHistory(obj);   // 发布历史快照（尽力而为，失败不影响发布本身）；等补丁落库后再记，避免两笔写交叠
 };
 $("#h-genkey").onclick = async function(){
   if (!window.crypto || !crypto.subtle) { toast("当前环境不支持 WebCrypto，无法生成密钥对"); return; }
@@ -2336,50 +2445,52 @@ function histSummary(prev, cur){
    瘦身为只带 cfg/flags 的记录（仍可分段回滚配置 / 开关）；每份带
    sections（哪段变了）与 summary（改动摘要）。历史写入走与 push 相同
    的凭据解锁，但失败只静默——它不该拖累发布本身。 */
+/* 历史列表构建（口径与旧 saveHistory 逐字一致）：把 obj 这份快照并入
+   远端列表头部，sections/summary 相对远端当前头部计算，再过保留 /
+   瘦身规则。本地通道每次重试都拿最新远端重算（见 pubMergeHistory）。 */
+function slimHistList(list){
+  return list.slice(0, 30).map(function(e, i){
+    if (i < 10 || !e.payload) return e;
+    /* 瘦身记录：去掉大字段，只留 cfg/flags 供分段回滚 */
+    return { v: e.v, note: e.note, updated: e.updated,
+             sections: e.sections, summary: e.summary,
+             cfg: e.payload.cfg || {}, flags: e.payload.flags || {}, slim: true };
+  });
+}
+function buildHistList(remoteList, obj){
+  var prev = remoteList && remoteList[0] ? (remoteList[0].payload || remoteList[0]) : null;
+  var entry = { v: obj.v, note: obj.note || "", updated: obj.updated || today(),
+                sections: histSections(prev, obj),
+                summary: histSummary(prev, obj),
+                payload: obj };
+  return pubMergeHistory(remoteList, entry, slimHistList);
+}
 async function saveHistory(obj){
   try {
     var key = keyValue(); if (!key) return;
     var gw = await useGateway();
-    var list = [], sha = null, head = null;
     if (gw) {
-      /* 网关通道：旧历史走公开多源读（readJson），不需要令牌与 sha */
+      /* 网关通道：旧历史走公开多源读（readJson），不需要令牌与 sha；
+         写入由网关原子提交，不存在 sha 冲突 */
       var r0 = await readJson(HIST_FILE);
-      if (r0 && Array.isArray(r0.data)) list = r0.data;
-    } else {
-      var tk = CTX_TK || await publishToken();
-      head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
-      var cur = await fetch(PUSH(HIST_FILE) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                            { headers: head, cache: "no-store" });
-      if (cur.ok) {
-        var info = await cur.json(); sha = info.sha;
-        try { var old = JSON.parse(b64toText(info.content)); if (Array.isArray(old)) list = old; } catch (e) {}
-      }
-    }
-    list.unshift({ v: obj.v, note: obj.note || "", updated: obj.updated || today(),
-                   sections: histSections(list[0] ? (list[0].payload || list[0]) : null, obj),
-                   summary: histSummary(list[0] ? (list[0].payload || list[0]) : null, obj),
-                   payload: obj });
-    list = list.slice(0, 30).map(function(e, i){
-      if (i < 10 || !e.payload) return e;
-      /* 瘦身记录：去掉大字段，只留 cfg/flags 供分段回滚 */
-      return { v: e.v, note: e.note, updated: e.updated,
-               sections: e.sections, summary: e.summary,
-               cfg: e.payload.cfg || {}, flags: e.payload.flags || {}, slim: true };
-    });
-    var histText = JSON.stringify(list, null, 2) + "\n";
-    if (gw) {
-      var filesMap = {}; filesMap[HIST_FILE] = histText;
+      var glist = buildHistList(r0 && Array.isArray(r0.data) ? r0.data : [], obj);
+      var filesMap = {}; filesMap[HIST_FILE] = JSON.stringify(glist, null, 2) + "\n";
       await gatewayPublish(filesMap, "chore(hot): 发布历史 v" + obj.v);
-      histList = list; renderHist();
+      histList = glist; renderHist();
       return;
     }
-    var body = { message: "chore(hot): 发布历史 v" + obj.v,
-                 content: b64(histText), branch: BRANCH };
-    if (sha) body.sha = sha;
-    var put = await fetch(PUSH(HIST_FILE), { method: "PUT",
-      headers: Object.assign({ "Content-Type": "application/json" }, head),
-      body: JSON.stringify(body) });
-    if (put.ok) { histList = list; renderHist(); }
+    /* 本地通道：与 push 同病——旧实现单发 GET→PUT，sha 一撞就静默
+       丢条目（失败被尽力而为的 catch 吞掉，用户看不见）。现在走
+       ghPutWithRetry：每次尝试都基于最新远端列表重新合并本次条目，
+       冲突退避重试，绝不覆盖别人刚写进去的历史。 */
+    var tk = CTX_TK || await publishToken();
+    var pending = null;
+    await ghPutWithRetry(HIST_FILE, null, "chore(hot): 发布历史 v" + obj.v, tk,
+      function(remote){
+        pending = buildHistList(Array.isArray(remote) ? remote : [], obj);
+        return JSON.stringify(pending, null, 2) + "\n";
+      });
+    if (pending) { histList = pending; renderHist(); }
   } catch (e) { /* 历史是尽力而为 */ }
 }
 async function loadHistory(){
@@ -2664,10 +2775,11 @@ function noticePreview(){
   var s;
   if (!on) s = "展示状态：公告未开启，用户端不显示";
   else if (from && to && to <= from) s = "展示状态：⚠ 结束时间不晚于开始时间，用户端永远不会显示，请改一下";
-  else if (from && now < from) s = "展示状态：未到展示期（" + new Date(from).toLocaleString() + " 开始），用户端暂不显示";
+  else if (from && now < from) s = "展示状态：未到展示期（" + new Date(from).toLocaleString() + " 开始），用户端暂不显示"
+    + (to ? "" : "；开始后一直显示（未设结束时间）");
   else if (to && now >= to) s = "展示状态：展示期已结束（" + new Date(to).toLocaleString() + "），用户端已自动撤下";
   else s = "展示状态：正在展示期" + (lv === "maint" ? "（维护级：用户端显示维护页并暂停联网刷新）" : "")
-    + (to ? "，到 " + new Date(to).toLocaleString() + " 自动撤下" : "，长期有效");
+    + (to ? "，到 " + new Date(to).toLocaleString() + " 自动撤下" : "；未设结束时间，将一直显示，直到手动关闭");
   el.textContent = s;
 }
 function noticeFromFields(base){
@@ -2686,6 +2798,27 @@ function noticeFromFields(base){
   return n;
 }
 function bindNotice(){
+  /* v5.49 展示时长快捷选择：选 24 小时 / 7 天一键把结束时间算好写进
+     字段（再走既有 input 联动进 cfg）；选「一直显示」清空起止；选
+     「自定义」不动字段、用两个时间框手填。手动改起止时间时，选择器
+     回填为「自定义 / 一直显示」，避免显示档位与实际不符。 */
+  var durApplying = false;
+  function syncNoticeDur(){
+    if (durApplying) return;
+    var el = $("#f-notice-dur"); if (!el) return;
+    el.value = noticeDurKind(dtLocalToMs($("#f-notice-from").value),
+                             dtLocalToMs($("#f-notice-to").value));
+  }
+  $("#f-notice-dur").addEventListener("change", function(){
+    var w = noticeWindowFor(this.value, Date.now());
+    if (!w) { noticePreview(); return; }
+    durApplying = true;
+    $("#f-notice-from").value = w.from ? msToDtLocal(w.from) : "";
+    $("#f-notice-to").value = w.to ? msToDtLocal(w.to) : "";
+    durApplying = false;
+    $("#f-notice-to").dispatchEvent(new Event("input"));
+    noticePreview();
+  });
   $("#f-notice-on").addEventListener("change", function(){
     var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
     if (this.checked) cfg.notice = noticeFromFields(cfg.notice);
@@ -2695,6 +2828,7 @@ function bindNotice(){
   ["f-notice-text", "f-notice-tone", "f-notice-link", "f-notice-dismiss",
    "f-notice-level", "f-notice-from", "f-notice-to"].forEach(function(id){
     $("#" + id).addEventListener("input", function(){
+      syncNoticeDur();
       if (!$("#f-notice-on").checked) { noticePreview(); return; }
       var cfg = jsonOf("#h-cfg"); if (!cfg) return;
       cfg.notice = noticeFromFields(cfg.notice);
@@ -2864,6 +2998,8 @@ function syncForms(){
       setVal($("#f-notice-link"), n.link || "");
       setChk($("#f-notice-dismiss"), !!n.dismiss);
     }
+    var durEl = $("#f-notice-dur");
+    if (durEl) durEl.value = noticeDurKind(n && n.from, n && n.to);
     try { noticePreview(); } catch (e) {}
     var feats = (cfg.features && typeof cfg.features === "object") ? cfg.features : {};
     FEAT_FIELDS.forEach(function(pair){ setChk($(pair[0]), feats[pair[1]] !== false); });
@@ -3027,6 +3163,16 @@ $("#wz-publish").onclick = function(){
     var note = ($("#wz-note").value || "").trim();
     if (!note) { toast("勾了「随版本发布公告」但没填版本说明"); return; }
     $("#f-notice-text").value = note;
+    /* v5.49：向导发公告也能设展示时长——旧实现只填文案，公告发出去
+       没有结束点、会一直挂着。现在按向导里的选择把起止时间一并写进
+       公告表单，再走既有 change 联动进 cfg（noticeFromFields 收口）。 */
+    var wzDur = ($("#wz-notice-dur") || {}).value || "forever";
+    var wzWin = noticeWindowFor(wzDur, Date.now());
+    if (wzWin) {
+      $("#f-notice-from").value = wzWin.from ? msToDtLocal(wzWin.from) : "";
+      $("#f-notice-to").value = wzWin.to ? msToDtLocal(wzWin.to) : "";
+      var nDur = $("#f-notice-dur"); if (nDur) nDur.value = wzDur;
+    }
     var on = $("#f-notice-on");
     on.checked = true;
     on.dispatchEvent(new Event("change"));   // 公告表单的既有联动：写进 cfg 并刷新预览
