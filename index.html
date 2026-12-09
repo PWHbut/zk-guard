@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>知课 · 控制台 v5.49 · 只要密钥</title>
+<title>知课 · 控制台 v5.50 · 只要密钥</title>
 <meta name="description" content="知课客户端的全局开关、按版本控制策略、界面热更新与密钥签名控制台">
 <style>
   /* ============ 设计令牌：颜色沿用既有变量；新增字号 / 圆角 / 间距三组阶梯 ============ */
@@ -66,6 +66,10 @@
   /* ============ 标题层级：分区 > 卡片 > 小节，正文相对收敛 ============ */
   /* 分区标题：17px/700 + 主色左条 + 主色编号，滑动时一眼定位 */
   .zone{margin:var(--sp-6) 2px 14px;padding-left:14px;border-left:4px solid var(--blue)}
+  /* v5.53 分类导航：页内锚点标签，点分类直达；纯呈现，不改任何行为 */
+  .catnav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 2px 4px}
+  .catnav a{font-size:12.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);text-decoration:none;background:var(--card)}
+  .catnav a:active{border-color:var(--blue);color:var(--blue)}
   .zone h3{margin:0;font-size:var(--fs-zone);font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.35}
   .zone .znum{color:var(--blue)}
   .zone p{margin:4px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.6}
@@ -307,14 +311,18 @@
 <div class="wrap">
   <header>
     <span class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M9 21V11l7 5 7-5v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.49.0</span></h1><span>防止软件被滥用 · 只用密钥发布与控制</span></div>
+    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.50.0</span></h1><span>防止软件被滥用 · 只用密钥发布与控制</span></div>
   </header>
   <div class="verbar">
-    <span>控制台 <b id="ver-foot">v5.49.0</b> · 客户端 <b>全版本</b></span>
+    <span>控制台 <b id="ver-foot">v5.50.0</b> · 客户端 <b>全版本</b></span>
     <button type="button" id="b-refresh" class="lnk" title="绕过 CDN 缓存重新读取最新配置">强制刷新配置</button>
   </div>
 
-  <div class="card">
+  <nav class="catnav" aria-label="分类导航">
+    <a href="#card-status">状态概览</a><a href="#card-cred">发布凭据</a><a href="#card-notice">公告与文案</a><a href="#card-feats">功能开关与默认</a><a href="#card-content">内容与布局</a><a href="#card-params">运行参数</a><a href="#card-hot">热更新补丁</a><a href="#card-mods">功能模块</a><a href="#wz-card">发布与版本</a><a href="#card-gate">安全与门禁</a><a href="#card-hist">发布历史</a><a href="#card-adv">高级设置</a>
+  </nav>
+
+  <div class="card" id="card-status">
     <h2>状态总览</h2>
     <div class="st">
       <i class="dot" id="dot"></i>
@@ -340,14 +348,23 @@
         <div><b>发一条公告</b><span>在「三 → 公告与文案」写好公告，再到「二 · 热更新补丁」点「发布补丁」。撤销：关掉公告开关，再发布一次。</span></div>
         <div><b>某个功能坏了，先关掉它</b><span>在「三 → 功能开关」关掉对应开关（熔断＝紧急关停）并发布，用户端马上不再显示。修好后重新打开再发布；注意学习通同步、教务监测关掉后要用户在 App 设置里手动重开。</span></div>
         <div><b>让所有人暂时用不了</b><span>在「三 → 应用总开关」点「停止所有用户服务」，最迟 1 分钟覆盖全部在线设备，用户端只显示「连接不上服务器」。恢复点「启动所有用户服务」。</span></div>
-        <div><b>改颜色 / 改一句话</b><span>改外观去「二」填样式补丁；改文字去「公告与文案」的文案替换。都不用发新版。</span></div>
-        <div><b>加一个新功能（不发版）</b><span>去「四 · 功能模块」添加模块，再到「二」发布；只有 v5.34 以上会执行，模块出错只停它自己。</span></div>
-        <div><b>发错了</b><span>去「五 · 发布历史」点某一份的「回滚」，用旧内容重新发布即可。</span></div>
+        <div><b>改颜色 / 改一句话</b><span>改外观去「五」填样式补丁；改文字去「公告与文案」的文案替换。都不用发新版。</span></div>
+        <div><b>加一个新功能（不发版）</b><span>去「六 · 功能模块」添加模块，再到「五」发布；只有 v5.34 以上会执行，模块出错只停它自己。</span></div>
+        <div><b>发错了</b><span>去「九 · 发布历史」点某一份的「回滚」，用旧内容重新发布即可。</span></div>
         <div><b>关于密钥</b><span>发布前在「发布凭据」区备好两样：控制台密钥（勾选「记住」下次不用填）和签名私钥（每次发布粘贴一次）。只填密钥，不用令牌。</span></div>
       </div>
       <p class="tip">记住一条：「公告与文案」「功能开关」的改动，都要到「二 · 热更新补丁」点「发布补丁」才生效。</p>
     </div>
   </details>
+
+  <div class="card" id="stale-bar" style="display:none;border-color:var(--bad,#d64a3f)">
+    <h2 style="color:var(--bad,#d64a3f)">线上配置已经更新</h2>
+    <p class="tip" id="stale-txt" style="margin:0 0 8px">你在别的标签页（或别处）发布过更新的配置，这个页面里还是旧数据。直接发布会把新内容覆盖回去、版本号还会倒退。可以把你在这个页面改过的部分合并到线上最新内容上继续编辑，或者放弃本页编辑、重新加载线上内容。</p>
+    <div class="row">
+      <button type="button" class="btn" id="stale-merge">合并线上最新，保留我的编辑</button>
+      <button type="button" class="btn ghost" id="stale-reload">放弃编辑，重新加载</button>
+    </div>
+  </div>
 
   <div class="zone"><h3>发布凭据</h3><p>只填密钥就能发布：控制台密钥与签名私钥都备在这张卡里。</p></div>
 
@@ -393,213 +410,7 @@
     </div>
   </div>
 
-  <div class="zone"><h3>发布向导</h3><p>发版推荐走这里：填版本 → 核对安装包 → 自动校验 → 发布，一条线走完。</p></div>
-
-  <div class="card" id="wz-card">
-    <h2>发布向导</h2>
-    <p class="tip" style="margin:0"><b>第 1 步 · 版本与说明</b></p>
-    <div class="row">
-      <label style="margin:0;flex:1;min-width:180px"><em>目标版本</em><select id="wz-ver"></select></label>
-      <label style="margin:0;flex:2;min-width:220px"><em>版本说明（选「随版本发布公告」时用作公告文案）</em><input id="wz-note" placeholder="例如：知课新版已发布，本次更新：……"></label>
-    </div>
-    <div class="swrow">
-      <div class="swtxt"><b>随版本发布公告</b><span>把版本说明挂到用户首页公告条（走下方公告区的同一条发布通道）</span></div>
-      <label class="sw"><input type="checkbox" id="wz-notice-on"><i></i></label>
-    </div>
-    <div class="row">
-      <label style="margin:0;flex:1;min-width:200px"><em>公告展示时长（勾上项后生效；选好自动算出结束时间）</em>
-        <select id="wz-notice-dur">
-          <option value="forever">一直显示（不自动结束）</option>
-          <option value="12h">12 小时</option>
-          <option value="24h" selected>24 小时</option>
-          <option value="3d">3 天</option>
-          <option value="7d">7 天</option>
-          <option value="30d">30 天</option>
-          <option value="custom">自定义（用公告区手填的起止时间）</option>
-        </select>
-      </label>
-    </div>
-    <p class="tip" id="wz-notice-dur-result" style="margin:4px 0 0"></p>
-    <div class="swrow">
-      <div class="swtxt"><b>同时设置最低可用版本</b><span>低于所选版本的用户必须更新才能继续用（走下方版本门槛的同一条发布通道）</span></div>
-      <label class="sw"><input type="checkbox" id="wz-gate-on"><i></i></label>
-    </div>
-    <div class="row">
-      <label style="margin:0;flex:1;min-width:200px"><em>最低可用版本（勾上项后生效）</em><select id="wz-gate-ver"></select></label>
-    </div>
-    <p class="tip" style="margin:14px 0 0"><b>第 2 步 · 线上安装包核对</b></p>
-    <p class="tip" id="wz-pkg" style="margin:4px 0 0">点下方「校验」后，这里会显示线上安装包（latest.json）与目标版本是否一致。</p>
-    <p class="tip" style="margin:14px 0 0"><b>第 3 步 · 自动校验</b>（版本口径 / 完整性清单 / 控制台锚点 / 签名材料，全只读）</p>
-    <div id="wz-checks"><p class="tip" style="margin:4px 0 0">尚未校验。</p></div>
-    <div class="row" style="margin-top:12px">
-      <button type="button" class="btn ghost" id="wz-run" style="flex:1;min-width:140px">校验（只读）</button>
-      <button type="button" class="btn" id="wz-publish" style="flex:1;min-width:140px" disabled>第 4 步 · 发布</button>
-    </div>
-    <p class="tip" id="wz-msg"></p>
-  </div>
-
-  <div class="card" id="pf-card">
-    <h2>发布前预检（只读演练）</h2>
-    <p class="tip" style="margin:0">先演练一遍：检查版本口径、线上安装包与签名材料是否就位。<b>全部只读，不写任何线上数据。</b></p>
-    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pf-run" style="flex:1;min-width:140px">一键预检</button></div>
-    <div id="pf-list"><p class="tip" style="margin:6px 0 0">尚未预检。</p></div>
-    <details style="margin-top:8px">
-      <summary>latest.json 预览（客户端将读到的原文）</summary>
-      <pre id="pf-latest" style="white-space:pre-wrap;word-break:break-all">尚未预检</pre>
-    </details>
-  </div>
-
-  <div class="zone"><h3><span class="znum">一</span> · 发布新版</h3><p>管版本门槛：哪些老版本必须更新才能用（安装包由发布脚本上线）。</p></div>
-
-  <div class="card">
-    <h2>版本门槛（最低可用版本）</h2>
-    <p class="tip" style="margin:0">
-      选一个最低可用版本，低于它的客户端<b>必须更新</b>才能用。这里只给「老版本有严重问题」时用；日常停用请用「三」区的应用总开关。
-    </p>
-    <p class="tip" id="mv-online">线上最新版：读取中…</p>
-    <div class="row">
-      <label style="margin:0;flex:2;min-width:220px"><em>最低可用版本（低于它的必须更新，且无法取消）</em>
-        <select id="mv-ver"></select>
-      </label>
-      <button type="button" class="btn" id="mv-apply" style="flex:1;min-width:140px">应用并发布</button>
-    </div>
-    <p class="tip" id="mv-now">当前生效：读取中…</p>
-    <p class="tip">
-      低于所选版本会弹<b>无法关闭</b>的更新提示；选「不限制」恢复全部可用。注意：<b>v5.6 及更早</b>版本读不懂规则，启用后会被整体停用。
-    </p>
-    <details>
-      <summary>按版本精细控制（规则编辑器）</summary>
-      <p class="tip" style="margin:8px 0 0">
-        规则按<b>版本码区间</b>匹配，靠前的优先；没命中就走<b>默认策略</b>。最高版本填 0 ＝覆盖未来所有新版本，控制台不用跟着升级。
-      </p>
-      <div class="row">
-        <label style="margin:0"><em>选版本（自动填区间）</em>
-          <select id="r-ver"></select>
-        </label>
-      </div>
-      <div class="row">
-        <label style="margin:0"><em>最低版本码（0 不限）</em><input id="r-min" type="number" min="0" step="1" value="0"></label>
-        <label style="margin:0"><em>最高版本码（0 不限）</em><input id="r-max" type="number" min="0" step="1" value="0"></label>
-      </div>
-      <label><em>这条规则怎么处理</em>
-        <div class="seg" id="r-mode">
-          <button type="button" data-m="allow">放行</button>
-          <button type="button" data-m="block" class="bad on">停用</button>
-          <button type="button" data-m="upgrade" class="warn">强制更新</button>
-        </div>
-      </label>
-      <label><em>备注（自己看的，例如「v5.6 有缺陷」）</em><input id="r-note" placeholder="可留空"></label>
-      <div class="row"><button class="btn ghost" id="r-add">＋ 添加规则</button></div>
-
-      <div class="rules" id="rules"></div>
-
-      <label><em>默认策略（未命中任何规则时生效，也是未来新版本的兜底）</em>
-        <div class="seg" id="d-mode">
-          <button type="button" data-m="allow" class="on">全部放行</button>
-          <button type="button" data-m="block" class="bad">全部停用</button>
-          <button type="button" data-m="upgrade" class="warn">强制更新</button>
-        </div>
-      </label>
-
-      <div class="simbox" id="sim">
-        <b>规则模拟器</b> · 在下面填一个版本码，立刻看这台客户端会怎样：
-        <div class="row" style="margin-top:8px">
-          <input id="s-build" type="number" min="0" step="1" value="69" style="flex:2">
-          <button class="btn ghost" id="s-go" style="flex:1;min-width:90px">模拟</button>
-        </div>
-        <div id="sim-out" style="margin-top:8px">—</div>
-      </div>
-
-      <div class="impact" id="impact">影响摘要：—</div>
-
-      <div class="row">
-        <button class="btn" id="b-publish">发布控制策略（需要密钥）</button>
-        <button class="btn ghost" id="b-reset">一键恢复全部可用</button>
-      </div>
-      <details>
-        <summary>查看将要写入的 guard.json</summary>
-        <pre id="preview">—</pre>
-        <div class="row">
-          <button class="btn ghost" id="b-copy">复制配置快照（留档）</button>
-          <button class="btn ghost" id="b-open">在 GitHub 查看</button>
-        </div>
-      </details>
-      <p class="tip">「强制更新」会弹<b>无法取消</b>的更新提示，必须升级才能继续用。</p>
-    </details>
-  </div>
-
-  <div class="zone"><h3><span class="znum">二</span> · 热更新补丁</h3><p>不发新版，给已安装的设备换外观、加小功能；「三」区的改动也在这里一起发布。</p></div>
-
-  <div class="card" id="card-hot">
-    <h2>热更新补丁</h2>
-    <p class="tip" style="margin:0 0 4px">
-      不改包、不发版，直接下发到已安装的设备；「三」区改的公告与开关也在这里点「发布补丁」一起生效。
-    </p>
-    <div class="goal">
-      <div><b>样式补丁</b>间距、配色、字号、显隐</div>
-      <div><b>脚本补丁</b>纯前端的小功能，可操作 DOM</div>
-      <div><b>一起发布</b>公告、文案、功能开关的改动都在这发</div>
-      <div><b>发错能撤</b>去「五 · 发布历史」一键回滚</div>
-    </div>
-    <label><em>补丁版本号（整数，每次发布 +1；发布历史回滚时会自动填好）</em><input id="h-v" type="number" min="1" step="1" value="1"></label>
-    <label><em>样式补丁（CSS：改颜色、间距、字号填这里；不懂代码可留空）</em><textarea id="h-css" class="code" placeholder=".kpi.accent{background:linear-gradient(150deg,#1e63d6,#4d90f5)}"></textarea></label>
-    <label><em>脚本补丁（JS：一次性小功能填这里；同一版本号只执行一次）</em><textarea id="h-js" class="code" placeholder="/* 例：在概览顶部插一条公告 */"></textarea></label>
-    <label><em>说明（仅供自己记录）</em><input id="h-note" placeholder="例如：修正成绩页间距"></label>
-    <div class="row" style="gap:10px">
-      <label style="flex:1;min-width:150px;margin:0"><em>最低客户端版本码（0 不限）</em><input id="h-min" type="number" min="0" value="0"></label>
-      <label style="flex:1;min-width:150px;margin:0"><em>最高客户端版本码（0 不限）</em><input id="h-max" type="number" min="0" value="0"></label>
-    </div>
-    <div class="row" style="gap:10px;align-items:flex-end">
-      <label style="flex:1;min-width:150px;margin:0"><em>灰度放量（%）：先给一部分设备生效，稳定了再拉满到 100</em><input id="h-gray" type="number" min="0" max="100" step="5" value="100"></label>
-      <span id="h-gray-badge" class="chip allow" style="margin-bottom:10px">全量发布</span>
-    </div>
-    <p class="tip">灰度按设备分桶，同一台设备结果恒定；未命中的设备只收到样式与文案。功能模块可在「四」里单独设放量。</p>
-    <div class="row" style="gap:10px">
-      <label style="flex:1;min-width:150px;margin:0"><em>生效开始时间（留空 = 发布即生效）</em><input id="h-from" type="datetime-local"></label>
-      <label style="flex:1;min-width:150px;margin:0"><em>生效结束时间（留空 = 长期有效）</em><input id="h-to" type="datetime-local"></label>
-      <label style="flex:1;min-width:130px;margin:0"><em>生效时长（选好自动算结束）</em>
-        <select id="h-dur">
-          <option value="custom">自定义（用左边时间框）</option>
-          <option value="forever">一直有效</option>
-          <option value="12h">12 小时</option>
-          <option value="24h">24 小时</option>
-          <option value="3d">3 天</option>
-          <option value="7d">7 天</option>
-          <option value="30d">30 天</option>
-        </select>
-      </label>
-    </div>
-    <p class="tip" id="h-dur-result" style="margin:0">将一直有效，直到发布新补丁覆盖</p>
-    <p class="tip">定时生效：开始时间没到时用户端先不应用这份补丁，到点自动生效；过了结束时间自动失效。和灰度一样只是节流阀，不进签名——能改它的人本来就能改仓库，造不出新内容。</p>
-    <div class="impact" id="hot-diff"><b>本次改动</b>：正在读取线上现状…</div>
-    <div class="row">
-      <button class="btn" id="h-save">发布补丁</button>
-      <button class="btn ghost" id="h-clear">清空补丁</button>
-      <button class="btn ghost" id="h-copy">复制热更新 JSON</button>
-    </div>
-    <div id="hot-size" class="tip" style="margin-top:2px">载荷大小：—</div>
-    <p class="tip">发布后客户端最迟下次启动生效；发布前自动查语法与格式，错了会拦下。签名私钥在上方「发布凭据」区填写，没填的补丁只能改样式与文案。</p>
-    <details><summary>查看补丁 JSON（发布时实际写出的内容）</summary><pre id="h-preview">—</pre></details>
-  </div>
-
-  <div class="zone"><h3><span class="znum">三</span> · 云控与功能开关</h3><p>实时控制所有客户端：总开关、公告文案、功能开关与参数。总开关按下即发布，其余改完去「二」点「发布补丁」生效。</p></div>
-
-  <div class="card">
-    <h2>应用总开关</h2>
-    <p class="tip" style="margin:0">
-      让所有人的知课<b>全部能用</b>或<b>全部停用</b>，按下即发布。控制台只防滥用：不收集数据，不动本机缓存。
-    </p>
-    <div class="bigseg">
-      <button type="button" id="b-on" class="go"><b>启动所有用户服务</b><small>全部放行 · 需密钥签名</small></button>
-      <button type="button" id="b-off" class="stop"><b>停止所有用户服务</b><small>所有版本停用 · 需密钥签名</small></button>
-    </div>
-    <p class="tip">发布前先在上方「发布凭据」区备好密钥，点按钮时自动带上签名。</p>
-    <details>
-      <summary>可选：停用原因（仅自己记录，不会显示给用户）</summary>
-      <label><em>说明</em><textarea id="i-reason" placeholder="例如：服务维护中，预计今晚恢复。"></textarea></label>
-    </details>
-    <p class="tip">停用期间 App 只显示「连接不上服务器」，恢复后自动正常；最迟 1 分钟覆盖在线设备。</p>
-  </div>
+  <div class="zone"><h3><span class="znum">一</span> · 公告与文案</h3><p>首页横幅公告与文案替换；改完去「五 · 热更新补丁」点「发布补丁」才生效。</p></div>
 
   <div class="card" id="card-notice">
     <h2>公告与文案</h2>
@@ -658,9 +469,12 @@
     <div class="row"><button type="button" class="btn ghost" id="text-add">＋ 再加一条</button></div>
   </div>
 
+  <div class="zone"><h3><span class="znum">二</span> · 功能开关与默认</h3><p>每个功能的熔断开关（紧急关停）与新用户默认开 / 关；改完去「五」点「发布补丁」生效。</p></div>
+
   <div class="card" id="card-feats">
     <h2>功能开关</h2>
     <p class="tip" style="margin:0">哪个功能出问题，先在这里熔断它，用户端就不再显示；修好再打开。改完同样去 <a href="#card-hot" class="lnk" style="font-size:12.5px">二 · 热更新补丁</a> 点「发布补丁」才真正生效。</p>
+    <p class="tip" style="margin:4px 0 0">每行右侧的「默认」下拉，是给<b>从没在 App 里拨过这个开关</b>的用户设的初始状态：需要 <b>v5.49（build 100）以上</b>客户端，旧版会忽略；用户亲手拨过的开关，云端默认<b>永远不会覆盖</b>——他在 App 里关掉的，你在这里设「默认：开」也不会替他打开，这是故意的，不是失效。</p>
     <h3 class="subh" style="margin-top:14px">功能熔断（紧急关停）</h3>
     <p class="tip" style="margin:0">熔断＝紧急关停某个功能。关掉时先弹确认讲清后果，发布补丁后才对用户端生效；熔断只能关——恢复后也只是不再被云端拦着，用户本地开关为准。</p>
     <h3 class="subh">学习通</h3>
@@ -766,8 +580,28 @@
     <h3 class="subh">功能默认开 / 关（用户没拨过时的初始状态）</h3>
     <p class="tip" style="margin:0">上面熔断矩阵里带「默认」下拉的行、加上下面这些开关，都能预设<b>用户从没拨过时的初始状态</b>：选「内置」= 用 App 自带默认；选「开 / 关」= 初始就是这个状态。<b>用户只要亲手拨过一次，之后永远以他自己的选择为准，这里改了也不会覆盖他</b>——这和熔断完全不同：熔断是强制关，谁都用不了；默认只决定「没表态的人」的初始值。</p>
     <div id="defon-list"></div>
+  </div>
+
+  <div class="zone"><h3><span class="znum">三</span> · 内容与布局</h3><p>首页卡片的顺序与显隐、校园服务目录；改完去「五」点「发布补丁」生效。</p></div>
+
+  <div class="card" id="card-content">
+    <h2>内容与布局</h2>
+    <h3 class="subh">首页卡片布局</h3>
+    <p class="tip" style="margin:0">调整概览页卡片的上下顺序与显示；保持默认就是 App 内置布局。改完去「五」发布补丁生效。需要 v5.49（build 100）以上客户端，旧版会忽略这项设置。</p>
+    <div id="home-sec-list"></div>
+    <h3 class="subh">校园服务目录（在线链接表）</h3>
+    <p class="tip" style="margin:0">这里填了有效链接，用户端「快速入口」的服务目录就整体换成这份；全部留空 = 用 App 内置目录。链接只许 <b>https://</b> 或微信 / 支付宝扫码同款的 <b>weixin://</b>、<b>alipays://</b>，不合规的行用户端会自动忽略。需要 v5.49（build 100）以上客户端，旧版会忽略这项设置。</p>
+    <div id="svc-rows"></div>
+    <div class="row"><button type="button" class="btn ghost" id="svc-add">＋ 再加一条</button></div>
+    <p class="tip" id="svc-hint" style="margin:0"></p>
+  </div>
+
+  <div class="zone"><h3><span class="znum">四</span> · 运行参数</h3><p>提醒提前量、同步间隔之类的数值参数；改完去「五」点「发布补丁」生效。</p></div>
+
+  <div class="card" id="card-params">
+    <h2>运行参数</h2>
     <h3 class="subh">运营参数（云控下发 · 客户端自动钳制到合法区间）</h3>
-    <p class="tip" style="margin:0">留空＝用 App 默认；用户在 App 里改过的不会被覆盖。越界值会被自动钳制到合法区间，不会把功能搞坏。</p>
+    <p class="tip" style="margin:0">留空＝用 App 默认；用户在 App 里改过的不会被覆盖。越界值会被自动钳制到合法区间，不会把功能搞坏。其中提醒提前量、小组件刷新、考试提醒、同步重试这四个新参数需要 v5.49（build 100）以上客户端，旧版会忽略。</p>
     <div class="row">
       <label style="margin:0"><em>学习通后台同步间隔（小时 · 1~24）</em>
         <input id="f-cx-hours" type="number" min="1" max="24" step="1" placeholder="不设置（默认 3）">
@@ -813,22 +647,69 @@
       <input type="range" id="f-kb-range" min="400" max="1400" step="20" value="760" style="flex:3">
       <span id="f-kb-val" style="flex:1;min-width:70px;text-align:right;font-family:var(--mono);font-size:12.5px">760 px</span>
     </div>
-    <h3 class="subh">首页卡片布局</h3>
-    <p class="tip" style="margin:0">调整概览页卡片的上下顺序与显示；保持默认就是 App 内置布局。改完去「二」发布补丁生效。</p>
-    <div id="home-sec-list"></div>
-    <h3 class="subh">校园服务目录（在线链接表）</h3>
-    <p class="tip" style="margin:0">这里填了有效链接，用户端「快速入口」的服务目录就整体换成这份；全部留空 = 用 App 内置目录。链接只许 <b>https://</b> 或微信 / 支付宝扫码同款的 <b>weixin://</b>、<b>alipays://</b>，不合规的行用户端会自动忽略。</p>
-    <div id="svc-rows"></div>
-    <div class="row"><button type="button" class="btn ghost" id="svc-add">＋ 再加一条</button></div>
-    <p class="tip" id="svc-hint" style="margin:0"></p>
   </div>
 
-  <div class="zone"><h3><span class="znum">四</span> · 功能模块</h3><p>不用发版上线小功能，单独启停、互不影响；添加后去「二」发布。</p></div>
+  <div class="zone"><h3><span class="znum">五</span> · 热更新补丁</h3><p>不发新版，给已安装的设备换外观、加小功能；「一」到「四」区的改动也在这里一起发布。</p></div>
+
+  <div class="card" id="card-hot">
+    <h2>热更新补丁</h2>
+    <p class="tip" style="margin:0 0 4px">
+      不改包、不发版，直接下发到已安装的设备；「一」到「四」区改的公告、开关、布局与参数也在这里点「发布补丁」一起生效。
+    </p>
+    <p class="tip" style="margin:0 0 4px"><b>生效时机</b>：发布后，用户<b>下次打开 App（冷启动）</b>时生效；正停留在 App 里、或只是把 App 切回前台的用户不会立刻变化（v5.49 客户端如此，回前台自动拉取在后续版本补上）。补丁里的「默认开 / 关、参数、首页布局、服务目录」这批新设置<b>需要 v5.49（build 100）以上客户端</b>，旧版客户端会直接忽略、不会报错。</p>
+    <div class="goal">
+      <div><b>样式补丁</b>间距、配色、字号、显隐</div>
+      <div><b>脚本补丁</b>纯前端的小功能，可操作 DOM</div>
+      <div><b>一起发布</b>公告、文案、功能开关的改动都在这发</div>
+      <div><b>发错能撤</b>去「九 · 发布历史」一键回滚</div>
+    </div>
+    <label><em>补丁版本号（整数，每次发布 +1；发布历史回滚时会自动填好）</em><input id="h-v" type="number" min="1" step="1" value="1"></label>
+    <label><em>样式补丁（CSS：改颜色、间距、字号填这里；不懂代码可留空）</em><textarea id="h-css" class="code" placeholder=".kpi.accent{background:linear-gradient(150deg,#1e63d6,#4d90f5)}"></textarea></label>
+    <label><em>脚本补丁（JS：一次性小功能填这里；同一版本号只执行一次）</em><textarea id="h-js" class="code" placeholder="/* 例：在概览顶部插一条公告 */"></textarea></label>
+    <label><em>说明（仅供自己记录）</em><input id="h-note" placeholder="例如：修正成绩页间距"></label>
+    <div class="row" style="gap:10px">
+      <label style="flex:1;min-width:150px;margin:0"><em>最低客户端版本码（0 不限）</em><input id="h-min" type="number" min="0" value="0"></label>
+      <label style="flex:1;min-width:150px;margin:0"><em>最高客户端版本码（0 不限）</em><input id="h-max" type="number" min="0" value="0"></label>
+    </div>
+    <div class="row" style="gap:10px;align-items:flex-end">
+      <label style="flex:1;min-width:150px;margin:0"><em>灰度放量（%）：先给一部分设备生效，稳定了再拉满到 100</em><input id="h-gray" type="number" min="0" max="100" step="5" value="100"></label>
+      <span id="h-gray-badge" class="chip allow" style="margin-bottom:10px">全量发布</span>
+    </div>
+    <p class="tip">灰度按设备分桶，同一台设备结果恒定；未命中的设备只收到样式与文案。功能模块可在「六」里单独设放量。</p>
+    <div class="row" style="gap:10px">
+      <label style="flex:1;min-width:150px;margin:0"><em>生效开始时间（留空 = 发布即生效）</em><input id="h-from" type="datetime-local"></label>
+      <label style="flex:1;min-width:150px;margin:0"><em>生效结束时间（留空 = 长期有效）</em><input id="h-to" type="datetime-local"></label>
+      <label style="flex:1;min-width:130px;margin:0"><em>生效时长（选好自动算结束）</em>
+        <select id="h-dur">
+          <option value="custom">自定义（用左边时间框）</option>
+          <option value="forever">一直有效</option>
+          <option value="12h">12 小时</option>
+          <option value="24h">24 小时</option>
+          <option value="3d">3 天</option>
+          <option value="7d">7 天</option>
+          <option value="30d">30 天</option>
+        </select>
+      </label>
+    </div>
+    <p class="tip" id="h-dur-result" style="margin:0">将一直有效，直到发布新补丁覆盖</p>
+    <p class="tip">定时生效：开始时间没到时用户端先不应用这份补丁，到点自动生效；过了结束时间自动失效。和灰度一样只是节流阀，不进签名——能改它的人本来就能改仓库，造不出新内容。</p>
+    <div class="impact" id="hot-diff"><b>本次改动</b>：正在读取线上现状…</div>
+    <div class="row">
+      <button class="btn" id="h-save">发布补丁</button>
+      <button class="btn ghost" id="h-clear">清空补丁</button>
+      <button class="btn ghost" id="h-copy">复制热更新 JSON</button>
+    </div>
+    <div id="hot-size" class="tip" style="margin-top:2px">载荷大小：—</div>
+    <p class="tip">发布后客户端最迟下次启动生效；发布前自动查语法与格式，错了会拦下。签名私钥在上方「发布凭据」区填写，没填的补丁只能改样式与文案。</p>
+    <details><summary>查看补丁 JSON（发布时实际写出的内容）</summary><pre id="h-preview">—</pre></details>
+  </div>
+
+  <div class="zone"><h3><span class="znum">六</span> · 功能模块</h3><p>不用发版上线小功能，单独启停、互不影响；添加后去「五」发布。</p></div>
 
   <div class="card" id="card-mods">
     <h2>功能模块</h2>
     <p class="tip" style="margin:0">
-      模块只在 <b>v5.34 以上</b>执行，可单独启停；某个模块出错只停它自己，不影响 App 打开。改完去「二」点「发布补丁」生效。
+      模块只在 <b>v5.34 以上</b>执行，可单独启停；某个模块出错只停它自己，不影响 App 打开。改完去「五」点「发布补丁」生效。
     </p>
     <div id="mod-panel">
       <div id="mod-list"></div>
@@ -875,7 +756,159 @@
     </div>
   </div>
 
-  <div class="zone"><h3><span class="znum">五</span> · 发布历史</h3><p>每次发布的存档；发错了可整份回滚，也可只回滚配置或开关。</p></div>
+  <div class="zone"><h3><span class="znum">七</span> · 发布与版本</h3><p>发版推荐走发布向导：填版本 → 核对安装包 → 自动校验 → 发布，一条线走完；预检是只读演练。</p></div>
+
+  <div class="card" id="wz-card">
+    <h2>发布向导</h2>
+    <p class="tip" style="margin:0"><b>第 1 步 · 版本与说明</b></p>
+    <div class="row">
+      <label style="margin:0;flex:1;min-width:180px"><em>目标版本</em><select id="wz-ver"></select></label>
+      <label style="margin:0;flex:2;min-width:220px"><em>版本说明（选「随版本发布公告」时用作公告文案）</em><input id="wz-note" placeholder="例如：知课新版已发布，本次更新：……"></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>随版本发布公告</b><span>把版本说明挂到用户首页公告条（走下方公告区的同一条发布通道）</span></div>
+      <label class="sw"><input type="checkbox" id="wz-notice-on"><i></i></label>
+    </div>
+    <div class="row">
+      <label style="margin:0;flex:1;min-width:200px"><em>公告展示时长（勾上项后生效；选好自动算出结束时间）</em>
+        <select id="wz-notice-dur">
+          <option value="forever">一直显示（不自动结束）</option>
+          <option value="12h">12 小时</option>
+          <option value="24h" selected>24 小时</option>
+          <option value="3d">3 天</option>
+          <option value="7d">7 天</option>
+          <option value="30d">30 天</option>
+          <option value="custom">自定义（用公告区手填的起止时间）</option>
+        </select>
+      </label>
+    </div>
+    <p class="tip" id="wz-notice-dur-result" style="margin:4px 0 0"></p>
+    <div class="swrow">
+      <div class="swtxt"><b>同时设置最低可用版本</b><span>低于所选版本的用户必须更新才能继续用（走下方版本门槛的同一条发布通道）</span></div>
+      <label class="sw"><input type="checkbox" id="wz-gate-on"><i></i></label>
+    </div>
+    <div class="row">
+      <label style="margin:0;flex:1;min-width:200px"><em>最低可用版本（勾上项后生效）</em><select id="wz-gate-ver"></select></label>
+    </div>
+    <p class="tip" style="margin:14px 0 0"><b>第 2 步 · 线上安装包核对</b></p>
+    <p class="tip" id="wz-pkg" style="margin:4px 0 0">点下方「校验」后，这里会显示线上安装包（latest.json）与目标版本是否一致。</p>
+    <p class="tip" style="margin:14px 0 0"><b>第 3 步 · 自动校验</b>（版本口径 / 完整性清单 / 控制台锚点 / 签名材料，全只读）</p>
+    <div id="wz-checks"><p class="tip" style="margin:4px 0 0">尚未校验。</p></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn ghost" id="wz-run" style="flex:1;min-width:140px">校验（只读）</button>
+      <button type="button" class="btn" id="wz-publish" style="flex:1;min-width:140px" disabled>第 4 步 · 发布</button>
+    </div>
+    <p class="tip" id="wz-msg"></p>
+  </div>
+
+  <div class="card" id="pf-card">
+    <h2>发布前预检（只读演练）</h2>
+    <p class="tip" style="margin:0">先演练一遍：检查版本口径、线上安装包与签名材料是否就位。<b>全部只读，不写任何线上数据。</b></p>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pf-run" style="flex:1;min-width:140px">一键预检</button></div>
+    <div id="pf-list"><p class="tip" style="margin:6px 0 0">尚未预检。</p></div>
+    <details style="margin-top:8px">
+      <summary>latest.json 预览（客户端将读到的原文）</summary>
+      <pre id="pf-latest" style="white-space:pre-wrap;word-break:break-all">尚未预检</pre>
+    </details>
+  </div>
+
+  <div class="zone"><h3><span class="znum">八</span> · 安全与门禁</h3><p>应用总开关与版本门槛：全局停用、哪些老版本必须更新才能用。这两处都是按下即发布，不走热更新。</p></div>
+
+  <div class="card" id="card-gate">
+    <h2>应用总开关</h2>
+    <p class="tip" style="margin:0">
+      让所有人的知课<b>全部能用</b>或<b>全部停用</b>，按下即发布。控制台只防滥用：不收集数据，不动本机缓存。
+    </p>
+    <div class="bigseg">
+      <button type="button" id="b-on" class="go"><b>启动所有用户服务</b><small>全部放行 · 需密钥签名</small></button>
+      <button type="button" id="b-off" class="stop"><b>停止所有用户服务</b><small>所有版本停用 · 需密钥签名</small></button>
+    </div>
+    <p class="tip">发布前先在上方「发布凭据」区备好密钥，点按钮时自动带上签名。</p>
+    <details>
+      <summary>可选：停用原因（仅自己记录，不会显示给用户）</summary>
+      <label><em>说明</em><textarea id="i-reason" placeholder="例如：服务维护中，预计今晚恢复。"></textarea></label>
+    </details>
+    <p class="tip">停用期间 App 只显示「连接不上服务器」，恢复后自动正常；最迟 1 分钟覆盖在线设备。</p>
+  </div>
+
+  <div class="card" id="card-vergate">
+    <h2>版本门槛（最低可用版本）</h2>
+    <p class="tip" style="margin:0">
+      选一个最低可用版本，低于它的客户端<b>必须更新</b>才能用。这里只给「老版本有严重问题」时用；日常停用请用本区的应用总开关。
+    </p>
+    <p class="tip" id="mv-online">线上最新版：读取中…</p>
+    <div class="row">
+      <label style="margin:0;flex:2;min-width:220px"><em>最低可用版本（低于它的必须更新，且无法取消）</em>
+        <select id="mv-ver"></select>
+      </label>
+      <button type="button" class="btn" id="mv-apply" style="flex:1;min-width:140px">应用并发布</button>
+    </div>
+    <p class="tip" id="mv-now">当前生效：读取中…</p>
+    <p class="tip">
+      低于所选版本会弹<b>无法关闭</b>的更新提示；选「不限制」恢复全部可用。注意：<b>v5.6 及更早</b>版本读不懂规则，启用后会被整体停用。
+    </p>
+    <details>
+      <summary>按版本精细控制（规则编辑器）</summary>
+      <p class="tip" style="margin:8px 0 0">
+        规则按<b>版本码区间</b>匹配，靠前的优先；没命中就走<b>默认策略</b>。最高版本填 0 ＝覆盖未来所有新版本，控制台不用跟着升级。
+      </p>
+      <div class="row">
+        <label style="margin:0"><em>选版本（自动填区间）</em>
+          <select id="r-ver"></select>
+        </label>
+      </div>
+      <div class="row">
+        <label style="margin:0"><em>最低版本码（0 不限）</em><input id="r-min" type="number" min="0" step="1" value="0"></label>
+        <label style="margin:0"><em>最高版本码（0 不限）</em><input id="r-max" type="number" min="0" step="1" value="0"></label>
+      </div>
+      <label><em>这条规则怎么处理</em>
+        <div class="seg" id="r-mode">
+          <button type="button" data-m="allow">放行</button>
+          <button type="button" data-m="block" class="bad on">停用</button>
+          <button type="button" data-m="upgrade" class="warn">强制更新</button>
+        </div>
+      </label>
+      <label><em>备注（自己看的，例如「v5.6 有缺陷」）</em><input id="r-note" placeholder="可留空"></label>
+      <div class="row"><button class="btn ghost" id="r-add">＋ 添加规则</button></div>
+
+      <div class="rules" id="rules"></div>
+
+      <label><em>默认策略（未命中任何规则时生效，也是未来新版本的兜底）</em>
+        <div class="seg" id="d-mode">
+          <button type="button" data-m="allow" class="on">全部放行</button>
+          <button type="button" data-m="block" class="bad">全部停用</button>
+          <button type="button" data-m="upgrade" class="warn">强制更新</button>
+        </div>
+      </label>
+
+      <div class="simbox" id="sim">
+        <b>规则模拟器</b> · 在下面填一个版本码，立刻看这台客户端会怎样：
+        <div class="row" style="margin-top:8px">
+          <input id="s-build" type="number" min="0" step="1" value="69" style="flex:2">
+          <button class="btn ghost" id="s-go" style="flex:1;min-width:90px">模拟</button>
+        </div>
+        <div id="sim-out" style="margin-top:8px">—</div>
+      </div>
+
+      <div class="impact" id="impact">影响摘要：—</div>
+
+      <div class="row">
+        <button class="btn" id="b-publish">发布控制策略（需要密钥）</button>
+        <button class="btn ghost" id="b-reset">一键恢复全部可用</button>
+      </div>
+      <details>
+        <summary>查看将要写入的 guard.json</summary>
+        <pre id="preview">—</pre>
+        <div class="row">
+          <button class="btn ghost" id="b-copy">复制配置快照（留档）</button>
+          <button class="btn ghost" id="b-open">在 GitHub 查看</button>
+        </div>
+      </details>
+      <p class="tip">「强制更新」会弹<b>无法取消</b>的更新提示，必须升级才能继续用。</p>
+    </details>
+  </div>
+
+  <div class="zone"><h3><span class="znum">九</span> · 发布历史与回滚</h3><p>每次发布的存档；发错了可整份回滚，也可只回滚配置或开关。</p></div>
 
   <div class="card" id="card-hist">
     <h2>发布历史与回滚</h2>
@@ -891,6 +924,8 @@
       <div class="row"><button type="button" class="btn" id="hist-load">读取发布历史</button></div>
     </div>
   </div>
+
+  <div class="zone"><h3><span class="znum">十</span> · 高级设置</h3><p>低频与原始数据，一般不用动；上方可视化卡片改的就是这里的同一份数据。</p></div>
 
   <details class="card fold" id="card-adv">
     <summary class="foldsum">高级设置（原始数据与说明）</summary>
@@ -975,7 +1010,7 @@
       · App 启动、回到前台、以及每 <b>1 分钟</b>读一次 <b>guard.json</b>；状态切换最迟 <b>1 分钟</b>覆盖全部在线设备；<br>
       · 指令必须带<b>密钥签名</b>才生效；读不到配置时一律<b>按可用处理</b>，不会因断网把人挡在外面；<br>
       · <b>v5.6 及更早</b>只认全局开关；<b>v5.7 及以后</b>支持按版本码区间控制，未来新版本由默认策略自动覆盖，控制台无需改动；<br>
-      · 若页面版本号不是 <b id="ver-note">v5.49.0</b>，是浏览器缓存了旧页面，强制刷新即可。
+      · 若页面版本号不是 <b id="ver-note">v5.50.0</b>，是浏览器缓存了旧页面，强制刷新即可。
     </p>
   </div>
 
@@ -1008,6 +1043,7 @@
       <span id="verify-out" class="muted small">读取线上 guard.json，确认客户端当前是否不可用</span>
     </div>
   </div>
+
 </div>
 <div class="modal" id="modal" hidden>
   <div class="modal-card">
@@ -1024,7 +1060,7 @@
 <script>
 "use strict";
 var REPO = "PWHbut/zk-guard", BRANCH = "main";
-var CONSOLE_VER = "5.49.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
+var CONSOLE_VER = "5.50.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
 var FILE = "guard.json", HFile = "hot.json";
 /* 真实 versionCode 映射：从各版 APK 的 aapt badging 与 build.gradle 反查得到。 */
 var VERSIONS = [
@@ -1035,7 +1071,7 @@ var VERSIONS = [
   { code: 57, name: "v5.6" }, { code: 58, name: "v5.7" }, { code: 59, name: "v5.8" },
   { code: 60, name: "v5.9" }, { code: 61, name: "v5.10" },
   { code: 62, name: "v5.11" }, { code: 63, name: "v5.12" },
-  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49（当前）" }
+  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49" }, { code: 101, name: "v5.50（当前）" }
 ];
 var RAW = function(n){
   var t = Date.now();
@@ -1484,7 +1520,7 @@ function pubkeyStateSync(){
 
 function verName(b){
   for (var i=0;i<VERSIONS.length;i++) if (VERSIONS[i].code === b) return VERSIONS[i].name;
-  if (b > 100) return "v5.49 及以后（" + b + "）";
+  if (b > 101) return "v5.50 及以后（" + b + "）";
   if (b > 0 && b < 45) return "早期版本（" + b + "）";
   return "版本码 " + b;
 }
@@ -1503,7 +1539,7 @@ function renderRules(){
   box.innerHTML = state.rules.map(function(r, i){
     return '<div class="rule">'
       + '<span class="ri">' + (i+1) + '</span>'
-      + '<div class="rb"><b>' + rangeText(r) + '</b><span>' + (r.reason || "无备注") + '</span></div>'
+      + '<div class="rb"><b>' + rangeText(r) + '</b><span>' + escH(r.reason || "无备注") + '</span></div>'
       + '<span class="chip ' + r.mode + '">' + MODE_TXT[r.mode] + '</span>'
       + '<div class="ra">'
       +   '<button class="mini" data-act="up" data-i="' + i + '" title="上移（更优先）">↑</button>'
@@ -1696,7 +1732,7 @@ async function initChannel(){
   return has;
 }
 /* 兼容旧调用名 */
-function setLink(txt, ok){ setChannel(String(txt).replace(/^控制通道：/, ""), ok); }
+/* （v5.53 清理：setLink 已删除——setChannel 的无调用方包装。） */
 function simulate(){
   var b = Number($("#s-build").value) || 0;
   var p = payload(""), r = policyFor(p, b);
@@ -1974,6 +2010,11 @@ async function load(opts){
       updated: g.updated || "",
       rev: Number(g.rev)||0
     };
+    /* v5.53：线上策略基线快照（发布前三方合并用）。只在读到的是
+       不落后于已发布 rev 的新鲜内容时更新——滞后读走上面的
+       protect 早退分支，不会把基线退回旧版。 */
+    guardBase = guardSecMap(state);
+    guardBaseRev = state.rev;
     render();
     try { $("#mv-ver").value = String(state.minBuild || 0); } catch (e) {}
     if ($("#m-src"))
@@ -2007,16 +2048,14 @@ async function load(opts){
       if (ml) ml.textContent = "热更新 v" + (Number(h.v) || 1) + (h.updated ? " · " + h.updated : "");
     }
   }
+  hideStaleBar();   /* v5.53：基线刚刷新，旧数据警示条随之撤下 */
 }
 function b64(str){
   var bytes = new TextEncoder().encode(str), bin = "";
   for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
-function openDetails(){
-  var d = document.querySelector("details");
-  if (d) d.open = true;
-}
+/* （v5.53 清理：openDetails 已删除——全仓无调用方的死代码。） */
 /* 发布后自检：并行回读客户端真正会走的几条线路，看谁已经能读到这份配置。
    jsDelivr 的分支缓存长达 12 小时、purge 接口还会限流，光靠它就会出现
    「控制台点了取消、用户还在弹更新」；GitHub Pages（10 分钟）和 raw 才是可靠的确认路径。 */
@@ -2186,6 +2225,129 @@ function hotReadbackDiff(want, got){
   if (J(got.mods || []) !== J(want.mods || [])) out.push("mods");
   return out;
 }
+/* ---- v5.53 旧快照防护（纯函数）：发布前把表单改动「重放」到线上
+   最新内容之上。根源：控制台表单是页面加载时读到的线上快照，标签页
+   开久了、或别处（另一标签页 / 直改仓库）先发布过新版本时，按旧快照
+   整份写回会把新内容静默覆盖、版本号还倒退（2026-12-09 实测：线上
+   已是 hot v10，控制台按旧快照写回 v9，defOn 改动对已缓存 v10 的
+   客户端等于没发）。分节口径与 updateHotDiff 的改动摘要一致：顶层
+   css/js/flags/text/nav/mods/note/grayPct/minBuild/maxBuild/生效窗，
+   cfg 再按顶层键逐节（cfg.notice / cfg.defOn / …）。 ---- */
+function hotSecMap(p){
+  p = p || {};
+  var m = {};
+  m.css = String(p.css || "");
+  m.js = String(p.js || "");
+  m.flags = p.flags || {};
+  m.text = p.text || {};
+  m.nav = p.nav || {};
+  m.mods = Array.isArray(p.mods) ? p.mods : [];
+  m.note = String(p.note || "");
+  m.grayPct = (p.grayPct == null ? 100 : Number(p.grayPct));
+  m.minBuild = Number(p.minBuild) || 0;
+  m.maxBuild = Number(p.maxBuild) || 0;
+  m.win = [Number(p.from) || 0, Number(p.to) || 0];
+  var cfg = (p.cfg && typeof p.cfg === "object") ? p.cfg : {};
+  Object.keys(cfg).forEach(function(k){ m["cfg." + k] = cfg[k]; });
+  return m;
+}
+function secChangedKeys(baseMap, otherMap){
+  var keys = {}, out = [];
+  Object.keys(baseMap || {}).forEach(function(k){ keys[k] = 1; });
+  Object.keys(otherMap || {}).forEach(function(k){ keys[k] = 1; });
+  Object.keys(keys).forEach(function(k){
+    var a = baseMap ? baseMap[k] : undefined, b = otherMap ? otherMap[k] : undefined;
+    if (JSON.stringify(a == null ? null : a) !== JSON.stringify(b == null ? null : b)) out.push(k);
+  });
+  return out;
+}
+function applyHotSec(obj, k, val, liveRaw){
+  if (k === "win") {
+    var f = Number(liveRaw && liveRaw.from) || 0, t = Number(liveRaw && liveRaw.to) || 0;
+    if (f) obj.from = f; else delete obj.from;
+    if (t) obj.to = t; else delete obj.to;
+    return;
+  }
+  if (k === "grayPct") {
+    if (val == null || Number(val) >= 100) delete obj.grayPct; else obj.grayPct = Number(val);
+    return;
+  }
+  if (k.indexOf("cfg.") === 0) {
+    var ck = k.slice(4);
+    if (!obj.cfg || typeof obj.cfg !== "object") obj.cfg = {};
+    if (val === undefined) delete obj.cfg[ck];
+    else obj.cfg[ck] = JSON.parse(JSON.stringify(val));
+    return;
+  }
+  if (val === undefined) delete obj[k];
+  else obj[k] = JSON.parse(JSON.stringify(val));
+}
+/* 三方合并：base = 本页加载时的线上快照，form = 用户当前表单，
+   live = 发布前刚从权威源读到的线上最新。
+   edited = 用户改过的节；liveChanged = 线上在用户未动期间变过的节。
+   两边改了同一节 = conflicts（调用方必须停下让用户核对，不许静默选边）；
+   无冲突时把 liveChanged 中用户没碰过的节覆盖进 form 副本 = merged，
+   took 记录实际取自线上的节。版本号不在这里处理（见 hotNextVersion）。 */
+function hotMergeSections(base, form, live){
+  var bM = hotSecMap(base), fM = hotSecMap(form), lM = hotSecMap(live);
+  var edited = secChangedKeys(bM, fM), liveCh = secChangedKeys(bM, lM);
+  var conflicts = edited.filter(function(k){ return liveCh.indexOf(k) >= 0; });
+  var merged = JSON.parse(JSON.stringify(form || {}));
+  var took = [];
+  if (!conflicts.length) {
+    liveCh.forEach(function(k){
+      if (edited.indexOf(k) >= 0) return;
+      took.push(k);
+      applyHotSec(merged, k, lM[k], live);
+    });
+  } else {
+    merged = null;   /* 有冲突不产出合并结果：调用方必须先处理冲突，防误用 */
+  }
+  return { merged: merged, conflicts: conflicts, took: took, edited: edited, liveChanged: liveCh };
+}
+var HOT_SEC_LABELS = { css: "样式补丁", js: "脚本补丁", flags: "开关默认值",
+  text: "文案替换", nav: "导航布局", mods: "功能模块", note: "说明文字",
+  grayPct: "灰度放量", minBuild: "最低版本范围", maxBuild: "最高版本范围", win: "补丁生效窗" };
+function hotSecLabel(k){
+  if (k.indexOf("cfg.") === 0) return "通用配置·" + k.slice(4);
+  return HOT_SEC_LABELS[k] || k;
+}
+/* 版本号只增不减：表单版本不大于线上时取线上 +1，已更大时保持。 */
+function hotNextVersion(formV, liveV){
+  return Math.max(Number(formV) || 0, (Number(liveV) || 0) + 1);
+}
+/* guard.json 同款三方合并：节 = enabled / reason / minBuild / default / rules。
+   入参统一用发布口径（default 字段名），state 的 def 由调用方先映射好。 */
+function guardSecMap(o){
+  o = o || {};
+  return { enabled: o.enabled !== false, reason: String(o.reason || ""),
+           minBuild: Number(o.minBuild) || 0,
+           def: String(o.default != null ? o.default : (o.def != null ? o.def : "allow")),
+           rules: Array.isArray(o.rules) ? o.rules : [] };
+}
+function guardMergeSections(base, form, live){
+  var bM = guardSecMap(base), fM = guardSecMap(form), lM = guardSecMap(live);
+  var edited = secChangedKeys(bM, fM), liveCh = secChangedKeys(bM, lM);
+  var conflicts = edited.filter(function(k){ return liveCh.indexOf(k) >= 0; });
+  var merged = JSON.parse(JSON.stringify(form || {}));
+  var took = [];
+  if (!conflicts.length) {
+    liveCh.forEach(function(k){
+      if (edited.indexOf(k) >= 0) return;
+      took.push(k);
+      if (k === "def") merged.default = lM.def;
+      else merged[k] = JSON.parse(JSON.stringify(lM[k]));
+    });
+  } else {
+    merged = null;   /* 同 hotMergeSections：冲突时不产出合并结果 */
+  }
+  return { merged: merged, conflicts: conflicts, took: took, edited: edited, liveChanged: liveCh };
+}
+var GUARD_SEC_LABELS = { enabled: "全局开关", reason: "停用原因",
+  minBuild: "最低可用版本", def: "默认策略", rules: "版本规则" };
+function guardNextRev(objRev, liveRev){
+  return Math.max(Number(objRev) || 0, (Number(liveRev) || 0) + 1);
+}
 /* === PUB-PURE-END === */
 
 /* v5.49：本地通道写入串行锁。发布入口很多（补丁、向导、回滚、总开关、
@@ -2257,6 +2419,10 @@ async function push(name, obj, msg, btn, idle){
     //    网关（默认）只用签名私钥，令牌在网关服务端；应急通道沿用令牌直连。
     var key = keyValue();
     if (!key) { toast("请先填入控制台密钥"); return; }
+    /* v5.53 旧快照防护：guard 发布前先与线上最新做三方合并
+       （prepareGuardPublish），版本号只增不减、未编辑的节不被旧
+       快照覆盖；与线上改了同一项时抛错拦截，不写回旧快照。 */
+    if (name === FILE) obj = await prepareGuardPublish(obj, key);
     var gw = await useGateway();
     var text = JSON.stringify(obj, null, 2) + "\n";
     if (gw) {
@@ -2328,6 +2494,10 @@ async function push(name, obj, msg, btn, idle){
     if (name !== "hot.json"){
       lastPublishedRev = Number(obj.rev) || 0;
       try { localStorage.setItem("zk-last-rev", String(lastPublishedRev)); } catch (e) {}
+      /* v5.53：发布成功后本页基线同步为已发布内容，后续编辑的
+         「已改节」判定以它为基准。 */
+      guardBase = guardSecMap(obj);
+      guardBaseRev = Number(obj.rev) || 0;
     }
     setChannel((gw ? "网关发布" : "应急通道发布") + " · 已发布 " + (name === "hot.json" ? "v" + obj.v : "rev " + obj.rev)
                + (okN ? " · 节点 " + okN + "/" + sync.length + " 已同步" : " · 已写入，节点扩散中"), true);
@@ -2353,6 +2523,191 @@ async function push(name, obj, msg, btn, idle){
     else btn.textContent = idle;
   }
 }
+
+/* ============ v5.53 旧快照防护（集成层） ============
+   根源：发布数据全部来自页面加载时读到的线上快照（load() → state /
+   hot + hotBase）。标签页开久了、或别处先发布过新版本时，旧快照整份
+   写回 = 新内容被静默覆盖 + 版本号倒退（2026-12-09 实测 hot v10 被
+   控制台旧快照写回 v9）。防护分三层：
+   ① 发布前从权威源（GitHub API + 发布凭据，不经 CDN）现读线上文件；
+   ② 与本页基线三方比对：用户没碰过的节若线上已变，自动取线上最新
+      （重放）；两边改了同一节 → 停下让用户核对，绝不静默选边；
+   ③ 版本号只增不减（hotNextVersion / guardNextRev）。 */
+async function fetchAuthoritative(name){
+  var tk = "";
+  try { tk = await publishToken(); } catch (e) { return null; }
+  if (!tk) return null;
+  try {
+    var r = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+      { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" });
+    if (!r.ok) return null;
+    var j = await r.json();
+    return JSON.parse(b64toText(j.content));
+  } catch (e) { return null; }
+}
+function refillHotForm(p){
+  hot = { v: Number(p.v) || 1, css: p.css || "", js: p.js || "",
+          flags: p.flags || {}, cfg: p.cfg || {}, text: p.text || {}, nav: p.nav || {},
+          note: p.note || "", updated: p.updated || "",
+          grayPct: (p.grayPct == null ? null : Number(p.grayPct)),
+          minBuild: Number(p.minBuild) || 0, maxBuild: Number(p.maxBuild) || 0,
+          from: Number(p.from) || 0, to: Number(p.to) || 0 };
+  hotMods = (Array.isArray(p.mods) ? p.mods : []).map(normMod);
+  renderHot();
+}
+/* 热更新发布前防护：返回 false = 已拦截（原因已提示），true = 可继续
+   （表单可能已被合并回填，调用方随后重新 hotPayload() 取最终内容）。 */
+async function prepareHotPublish(){
+  var live = await fetchAuthoritative(HFile);
+  if (!live) { toast("提示：没能核对线上最新补丁（网络或凭据问题），按当前内容发布"); return true; }
+  if (!hotBase) {
+    toast("还没读到线上现状，为避免覆盖线上较新内容，已停止发布。请点「强制刷新配置」，确认内容后再发布");
+    setChannel("发布已拦截：未读到线上现状", false);
+    return false;
+  }
+  var form;
+  try { form = hotPayload(); } catch (e) { return true; }   /* JSON 错误由 #h-save 主流程报错 */
+  var r = hotMergeSections(hotBase, form, live);
+  if (r.conflicts.length) {
+    var names = r.conflicts.map(hotSecLabel).join("、");
+    toast("线上补丁 v" + (Number(live.v) || 0) + " 已被更新，且与你这次改的是同一部分（" + names + "），已停止发布以免互相覆盖。请刷新页面核对后再改");
+    setChannel("发布已拦截：与线上新版本改动冲突（" + names + "）", false);
+    return false;
+  }
+  var merged = r.merged;
+  merged.v = hotNextVersion(form.v, live.v);
+  if (r.took.length || merged.v !== (Number(form.v) || 0)) {
+    refillHotForm(merged);
+    if (r.took.length)
+      toast("已把线上较新的内容（" + r.took.map(hotSecLabel).join("、") + "）合并进来，你改过的部分保持不变，版本号 v" + merged.v);
+  }
+  hideStaleBar();
+  return true;
+}
+/* guard 基线：load() 读到线上策略时同步快照（深拷贝），发布时用它
+   界定「用户改过的节」。发布成功后由 push() 更新到已发布内容。 */
+var guardBase = null, guardBaseRev = 0;
+function resignGuard(p, key){
+  if (!key) { delete p.auth; delete p.authV2; return; }
+  p.auth = sha256Hex(key + ":" + p.rev + ":" + p.updated + ":off");
+  p.authV2 = sha256Hex(key + ":" + p.rev + ":" + p.updated + ":" + policyCanonical(p));
+}
+/* guard 发布前防护：在 push() 内、选通道之前调用。返回调整后的 obj；
+   冲突时抛错（push 的 catch 会给出失败提示，指令不会生效）。 */
+async function prepareGuardPublish(obj, key){
+  var live = await fetchAuthoritative(FILE);
+  if (!live) {
+    var rb = null;
+    try { rb = await readJson(FILE); } catch (e) {}
+    live = rb && rb.data;
+  }
+  if (!live) return obj;
+  var liveRev = Number(live.rev) || 0;
+  if (!guardBase || liveRev <= guardBaseRev) {
+    if (liveRev >= (Number(obj.rev) || 0)) {
+      obj.rev = guardNextRev(obj.rev, liveRev);
+      obj.updated = today();
+      resignGuard(obj, key);
+      state.rev = obj.rev;
+    }
+    return obj;
+  }
+  var r = guardMergeSections(guardBase, obj, live);
+  if (r.conflicts.length) {
+    throw new Error("线上策略已被更新到 rev " + liveRev + "，且与你这次修改的同一项（"
+      + r.conflicts.map(function(k){ return GUARD_SEC_LABELS[k] || k; }).join("、")
+      + "）也变了，已停止发布以免互相覆盖。请刷新页面核对后再发布");
+  }
+  var merged = r.merged;
+  merged.rev = guardNextRev(obj.rev, liveRev);
+  merged.updated = today();
+  resignGuard(merged, key);
+  state.rev = merged.rev;
+  if (r.took.length)
+    toast("已合并线上较新的策略（" + r.took.map(function(k){ return GUARD_SEC_LABELS[k] || k; }).join("、") + "），你改过的部分保持不变");
+  hideStaleBar();
+  return merged;
+}
+/* 旧数据警示条：页面重新获得焦点时（节流 30 秒）轻量核对线上版本，
+   发现线上已比本页基线新就亮条——不等到点发布才发现。 */
+function hideStaleBar(){
+  var bar = $("#stale-bar");
+  if (bar) bar.style.display = "none";
+}
+var _staleCheckAt = 0;
+async function checkStaleOnFocus(){  var now = Date.now();
+  if (now - _staleCheckAt < 30000) return;
+  _staleCheckAt = now;
+  try {
+    var rs = await Promise.all([readJson(FILE), readJson(HFile)]);
+    var g = rs[0] && rs[0].data, h = rs[1] && rs[1].data;
+    var stale = [];
+    if (g && guardBaseRev && (Number(g.rev) || 0) > guardBaseRev) stale.push("控制策略 rev " + g.rev);
+    var baseV = hotBase ? (Number(hotBase.v) || 0) : (Number(hot.v) || 0);
+    if (h && baseV && (Number(h.v) || 0) > baseV) stale.push("热更新 v" + h.v);
+    if (stale.length) {
+      var bar = $("#stale-bar");
+      if (bar) {
+        bar.style.display = "";
+        var txt = $("#stale-txt");
+        if (txt) txt.textContent = "线上已经有更新的配置（" + stale.join("、")
+          + "），这个页面里还是旧数据。直接发布会把新内容覆盖回去、版本号还会倒退。可以把你在这个页面改过的部分合并到线上最新内容上继续编辑，或者放弃本页编辑、重新加载线上内容。";
+      }
+    }
+  } catch (e) {}
+}
+/* 警示条按钮与焦点检测接线（v5.53） */
+(function(){
+  var bm = $("#stale-merge"), br = $("#stale-reload");
+  if (bm) bm.onclick = async function(){
+    bm.disabled = true;
+    try {
+      /* 热更新：与发布前同一套合并逻辑（只回填表单，不发布） */
+      var live = await fetchAuthoritative(HFile);
+      if (live && hotBase) {
+        var form = null;
+        try { form = hotPayload(); } catch (e) {}
+        if (form) {
+          var r = hotMergeSections(hotBase, form, live);
+          if (r.conflicts.length) {
+            toast("线上与你在同一部分都有改动（" + r.conflicts.map(hotSecLabel).join("、") + "），无法自动合并。请先记下你的改动，再点「放弃编辑，重新加载」，然后在新内容上重做");
+            return;
+          }
+          var merged = r.merged;
+          merged.v = hotNextVersion(form.v, live.v);
+          refillHotForm(merged);
+        }
+      }
+      /* 控制策略：把线上较新的、你没改过的节并入本页状态 */
+      var gl = await fetchAuthoritative(FILE);
+      if (gl && guardBase && (Number(gl.rev) || 0) > guardBaseRev) {
+        var cur = { enabled: state.enabled, reason: state.reason, minBuild: state.minBuild,
+                    default: state.def, rules: state.rules };
+        var gr2 = guardMergeSections(guardBase, cur, gl);
+        if (!gr2.conflicts.length) {
+          state.enabled = gr2.merged.enabled; state.reason = gr2.merged.reason;
+          state.minBuild = gr2.merged.minBuild; state.def = gr2.merged.default;
+          state.rules = gr2.merged.rules; state.rev = Number(gl.rev) || state.rev;
+          state.updated = gl.updated || state.updated;
+          guardBase = guardSecMap(state); guardBaseRev = state.rev;
+          render();
+          try { $("#mv-ver").value = String(state.minBuild || 0); } catch (e) {}
+        }
+      }
+      hideStaleBar();
+      toast("已合并线上最新内容，你的编辑都保留着；核对后照常点发布即可");
+    } finally { bm.disabled = false; }
+  };
+  if (br) br.onclick = function(){
+    hideStaleBar();
+    load();
+    toast("已放弃本页未发布的编辑，正在重新加载线上内容");
+  };
+  window.addEventListener("focus", function(){ checkStaleOnFocus(); });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) checkStaleOnFocus();
+  });
+})();
 
 /* 密钥：记住后一键操作；校验用 key.json 的哈希（单向，公开仓库可放）。 */
 async function ensureKey(need, danger){
@@ -2575,6 +2930,9 @@ $("#b-open").onclick = function(){
 
 /* ④ 热更新 */
 $("#h-save").onclick = async function(){
+  /* v5.53 旧快照防护：先与线上最新三方合并（或拦截），再走原有
+     校验与发布。合并可能回填表单，所以放在 hotPayload() 之前。 */
+  if (!(await prepareHotPublish())) return;
   var obj;
   try { obj = hotPayload(); } catch (e) { toast(e.message); return; }
   /* v5.34 发布前校验：JS 试编译（脚本补丁 + 每个模块）、CSS 大括号配对，
@@ -2588,6 +2946,17 @@ $("#h-save").onclick = async function(){
   var css = $("#h-css").value || "";
   var nOpen = (css.match(/\{/g) || []).length, nClose = (css.match(/\}/g) || []).length;
   if (nOpen !== nClose) { toast("样式补丁 CSS 大括号不配对（{ " + nOpen + " 个 / } " + nClose + " 个）"); return; }
+  /* v5.53 前置明示：补丁含脚本/模块但没填 auth3 私钥时，旧实现是
+     静默只带对称签名发布。现在先讲清降级再让用户决定。 */
+  var privEmpty = !(($("#h-privkey").value || "").trim());
+  if (privEmpty && ((obj.js && String(obj.js).trim()) || (obj.mods && obj.mods.length))) {
+    var okd = await confirmDlg("未填补丁签名私钥",
+      "这次补丁包含脚本代码或功能模块，但「发布凭据」卡里没有填补丁签名私钥。\n\n"
+      + "继续发布的话，这份补丁只带对称签名（auth/auth2）：现行客户端可以正常接收并生效，但签名强度低一级。\n\n"
+      + "建议先去「发布凭据」卡填入私钥再发布；确认这次就这样发，点「继续发布」。",
+      "继续发布", false);
+    if (!okd) return;
+  }
   /* v5.43：填了 auth3 私钥就异步附加非对称签名；私钥格式坏了要拦下，
      不能静默发一份没签名的补丁出去。 */
   try { obj = await attachAuth3(obj); } catch (e) { toast(e.message); return; }
@@ -2882,7 +3251,7 @@ var CLOUD_TPL = {
     acts: ["com.tencent.mm.plugin.scanner.ui.BaseScanUI"],
     schemes: ["weixin://scanqrcode", "weixin://dl/scanqrcode"] } } },
   update: { update: {
-    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.49/zhike-5.49.apk"],
+    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.50/zhike-5.50.apk"],
     pages: ["https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#", "https://wwaxc.lanzouq.com/b01i5zis9g"],
     pw: "f3sa" } },
   directory: { quickActions: [
