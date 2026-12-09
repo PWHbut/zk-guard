@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>知课 · 控制台 v5.48 · 只要密钥</title>
+<title>知课 · 控制台 v5.49 · 只要密钥</title>
 <meta name="description" content="知课客户端的全局开关、按版本控制策略、界面热更新与密钥签名控制台">
 <style>
   /* ============ 设计令牌：颜色沿用既有变量；新增字号 / 圆角 / 间距三组阶梯 ============ */
@@ -218,6 +218,7 @@
 
   /* ============ 开关行 / 指南卡 / 文档链接 ============ */
   .swrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .defsel{flex:0 0 128px;padding:6px 8px;font-size:12.5px}
   .swrow:last-child{border-bottom:0}
   .swtxt{flex:1;min-width:0}
   .swtxt b{display:block;font-size:13.5px;font-weight:600}
@@ -306,10 +307,10 @@
 <div class="wrap">
   <header>
     <span class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M9 21V11l7 5 7-5v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.48.0</span></h1><span>防止软件被滥用 · 只用密钥发布与控制</span></div>
+    <div><h1>知课 · 控制台 <span class="badge" id="ver-badge">v5.49.0</span></h1><span>防止软件被滥用 · 只用密钥发布与控制</span></div>
   </header>
   <div class="verbar">
-    <span>控制台 <b id="ver-foot">v5.48.0</b> · 客户端 <b>全版本</b></span>
+    <span>控制台 <b id="ver-foot">v5.49.0</b> · 客户端 <b>全版本</b></span>
     <button type="button" id="b-refresh" class="lnk" title="绕过 CDN 缓存重新读取最新配置">强制刷新配置</button>
   </div>
 
@@ -553,6 +554,23 @@
       <span id="h-gray-badge" class="chip allow" style="margin-bottom:10px">全量发布</span>
     </div>
     <p class="tip">灰度按设备分桶，同一台设备结果恒定；未命中的设备只收到样式与文案。功能模块可在「四」里单独设放量。</p>
+    <div class="row" style="gap:10px">
+      <label style="flex:1;min-width:150px;margin:0"><em>生效开始时间（留空 = 发布即生效）</em><input id="h-from" type="datetime-local"></label>
+      <label style="flex:1;min-width:150px;margin:0"><em>生效结束时间（留空 = 长期有效）</em><input id="h-to" type="datetime-local"></label>
+      <label style="flex:1;min-width:130px;margin:0"><em>生效时长（选好自动算结束）</em>
+        <select id="h-dur">
+          <option value="custom">自定义（用左边时间框）</option>
+          <option value="forever">一直有效</option>
+          <option value="12h">12 小时</option>
+          <option value="24h">24 小时</option>
+          <option value="3d">3 天</option>
+          <option value="7d">7 天</option>
+          <option value="30d">30 天</option>
+        </select>
+      </label>
+    </div>
+    <p class="tip" id="h-dur-result" style="margin:0">将一直有效，直到发布新补丁覆盖</p>
+    <p class="tip">定时生效：开始时间没到时用户端先不应用这份补丁，到点自动生效；过了结束时间自动失效。和灰度一样只是节流阀，不进签名——能改它的人本来就能改仓库，造不出新内容。</p>
     <div class="impact" id="hot-diff"><b>本次改动</b>：正在读取线上现状…</div>
     <div class="row">
       <button class="btn" id="h-save">发布补丁</button>
@@ -673,15 +691,18 @@
     <div class="swrow">
       <div class="swtxt"><b>知课内作答</b><span>关掉后：作业旁边的「作答」入口消失（本来也需要用户自己在设置里开启 + 每次确认）</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-submit"><i></i></label>
+      <select class="defsel" data-defkey="cxsubmit" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
     </div>
     <div class="swrow">
       <div class="swtxt"><b>作业实况通知</b><span>关掉后：新作业 / 临近截止的实况通知卡停用，普通截止提醒不受影响</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-cxlive"><i></i></label>
+      <select class="defsel" data-defkey="cxlive" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
     </div>
     <h3 class="subh">教务</h3>
     <div class="swrow">
       <div class="swtxt"><b>教务变动监测</b><span>关掉后：出分 / 调课的后台监测与通知停用</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-watch"><i></i></label>
+      <select class="defsel" data-defkey="watch" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
     </div>
     <div class="swrow">
       <div class="swtxt"><b>培养计划</b><span>关掉后：培养计划入口消失，课表 / 成绩不受影响</span></div>
@@ -691,23 +712,43 @@
       <div class="swtxt"><b>空闲教室</b><span>关掉后：空闲教室查询入口消失</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-free"><i></i></label>
     </div>
+    <div class="swrow">
+      <div class="swtxt"><b>首页考试卡片</b><span>关掉后：概览页的「近期考试」卡片消失，考试页与考试提醒不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-examcard"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>成绩分析</b><span>关掉后：成绩页的趋势 / 分布 / 概览等分析区消失，成绩明细照常显示</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-grade"><i></i></label>
+    </div>
     <h3 class="subh">通知</h3>
     <div class="swrow">
       <div class="swtxt"><b>实况通知（课程进度）</b><span>关掉后：上课进度实况卡停用，课前提醒不受影响</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-livenote"><i></i></label>
+      <select class="defsel" data-defkey="livenote" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
     </div>
     <div class="swrow">
       <div class="swtxt"><b>课间休息显示</b><span>关掉后：连堂课的实况通知回到整块连续计时，不再单列课间</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-livebreak"><i></i></label>
+      <select class="defsel" data-defkey="livebreak" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
     </div>
     <h3 class="subh">其他</h3>
     <div class="swrow">
       <div class="swtxt"><b>验证码 OCR 自动登录</b><span>关掉后：登录时验证码不再自动识别，全部手输</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-ocr"><i></i></label>
+      <select class="defsel" data-defkey="ocrauto" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
     </div>
     <div class="swrow">
       <div class="swtxt"><b>桌面小部件</b><span>关掉后：不能再添加桌面小部件（已添加的由系统管理，App 无法远程删除）</span></div>
       <label class="sw"><input type="checkbox" id="f-kill-widgets"><i></i></label>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>校园服务目录</b><span>关掉后：「快速入口」里的校园服务目录入口消失（用户在 App 设置里关掉时同理，任一关掉即隐藏）</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-svcdir"><i></i></label>
+      <select class="defsel" data-defkey="svcdir" title="默认状态：用户从没拨过这个开关时的初始开/关；拨过之后以用户自己的选择为准，这里改了也不覆盖"><option value="">默认：内置</option><option value="1">默认：开</option><option value="0">默认：关</option></select>
+    </div>
+    <div class="swrow">
+      <div class="swtxt"><b>扫码快捷入口</b><span>关掉后：更多面板顶部的一键扫码 / 支付三个按钮消失，目录里的扫码项不受影响</span></div>
+      <label class="sw"><input type="checkbox" id="f-kill-svcscan"><i></i></label>
     </div>
     <h3 class="subh">其它常用开关</h3>
     <div class="swrow">
@@ -722,6 +763,9 @@
       <div class="swtxt"><b>诊断入口</b><span>设置里的「诊断」页面，出问题排查时才用</span></div>
       <label class="sw"><input type="checkbox" id="f-diag"><i></i></label>
     </div>
+    <h3 class="subh">功能默认开 / 关（用户没拨过时的初始状态）</h3>
+    <p class="tip" style="margin:0">上面熔断矩阵里带「默认」下拉的行、加上下面这些开关，都能预设<b>用户从没拨过时的初始状态</b>：选「内置」= 用 App 自带默认；选「开 / 关」= 初始就是这个状态。<b>用户只要亲手拨过一次，之后永远以他自己的选择为准，这里改了也不会覆盖他</b>——这和熔断完全不同：熔断是强制关，谁都用不了；默认只决定「没表态的人」的初始值。</p>
+    <div id="defon-list"></div>
     <h3 class="subh">运营参数（云控下发 · 客户端自动钳制到合法区间）</h3>
     <p class="tip" style="margin:0">留空＝用 App 默认；用户在 App 里改过的不会被覆盖。越界值会被自动钳制到合法区间，不会把功能搞坏。</p>
     <div class="row">
@@ -745,6 +789,22 @@
         <input id="f-remind-hours" placeholder="不设置（默认 72,24,4,1）">
       </label>
     </div>
+    <div class="row">
+      <label style="margin:0"><em>课程提醒提前量（分钟 · 5~120，用户自己选过的不覆盖）</em>
+        <input id="f-lead-min" type="number" min="5" max="120" step="5" placeholder="不设置（默认 20）">
+      </label>
+      <label style="margin:0"><em>桌面小组件刷新间隔（分钟 · 15~240）</em>
+        <input id="f-widget-min" type="number" min="15" max="240" step="15" placeholder="不设置（默认 30）">
+      </label>
+    </div>
+    <div class="row">
+      <label style="margin:0"><em>新建考试默认提醒（提前天数 · 0~30，0 = 不提醒）</em>
+        <input id="f-exam-days" type="number" min="0" max="30" step="1" placeholder="不设置（默认 1）">
+      </label>
+      <label style="margin:0"><em>后台同步失败重试上限（次 · 0~5，0 = 不提前重试）</em>
+        <input id="f-retry-max" type="number" min="0" max="5" step="1" placeholder="不设置（默认 2）">
+      </label>
+    </div>
     <div class="swrow">
       <div class="swtxt"><b>课表高度</b><span>整周课表显示的高度（像素），开开关后拖动调整</span></div>
       <label class="sw"><input type="checkbox" id="f-kb-on"><i></i></label>
@@ -753,6 +813,14 @@
       <input type="range" id="f-kb-range" min="400" max="1400" step="20" value="760" style="flex:3">
       <span id="f-kb-val" style="flex:1;min-width:70px;text-align:right;font-family:var(--mono);font-size:12.5px">760 px</span>
     </div>
+    <h3 class="subh">首页卡片布局</h3>
+    <p class="tip" style="margin:0">调整概览页卡片的上下顺序与显示；保持默认就是 App 内置布局。改完去「二」发布补丁生效。</p>
+    <div id="home-sec-list"></div>
+    <h3 class="subh">校园服务目录（在线链接表）</h3>
+    <p class="tip" style="margin:0">这里填了有效链接，用户端「快速入口」的服务目录就整体换成这份；全部留空 = 用 App 内置目录。链接只许 <b>https://</b> 或微信 / 支付宝扫码同款的 <b>weixin://</b>、<b>alipays://</b>，不合规的行用户端会自动忽略。</p>
+    <div id="svc-rows"></div>
+    <div class="row"><button type="button" class="btn ghost" id="svc-add">＋ 再加一条</button></div>
+    <p class="tip" id="svc-hint" style="margin:0"></p>
   </div>
 
   <div class="zone"><h3><span class="znum">四</span> · 功能模块</h3><p>不用发版上线小功能，单独启停、互不影响；添加后去「二」发布。</p></div>
@@ -776,6 +844,22 @@
           <label style="flex:1;min-width:110px;margin:0"><em>最高版本码（0 不限）</em><input id="m-max" type="number" min="0" value="0"></label>
           <label style="flex:1;min-width:110px;margin:0"><em>灰度放量 %（100 全量）</em><input id="m-pct" type="number" min="0" max="100" value="100"></label>
         </div>
+        <div class="row" style="gap:10px">
+          <label style="flex:1;min-width:150px;margin:0"><em>生效开始时间（留空 = 立即生效）</em><input id="m-from" type="datetime-local"></label>
+          <label style="flex:1;min-width:150px;margin:0"><em>生效结束时间（留空 = 长期有效）</em><input id="m-to" type="datetime-local"></label>
+          <label style="flex:1;min-width:130px;margin:0"><em>生效时长（选好自动算结束）</em>
+            <select id="m-dur">
+              <option value="custom">自定义（用左边时间框）</option>
+              <option value="forever">一直有效</option>
+              <option value="12h">12 小时</option>
+              <option value="24h">24 小时</option>
+              <option value="3d">3 天</option>
+              <option value="7d">7 天</option>
+              <option value="30d">30 天</option>
+            </select>
+          </label>
+        </div>
+        <p class="tip" id="m-dur-result" style="margin:0">将一直有效，直到手动停用</p>
         <label><em>模块代码（JS，可用 ZkMod；每次打开 App 都会跑一遍，写时要保证重复跑不出问题）</em><textarea id="m-js" class="code" placeholder="/* 例：if (!ZkMod.store('notice2').get('seen')) { ZkMod.toast('新功能上线'); ZkMod.store('notice2').set('seen', 1); } */"></textarea></label>
         <div class="row">
           <button type="button" class="btn" id="m-add">＋ 添加 / 更新模块</button>
@@ -891,7 +975,7 @@
       · App 启动、回到前台、以及每 <b>1 分钟</b>读一次 <b>guard.json</b>；状态切换最迟 <b>1 分钟</b>覆盖全部在线设备；<br>
       · 指令必须带<b>密钥签名</b>才生效；读不到配置时一律<b>按可用处理</b>，不会因断网把人挡在外面；<br>
       · <b>v5.6 及更早</b>只认全局开关；<b>v5.7 及以后</b>支持按版本码区间控制，未来新版本由默认策略自动覆盖，控制台无需改动；<br>
-      · 若页面版本号不是 <b id="ver-note">v5.48.0</b>，是浏览器缓存了旧页面，强制刷新即可。
+      · 若页面版本号不是 <b id="ver-note">v5.49.0</b>，是浏览器缓存了旧页面，强制刷新即可。
     </p>
   </div>
 
@@ -940,7 +1024,7 @@
 <script>
 "use strict";
 var REPO = "PWHbut/zk-guard", BRANCH = "main";
-var CONSOLE_VER = "5.48.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
+var CONSOLE_VER = "5.49.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
 var FILE = "guard.json", HFile = "hot.json";
 /* 真实 versionCode 映射：从各版 APK 的 aapt badging 与 build.gradle 反查得到。 */
 var VERSIONS = [
@@ -951,7 +1035,7 @@ var VERSIONS = [
   { code: 57, name: "v5.6" }, { code: 58, name: "v5.7" }, { code: 59, name: "v5.8" },
   { code: 60, name: "v5.9" }, { code: 61, name: "v5.10" },
   { code: 62, name: "v5.11" }, { code: 63, name: "v5.12" },
-  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48（当前）" }
+  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49（当前）" }
 ];
 var RAW = function(n){
   var t = Date.now();
@@ -1127,8 +1211,9 @@ function escH(s){
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-/* 模块对象规范化：键序固定为 id,name,on,js,routes,minBuild,maxBuild——
-   客户端 auth2 用 JSON.stringify(解析后的 mods) 复算，两侧键序必须一致。 */
+/* 模块对象规范化：键序固定为 id,name,on,js,routes,minBuild,maxBuild,
+   pct,from,to——客户端 auth2 用 JSON.stringify(解析后的 mods) 复算，
+   两侧键序必须一致。 */
 function normMod(m){
   m = m || {};
   var o = { id: String(m.id || ""), name: String(m.name || ""), on: m.on !== false,
@@ -1141,6 +1226,11 @@ function normMod(m){
      被 auth2/auth3 签名覆盖，改放量必须重新签名发布 */
   var pct = Number(m.pct);
   if (isFinite(pct) && pct >= 0 && pct < 100) o.pct = Math.round(pct);
+  /* v5.50 模块生效窗：from/to 毫秒时间戳，>0 才写；在 mods JSON 内，
+     同样被 auth2/auth3 签名覆盖（键序排在 pct 之后，客户端按文件内
+     键序复算签名字符串，两侧一致）。 */
+  if (Number(m.from)) o.from = Number(m.from);
+  if (Number(m.to)) o.to = Number(m.to);
   return o;
 }
 /* JSON 字段解析：出错时把引擎给的 position 换算成行/列，方便定位到具体字符。 */
@@ -1315,6 +1405,13 @@ function hotPayload(){
      已签名补丁的放量，造不出新内容。 */
   var gp = Number(($("#h-gray") || {}).value);
   if (isFinite(gp) && gp < 100) o.grayPct = Math.max(0, Math.round(gp));
+  /* v5.50 补丁生效窗：顶层 from/to（毫秒），与 grayPct 同级——不在
+     auth/auth2/auth3 的签名覆盖串内（公式一字未动）：它只是生效节
+     流阀，能改它的人本来就能改仓库，只能提前/推迟/截断一份已签名
+     补丁的生效，造不出新内容。客户端在应用前用 winState 判定。 */
+  var hf = dtLocalToMs(($("#h-from") || {}).value), ht = dtLocalToMs(($("#h-to") || {}).value);
+  if (hf) o.from = hf;
+  if (ht) o.to = ht;
   // mods 与 text/nav 不同：无密钥的旧式发布也带上（客户端按「无签名=与 js 同信任级」处理）
   if (mods.length) o.mods = mods;
   var key = ($("#i-key") && $("#i-key").value || "").trim();
@@ -1387,7 +1484,7 @@ function pubkeyStateSync(){
 
 function verName(b){
   for (var i=0;i<VERSIONS.length;i++) if (VERSIONS[i].code === b) return VERSIONS[i].name;
-  if (b > 99) return "v5.48 及以后（" + b + "）";
+  if (b > 100) return "v5.49 及以后（" + b + "）";
   if (b > 0 && b < 45) return "早期版本（" + b + "）";
   return "版本码 " + b;
 }
@@ -1620,6 +1717,11 @@ function renderHot(){
   $("#h-js").value = hot.js || "";
   $("#h-gray").value = hot.grayPct == null ? 100 : hot.grayPct;
   grayBadgeSync();
+  $("#h-min").value = hot.minBuild || 0;   /* v5.50 自审修：与 fillHotEditor 对齐，renderHot 也回填版本范围 */
+  $("#h-max").value = hot.maxBuild || 0;
+  $("#h-from").value = msToDtLocal(Number(hot.from) || 0);
+  $("#h-to").value = msToDtLocal(Number(hot.to) || 0);
+  syncWinDur("#h-dur", "#h-from", "#h-to", "#h-dur-result");
   $("#h-flags").value = JSON.stringify(hot.flags || {});
   $("#h-text").value = JSON.stringify(hot.text || {});
   $("#h-cfg").value = JSON.stringify(hot.cfg || {});
@@ -1692,19 +1794,26 @@ function updateHotDiff(){
     feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
     feat_cxsubmit: "知课内作答", feat_cxlive: "作业实况通知", feat_watch: "教务变动监测",
     feat_plan: "培养计划", feat_freeclass: "空闲教室", feat_livenote: "实况通知",
-    feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件" };
+    feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件",
+    feat_examCard: "首页考试卡片", feat_gradeAnalysis: "成绩分析",
+    feat_svcDir: "校园服务目录", feat_svcScan: "扫码快捷入口" };
   Object.keys(killNames).forEach(function(k){
     var was = bf[k] !== false, now = cf[k] !== false;
     if (was !== now) lines.push("功能开关：" + killNames[k] + (now ? " 恢复开启" : " 已停用"));
   });
   var known = { notice: 1, features: 1, diagVisible: 1, kbHeight: 1, ocrTimeoutMs: 1,
-                hotSyncMinutes: 1, cxBgHours: 1, watchHours: 1, cxRemindHours: 1 };
-  ["features", "diagVisible", "kbHeight", "ocrTimeoutMs", "hotSyncMinutes", "cxBgHours", "watchHours", "cxRemindHours"]
+                hotSyncMinutes: 1, cxBgHours: 1, watchHours: 1, cxRemindHours: 1,
+                remindLeadMin: 1, widgetMinutes: 1, examLeadDays: 1, syncRetryMax: 1,
+                homeSections: 1, svcLinks: 1, defOn: 1 };
+  ["features", "diagVisible", "kbHeight", "ocrTimeoutMs", "hotSyncMinutes", "cxBgHours", "watchHours", "cxRemindHours",
+   "remindLeadMin", "widgetMinutes", "examLeadDays", "syncRetryMax", "homeSections", "svcLinks", "defOn"]
     .forEach(function(k){
       if (J(bc[k]) !== J(cc[k])) lines.push("云控参数：" + k + " 有变化");
     });
   if ((cur.grayPct || 100) !== (hotBase.grayPct || 100))
     lines.push("灰度放量：" + (hotBase.grayPct || 100) + "% → " + (cur.grayPct || 100) + "%");
+  if ((cur.from || 0) !== (hotBase.from || 0) || (cur.to || 0) !== (hotBase.to || 0))
+    lines.push("补丁生效窗：" + winResultText(cur.from || 0, cur.to || 0));
   var otherCfg = 0, allKeys = {};
   Object.keys(bc).concat(Object.keys(cc)).forEach(function(k){ allKeys[k] = 1; });
   Object.keys(allKeys).forEach(function(k){
@@ -1754,6 +1863,7 @@ function renderMods(){
     if (Array.isArray(m.routes) && m.routes.length) meta.push("路由 " + m.routes.join("/"));
     if (m.minBuild || m.maxBuild) meta.push("版本码 " + (m.minBuild || 0) + "~" + (m.maxBuild || "∞"));
     if (m.pct != null) meta.push("灰度 " + m.pct + "%");
+    if (m.from || m.to) meta.push(winResultText(Number(m.from) || 0, Number(m.to) || 0));
     meta.push(String(m.js || "").length + " 字节");
     return '<div class="rule">'
       + '<span class="ri">' + (i+1) + '</span>'
@@ -1776,6 +1886,9 @@ function fillModEditor(m){
   $("#m-min").value = m.minBuild || 0;
   $("#m-max").value = m.maxBuild || 0;
   $("#m-pct").value = m.pct == null ? 100 : m.pct;
+  $("#m-from").value = msToDtLocal(Number(m.from) || 0);
+  $("#m-to").value = msToDtLocal(Number(m.to) || 0);
+  syncWinDur("#m-dur", "#m-from", "#m-to", "#m-dur-result");
   $("#m-js").value = m.js || "";
 }
 
@@ -1839,7 +1952,10 @@ async function loadKeyHash(){
 async function load(opts){
   opts = opts || {};
   var protect = (opts.minRev != null) ? Number(opts.minRev) || 0 : lastPublishedRev;
-  var gr = await readJson(FILE);
+  /* v5.50 提速：guard 与 hot 两份配置互相独立，旧实现串行两次往返；
+     改为并行拉取，首屏初始化少等一个 RTT。处理顺序不变。 */
+  var both = await Promise.all([readJson(FILE), readJson(HFile)]);
+  var gr = both[0];
   var g = gr && gr.data;
   if (g && typeof g.enabled === "boolean"){
     /* 刚发布的 rev：某个节点回读到的可能还是上一版内容。
@@ -1868,14 +1984,21 @@ async function load(opts){
     $("#st-title").textContent = "读取失败";
     $("#st-sub").textContent = "检查网络后点右上角「强制刷新配置」重试";
   }
-  var hr = await readJson(HFile);
+  var hr = both[1];
   var h = hr && hr.data;
   if (h){
     /* v5.34：cfg/text/nav/mods 一并保留——旧实现只留 css/js/flags，
        从刷新后的页面直接点发布会把线上 cfg 与模块整份抹掉。 */
     hot = { v: Number(h.v)||1, css: h.css || "", js: h.js || "",
             flags: h.flags || {}, cfg: h.cfg || {}, text: h.text || {}, nav: h.nav || {},
-            note: h.note || "", updated: h.updated || "" };
+            note: h.note || "", updated: h.updated || "",
+            /* v5.50 自审修：补丁级字段必须一并保留——旧实现只留内容区，
+               grayPct/minBuild/maxBuild（及新加的 from/to）在刷新页面后
+               全部丢失，表单回填成默认（100/0/空），下一次发布哪怕只改
+               一行文案，也会把线上的灰度、版本范围、生效窗静默清掉。 */
+            grayPct: (h.grayPct == null ? null : Number(h.grayPct)),
+            minBuild: Number(h.minBuild) || 0, maxBuild: Number(h.maxBuild) || 0,
+            from: Number(h.from) || 0, to: Number(h.to) || 0 };
     hotMods = (Array.isArray(h.mods) ? h.mods : []).map(normMod);
     renderHot();
     /* 状态总览「最近发布」兜底：本页还没发布过时，显示线上热更新的版本与时间 */
@@ -1917,14 +2040,8 @@ async function probeOnce(name, want){
     } catch (e) { return { name: it[0], hit: false }; }
   }));
 }
-/* 提交后 raw 通常 2~5 秒才刷出来，单轮探测会误报 0/3；补一轮 3 秒后的复测。 */
-async function probeSources(name, want){
-  var first = await probeOnce(name, want);
-  if (first.every(function(x){ return x.hit; })) return first;
-  await new Promise(function(r){ setTimeout(r, 3000); });
-  var second = await probeOnce(name, want);
-  return first.map(function(x, i){ return (x.hit || !second[i].hit) ? x : second[i]; });
-}
+/* （v5.50：probeSources 已删除——发布流程改走 probeOnce 首轮 + 后台
+   补测后，它再无调用方，留着是死代码。） */
 
 /* === PUB-PURE-BEGIN === */
 /* v5.49 发布韧性（纯函数，离线可测）：GitHub 写入的 SHA 冲突识别、
@@ -2010,6 +2127,64 @@ function noticeDurResultText(from, to){
 function noticeSummaryText(n){
   var t = n ? (Number(n.to) || 0) : 0;
   return t ? "将显示到 " + noticeFmtWhen(t) : "将一直显示（未设结束时间）";
+}
+/* ---- v5.50 云控扩容二期：首页布局 / 服务目录（与客户端 app.js 同名
+   纯函数逐字同口径，tests/test_cloudx2.js 两边抽取对照验证） ---- */
+/* 概览页可云控卡片清单（键序 = 客户端内置默认顺序）。 */
+var HOME_SEC_META = [["kpis", "数据概览"], ["courses", "近期课程"],
+                     ["exams", "近期考试"], ["cxexam", "学习通考试倒计时"],
+                     ["free", "今日空闲教室"]];
+/* cfg.homeSections → 完整布局：已知 key 按配置顺序在前（只有显式
+   on:false 才隐藏），没提到的按内置顺序补后且默认显示；未知/重复
+   key 忽略。入参非法时回内置默认。 */
+function homeLayoutOf(raw){
+  var defs = HOME_SEC_META.map(function(m){ return m[0]; });
+  var on = {}, order = [];
+  defs.forEach(function(k){ on[k] = true; });
+  if (Array.isArray(raw)) {
+    raw.forEach(function(e){
+      if (!e || typeof e !== "object") return;
+      var k = String(e.key || "");
+      if (defs.indexOf(k) < 0 || order.indexOf(k) >= 0) return;
+      order.push(k);
+      on[k] = e.on !== false;
+    });
+  }
+  defs.forEach(function(k){ if (order.indexOf(k) < 0) order.push(k); });
+  return order.map(function(k){ return { key: k, on: on[k] }; });
+}
+/* 服务目录单条链接校验（与客户端 svcValidLinks 同口径）：只许
+   https:// 与 weixin:// / alipays://，且不含空白。 */
+function svcLinkOk(url){
+  var u = String(url || "").trim();
+  return /^(https:\/\/|weixin:\/\/|alipays:\/\/)/i.test(u) && !/\s/.test(u);
+}
+/* 发布后回读校验（hot.json 专用，v5.50）：版本号对上之外，再逐项核对
+   关键字段在回读内容里与发布内容一致——防「版本号对了、内容被 CDN
+   混版/截断」的假成功。只比语义字段（auth 系列不比）。返回不一致的
+   字段名数组，空数组 = 全对。cfg/flags/text/nav/mods 整段比对，本轮
+   新字段（defOn/homeSections/svcLinks/新参数都在 cfg 内、补丁与模块
+   生效窗在顶层 from/to 与 mods 内）自动全覆盖。 */
+function hotReadbackDiff(want, got){
+  var out = [];
+  if (!want || !got) return ["整份缺失"];
+  var J = function(o){ return JSON.stringify(o == null ? null : o); };
+  if (Number(got.v) !== Number(want.v)) out.push("v");
+  ["css", "js", "note"].forEach(function(k){
+    if (String(got[k] || "") !== String(want[k] || "")) out.push(k);
+  });
+  if (Number(got.minBuild || 0) !== Number(want.minBuild || 0)) out.push("minBuild");
+  if (Number(got.maxBuild || 0) !== Number(want.maxBuild || 0)) out.push("maxBuild");
+  var gp = function(o){ return o.grayPct == null ? 100 : Number(o.grayPct); };
+  if (gp(got) !== gp(want)) out.push("grayPct");
+  if (Number(got.from || 0) !== Number(want.from || 0)) out.push("from");
+  if (Number(got.to || 0) !== Number(want.to || 0)) out.push("to");
+  if (J(got.flags || {}) !== J(want.flags || {})) out.push("flags");
+  if (J(got.cfg || {}) !== J(want.cfg || {})) out.push("cfg");
+  if (J(got.text || {}) !== J(want.text || {})) out.push("text");
+  if (J(got.nav || {}) !== J(want.nav || {})) out.push("nav");
+  if (J(got.mods || []) !== J(want.mods || [])) out.push("mods");
+  return out;
 }
 /* === PUB-PURE-END === */
 
@@ -2126,11 +2301,30 @@ async function push(name, obj, msg, btn, idle){
     var want = (name === "hot.json") ? Number(obj.v) : Number(obj.rev);
     var have = got ? ((name === "hot.json") ? Number(got.v) : Number(got.rev)) : NaN;
     if (!got || have !== want) throw new Error("写入后回读校验未通过，指令可能未生效，请重试");
+    /* v5.50：hot.json 再做字段级回读比对（hotReadbackDiff）——版本号
+       对上但内容被混版/截断同样判失败，绝不假成功。新字段都在比对
+       范围内（cfg 整段 + 顶层 from/to/grayPct + mods 整段）。 */
+    if (name === "hot.json") {
+      var rd = hotReadbackDiff(obj, got);
+      if (rd.length) throw new Error("写入后回读校验未通过（字段不一致：" + rd.join("、") + "），指令可能未生效，请重试");
+    }
 
-    // ⑥ 节点同步自检：确认已有线路能读到这份新配置，并把滞后节点明确说出来
-    var sync = await probeSources(name, want);
+    // ⑥ 节点同步自检（首轮）：确认已有线路能读到这份新配置，并把滞后节点明确说出来。
+    // v5.50 提速：旧实现未全命中时要同步等 3 秒再测一轮才给成功提示；
+    // 权威回读（⑤）既已确认写入，成功提示不必陪等 CDN 扩散——首轮
+    // 结果先出，滞后时第二轮改到后台补测，只更新状态行不阻塞提示。
+    var sync = await probeOnce(name, want);
     var lag = sync.filter(function(x){ return !x.hit; }).map(function(x){ return x.name; });
     var okN = sync.length - lag.length;
+    if (lag.length) {
+      setTimeout(async function(){
+        try {
+          var second = await probeOnce(name, want);
+          var ok2 = second.filter(function(x){ return x.hit; }).length;
+          if (ok2 > okN) setChannel("已发布 · 节点 " + ok2 + "/" + second.length + " 已同步", true);
+        } catch (e) {}
+      }, 3000);
+    }
     if (name !== "hot.json"){
       lastPublishedRev = Number(obj.rev) || 0;
       try { localStorage.setItem("zk-last-rev", String(lastPublishedRev)); } catch (e) {}
@@ -2415,13 +2609,20 @@ $("#h-genkey").onclick = async function(){
 };
 $("#h-clear").onclick = async function(){
   var ok = await confirmDlg("确认清空补丁",
-    "将清空：样式补丁、脚本补丁、开关默认值、文案替换、通用配置、导航布局与全部功能模块，并把补丁版本号 +1。\n\n"
+    "将清空：样式补丁、脚本补丁、开关默认值、文案替换、通用配置、导航布局与全部功能模块，灰度 / 版本范围 / 生效窗一并复位，并把补丁版本号 +1。\n\n"
     + "清空本身只是本地编辑；随后点「发布补丁」，用户端才会真正回到无补丁状态。",
     "确认清空", true);
   if (!ok) return;
   $("#h-css").value = ""; $("#h-js").value = ""; $("#h-flags").value = "{}";
   $("#h-text").value = "{}"; $("#h-cfg").value = "{}"; $("#h-nav").value = "{}";
   $("#h-note").value = "";
+  /* v5.50 自审修：补丁级字段也要一并复位——旧实现只清内容区，灰度、
+     版本范围与生效窗会残留，清空后发布的「空补丁」会带着旧灰度/旧
+     生效窗继续生效，与「清空」语义不符。 */
+  $("#h-gray").value = 100; grayBadgeSync();
+  $("#h-min").value = 0; $("#h-max").value = 0;
+  $("#h-from").value = ""; $("#h-to").value = "";
+  syncWinDur("#h-dur", "#h-from", "#h-to", "#h-dur-result");
   hotMods = []; fillModEditor({});
   $("#h-v").value = (Number($("#h-v").value) || 1) + 1;
   renderHotLite(); toast("已清空（含模块），版本号 +1；点「发布补丁」即可回滚");
@@ -2436,7 +2637,8 @@ $("#m-add").onclick = function(){
   var m = normMod({ id: id, name: ($("#m-name").value || "").trim(), on: $("#m-on").checked, js: js,
     routes: ($("#m-routes").value || "").split(",").map(function(s){ return s.trim(); }).filter(function(s){ return !!s; }),
     minBuild: Number($("#m-min").value) || 0, maxBuild: Number($("#m-max").value) || 0,
-    pct: Number($("#m-pct").value) });
+    pct: Number($("#m-pct").value),
+    from: dtLocalToMs($("#m-from").value), to: dtLocalToMs($("#m-to").value) });
   var ix = -1;
   for (var i = 0; i < hotMods.length; i++) if (hotMods[i].id === id) ix = i;
   if (ix >= 0) hotMods[ix] = m; else hotMods.push(m);
@@ -2457,7 +2659,9 @@ var KILL_NAMES = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_cxexa
   feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
   feat_cxsubmit: "知课内作答", feat_cxlive: "作业实况通知", feat_watch: "教务变动监测",
   feat_plan: "培养计划", feat_freeclass: "空闲教室", feat_livenote: "实况通知",
-  feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件" };
+  feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件",
+  feat_examCard: "首页考试卡片", feat_gradeAnalysis: "成绩分析",
+  feat_svcDir: "校园服务目录", feat_svcScan: "扫码快捷入口" };
 /* v5.44 历史分段：判断一份新载荷相对上一份在哪些段变了（patch/cfg/flags）。
    prev 为 null（首份）时三段全算变。纯函数，离线测试覆盖。 */
 function histSections(prev, cur){
@@ -2487,7 +2691,8 @@ function histSummary(prev, cur){
   if (J(pc.notice || null) !== J(cc.notice || null))
     out.push(cc.notice && cc.notice.text ? "公告：" + String(cc.notice.text).slice(0, 24)
                                          : "公告：已关闭 / 清空");
-  ["cxBgHours", "watchHours", "ocrTimeoutMs", "hotSyncMinutes", "kbHeight", "cxRemindHours"]
+  ["cxBgHours", "watchHours", "ocrTimeoutMs", "hotSyncMinutes", "kbHeight", "cxRemindHours",
+   "remindLeadMin", "widgetMinutes", "examLeadDays", "syncRetryMax", "homeSections", "svcLinks", "defOn"]
     .forEach(function(k){
       if (J(pc[k]) !== J(cc[k])) out.push("参数 " + k + " 有变化");
     });
@@ -2600,6 +2805,9 @@ function fillHotEditor(p){
   $("#h-css").value = p.css || ""; $("#h-js").value = p.js || "";
   $("#h-gray").value = p.grayPct == null ? 100 : p.grayPct;
   grayBadgeSync();
+  $("#h-from").value = msToDtLocal(Number(p.from) || 0);
+  $("#h-to").value = msToDtLocal(Number(p.to) || 0);
+  syncWinDur("#h-dur", "#h-from", "#h-to", "#h-dur-result");
   $("#h-flags").value = JSON.stringify(p.flags || {});
   $("#h-text").value = JSON.stringify(p.text || {});
   $("#h-cfg").value = JSON.stringify(p.cfg || {});
@@ -2655,6 +2863,7 @@ $("#hist-tabs").addEventListener("click", function(e){
   renderHist();
 });
 $("#hist-load").onclick = function(){
+  window.__histKicked = true;   // v5.50：手动读过就别让延后加载再读一遍
   loadHistory().then(function(){ toast("发布历史已读取（" + histList.length + " 份）"); });
 };
 $("#h-copy").onclick = function(){
@@ -2673,7 +2882,7 @@ var CLOUD_TPL = {
     acts: ["com.tencent.mm.plugin.scanner.ui.BaseScanUI"],
     schemes: ["weixin://scanqrcode", "weixin://dl/scanqrcode"] } } },
   update: { update: {
-    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.48/zhike-5.48.apk"],
+    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.49/zhike-5.49.apk"],
     pages: ["https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#", "https://wwaxc.lanzouq.com/b01i5zis9g"],
     pw: "f3sa" } },
   directory: { quickActions: [
@@ -2711,7 +2920,7 @@ document.querySelectorAll("[data-tpl]").forEach(function(b){
 $("#h-cfg").addEventListener("input", cloudSync);
 cloudSync();
 
-["h-v","h-css","h-js","h-flags","h-text","h-cfg","h-nav","h-note","h-min","h-max","h-gray","i-key"].forEach(function(id){
+["h-v","h-css","h-js","h-flags","h-text","h-cfg","h-nav","h-note","h-min","h-max","h-gray","h-from","h-to","i-key"].forEach(function(id){
   $("#" + id).addEventListener("input", function(){
     refreshHotPreview();
     if (id === "h-flags" || id === "h-text" || id === "h-cfg"){ try { syncForms(); } catch (e) {} }
@@ -2786,7 +2995,24 @@ async function boot(){
   tkStateSync();
   modeSync();        /* v5.46：发布方式按钮态 + 网关状态灯 */
   load();
-  loadHistory();   // v5.34：发布历史顺带读一份（失败静默，面板里可手动重读）
+  /* v5.50 提速：发布历史不在首屏，旧实现开页就抢一个请求并渲染整表。
+     改为延后：历史卡进入视口时才读（IntersectionObserver），或 8 秒
+     兜底；「读取发布历史」按钮照常手动触发。只读一次。 */
+  var kickHistory = function(){
+    if (window.__histKicked) return;
+    window.__histKicked = true;
+    loadHistory();
+  };
+  try {
+    var hCard = document.getElementById("card-hist");
+    if (hCard && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function(es){
+        if (es.some(function(e){ return e.isIntersecting; })) { io.disconnect(); kickHistory(); }
+      }, { rootMargin: "600px" });
+      io.observe(hCard);
+      setTimeout(kickHistory, 8000);
+    } else kickHistory();
+  } catch (e) { kickHistory(); }
 }
 
 /* ================= 5.36 友好表单层 =================
@@ -2942,7 +3168,15 @@ var KILL_FIELDS = [["#f-kill-cx", "feat_cx", "学习通（全部）",
                    ["#f-kill-ocr", "feat_ocr", "验证码 OCR 自动登录",
                     "关掉后：登录时验证码不再自动识别，全部手输；用户本地开关保留，恢复后按用户设置生效。"],
                    ["#f-kill-widgets", "feat_widgets", "桌面小部件",
-                    "关掉后：不能再添加桌面小部件；已添加到桌面的由系统管理，App 无法远程删除。"]];
+                    "关掉后：不能再添加桌面小部件；已添加到桌面的由系统管理，App 无法远程删除。"],
+                   ["#f-kill-examcard", "feat_examCard", "首页考试卡片",
+                    "关掉后：概览页的「近期考试」卡片消失，考试页与考试提醒不受影响。"],
+                   ["#f-kill-grade", "feat_gradeAnalysis", "成绩分析",
+                    "关掉后：成绩页的趋势 / 分布 / 概览等分析区消失，成绩明细照常显示。"],
+                   ["#f-kill-svcdir", "feat_svcDir", "校园服务目录",
+                    "关掉后：「快速入口」里的校园服务目录入口消失；用户本地关掉时同理，任一关掉即隐藏。"],
+                   ["#f-kill-svcscan", "feat_svcScan", "扫码快捷入口",
+                    "关掉后：更多面板顶部的一键扫码 / 支付三个按钮消失，目录里的扫码项不受影响。"]];
 /* ---- 页面功能开关（cfg.features，关 = 写 false，开 = 删键） ---- */
 var FEAT_FIELDS = [["#f-feat-quick", "quickLinks"], ["#f-feat-update", "inAppUpdate"]];
 function bindSwitches(){
@@ -2980,7 +3214,9 @@ function bindSwitches(){
 
 /* ---- 云控标量（cfg）：下拉选间隔 / 超时，空 = 不设置（删键） ---- */
 var CFG_SELECTS = [["#f-cx-hours", "cxBgHours"], ["#f-watch-hours", "watchHours"],
-                   ["#f-ocr", "ocrTimeoutMs"], ["#f-hotsync", "hotSyncMinutes"]];
+                   ["#f-ocr", "ocrTimeoutMs"], ["#f-hotsync", "hotSyncMinutes"],
+                   ["#f-lead-min", "remindLeadMin"], ["#f-widget-min", "widgetMinutes"],
+                   ["#f-exam-days", "examLeadDays"], ["#f-retry-max", "syncRetryMax"]];
 function bindCfgForms(){
   CFG_SELECTS.forEach(function(pair){
     $(pair[0]).addEventListener("change", function(){
@@ -3012,6 +3248,196 @@ function bindCfgForms(){
     var cfg = jsonOf("#h-cfg"); if (!cfg) return;
     cfg.kbHeight = Number(this.value);
     setJson("#h-cfg", cfg); afterFormEdit();
+  });
+}
+
+/* ---- v5.50 生效窗时长控件（补丁区 / 模块编辑共用，与公告同款） ----
+   一组三个字段：时长下拉 + 开始/结束时间框 + 结果行。选档位按
+   「开始时间（留空 = 此刻）+ 时长」算好结束时间写进时间框（消费方在
+   组装载荷时直接读时间框，与公告 noticeWindowFor 同一函数）；手动改
+   时间框时档位自动回填（noticeDurKind）；结果行用大白话写明下场。 */
+function winResultText(from, to){
+  var f = Number(from) || 0, t = Number(to) || 0;
+  if (!t) return f ? "将从 " + noticeFmtWhen(f) + " 开始生效，一直有效"
+                   : "将一直有效";
+  return (f ? "将从 " + noticeFmtWhen(f) + " 开始生效，" : "")
+       + "到 " + noticeFmtWhen(t) + " 自动失效";
+}
+function syncWinDur(selId, fromId, toId, resultId){
+  var f = dtLocalToMs($(fromId).value), t = dtLocalToMs($(toId).value);
+  var sel = $(selId);
+  if (sel && document.activeElement !== sel) sel.value = noticeDurKind(f, t, Date.now());
+  var el = $(resultId);
+  if (el) el.textContent = winResultText(f, t);
+}
+function bindWinDur(selId, fromId, toId, resultId, onChange){
+  var sel = $(selId); if (!sel) return;
+  var applying = false;
+  sel.addEventListener("change", function(){
+    var w = noticeWindowFor(this.value, Date.now(), dtLocalToMs($(fromId).value));
+    if (w) {
+      applying = true;
+      $(fromId).value = w.from ? msToDtLocal(w.from) : "";
+      $(toId).value = w.to ? msToDtLocal(w.to) : "";
+      applying = false;
+    }
+    syncWinDur(selId, fromId, toId, resultId);
+    if (onChange) onChange();
+  });
+  [fromId, toId].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      if (!applying) syncWinDur(selId, fromId, toId, resultId);
+      if (onChange) onChange();
+    });
+  });
+}
+function bindWinDurs(){
+  bindWinDur("#h-dur", "#h-from", "#h-to", "#h-dur-result", function(){ refreshHotPreview(); });
+  bindWinDur("#m-dur", "#m-from", "#m-to", "#m-dur-result", null);
+}
+
+/* ---- v5.50 首页卡片布局编辑（cfg.homeSections） ----
+   编辑态 homeSecState 是 homeLayoutOf 的完整布局（[{key,on}]，含全部
+   已知卡片），上下移动/开关即写回 cfg；这样发布出去的 cfg 与用户端
+   规范化结果天然一致，不会出现「控制台以为的顺序 ≠ 客户端算的顺序」。 */
+var homeSecState = null;
+function renderHomeSecs(){
+  var box = $("#home-sec-list"); if (!box || !homeSecState) return;
+  var nameOf = {};
+  HOME_SEC_META.forEach(function(m){ nameOf[m[0]] = m[1]; });
+  box.innerHTML = homeSecState.map(function(e, i){
+    return '<div class="swrow"><div class="swtxt"><b>' + escH(nameOf[e.key] || e.key) + '</b>'
+      + '<span>第 ' + (i + 1) + ' 位</span></div>'
+      + '<button type="button" class="mini" data-hsact="up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑</button>'
+      + '<button type="button" class="mini" data-hsact="dn" data-i="' + i + '"' + (i === homeSecState.length - 1 ? " disabled" : "") + '>↓</button>'
+      + '<label class="sw"><input type="checkbox" data-hsact="on" data-i="' + i + '"' + (e.on ? " checked" : "") + '><i></i></label></div>';
+  }).join("");
+}
+function writeHomeSecs(){
+  var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
+  cfg.homeSections = homeSecState.map(function(e){ return { key: e.key, on: !!e.on }; });
+  setJson("#h-cfg", cfg); afterFormEdit();
+}
+/* ---- v5.50 校园服务目录编辑（cfg.svcLinks） ----
+   行编辑态 svcState（[{name,desc,url}]）；任一行有内容就把整表写回
+   cfg（全空 = 删键，回退内置目录）。链接合规只提示不拦截——用户端
+   svcValidLinks 还会逐条校验丢弃，口径以那边为准。 */
+var svcState = [];
+function renderSvcRows(){
+  var box = $("#svc-rows"); if (!box) return;
+  var ae = document.activeElement;
+  if (ae && ae.closest && ae.closest("#svc-rows")) return;   // 正在行里打字时不重建（同文案行口径）
+  box.innerHTML = svcState.length ? svcState.map(function(s, i){
+    return '<div class="trow"><input class="svc-name" data-i="' + i + '" placeholder="名称（如 校园一卡通）" value="' + escH(s.name || "") + '">'
+      + '<input class="svc-desc" data-i="' + i + '" placeholder="说明（可空）" value="' + escH(s.desc || "") + '">'
+      + '<input class="svc-url" data-i="' + i + '" placeholder="https://… 或 weixin://…" value="' + escH(s.url || "") + '">'
+      + '<button type="button" class="mini svc-del" data-i="' + i + '" title="删除这一条">✕</button></div>';
+  }).join("") : '<div class="empty">暂无在线链接（用户端用内置目录）</div>';
+  svcHintSync();
+}
+function svcHintSync(){
+  var el = $("#svc-hint"); if (!el) return;
+  var bad = svcState.filter(function(s){
+    return String(s.url || "").trim() && !svcLinkOk(s.url);
+  }).length;
+  el.textContent = bad ? ("有 " + bad + " 条链接不合规（只许 https:// / weixin:// / alipays://），用户端会自动忽略这几条。") : "";
+}
+function writeSvcLinks(){
+  var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
+  var rows = svcState.filter(function(s){
+    return String(s.name || "").trim() || String(s.url || "").trim();
+  }).map(function(s){
+    return { name: String(s.name || "").trim(), desc: String(s.desc || "").trim(),
+             url: String(s.url || "").trim() };
+  });
+  if (rows.length) cfg.svcLinks = rows; else delete cfg.svcLinks;
+  setJson("#h-cfg", cfg); afterFormEdit();
+  svcHintSync();
+}
+function bindHomeSvc(){
+  var list = $("#home-sec-list");
+  if (list) list.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b || !homeSecState) return;
+    var i = Number(b.dataset.i), act = b.dataset.hsact;
+    if (act === "up" && i > 0) { var t = homeSecState[i - 1]; homeSecState[i - 1] = homeSecState[i]; homeSecState[i] = t; }
+    else if (act === "dn" && i < homeSecState.length - 1) { var t2 = homeSecState[i + 1]; homeSecState[i + 1] = homeSecState[i]; homeSecState[i] = t2; }
+    else return;
+    renderHomeSecs(); writeHomeSecs();
+  });
+  if (list) list.addEventListener("change", function(e){
+    var el = e.target;
+    if (!el || el.dataset.hsact !== "on" || !homeSecState) return;
+    homeSecState[Number(el.dataset.i)].on = el.checked;
+    writeHomeSecs();
+  });
+  var rows = $("#svc-rows");
+  if (rows) rows.addEventListener("input", function(e){
+    var el = e.target, i = Number(el.dataset.i);
+    if (!svcState[i]) return;
+    if (el.classList.contains("svc-name")) svcState[i].name = el.value;
+    else if (el.classList.contains("svc-desc")) svcState[i].desc = el.value;
+    else if (el.classList.contains("svc-url")) svcState[i].url = el.value;
+    else return;
+    writeSvcLinks();
+  });
+  if (rows) rows.addEventListener("click", function(e){
+    var b = e.target.closest(".svc-del"); if (!b) return;
+    svcState.splice(Number(b.dataset.i), 1);
+    renderSvcRows(); writeSvcLinks();
+  });
+  var add = $("#svc-add");
+  if (add) add.onclick = function(){
+    svcState.push({ name: "", desc: "", url: "" });
+    renderSvcRows();
+    var inputs = rows ? rows.querySelectorAll(".svc-name") : [];
+    var last = inputs[inputs.length - 1];
+    if (last) last.focus();
+  };
+}
+
+/* ---- v5.50 功能默认开/关（cfg.defOn） ----
+   与客户端 DEFON_META 逐项对应（tests/test_console_map.js 交叉断言）：
+   矩阵 7 项（ocrauto/watch/livenote/livebreak/svcdir/cxlive/cxsubmit）
+   的下拉直接写在各自熔断行里；下面 13 项是无熔断的常用开关，在
+   「功能默认开/关」区统一渲染。语义：只决定用户没拨过时的初始状态，
+   永远覆盖不了用户自己的选择（客户端四层解析保证）。 */
+var DEFON_GENERAL = [["remind", "上课提醒"], ["chgnotify", "变化提醒（应用内提示）"],
+  ["biologin", "生物识别一键登录"], ["relock", "离开即锁"], ["haptic", "触觉反馈"],
+  ["motion", "界面动效"], ["progress", "学期进度条"], ["swipe", "左右滑动切换"],
+  ["examcd", "首页考试倒计时"], ["nettip", "断网提示条"], ["ring", "今日目标圆环"],
+  ["focus", "专注时段条"], ["color", "课表按课程配色"]];
+function defOnSync(){
+  var cfg = jsonOf("#h-cfg"); if (!cfg) return;
+  var d = (cfg.defOn && typeof cfg.defOn === "object") ? cfg.defOn : {};
+  $$(".defsel").forEach(function(sel){
+    var v = d[sel.dataset.defkey];
+    var want = (v === true) ? "1" : (v === false) ? "0" : "";
+    if (sel.value !== want) sel.value = want;
+  });
+}
+function defOnWrite(key, val){
+  var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
+  var d = (cfg.defOn && typeof cfg.defOn === "object") ? cfg.defOn : {};
+  if (val === "1") d[key] = true;
+  else if (val === "0") d[key] = false;
+  else delete d[key];
+  if (Object.keys(d).length) cfg.defOn = d; else delete cfg.defOn;
+  setJson("#h-cfg", cfg); afterFormEdit();
+}
+function bindDefOn(){
+  var box = $("#defon-list");
+  if (box) {
+    box.innerHTML = DEFON_GENERAL.map(function(pair){
+      return '<div class="swrow"><div class="swtxt"><b>' + escH(pair[1]) + '</b>'
+        + '<span>用户从没拨过这个开关时的初始状态</span></div>'
+        + '<select class="defsel" data-defkey="' + pair[0] + '">'
+        + '<option value="">默认：内置</option><option value="1">默认：开</option>'
+        + '<option value="0">默认：关</option></select></div>';
+    }).join("");
+  }
+  document.addEventListener("change", function(e){
+    var el = e.target;
+    if (el && el.classList && el.classList.contains("defsel")) defOnWrite(el.dataset.defkey, el.value);
   });
 }
 
@@ -3091,6 +3517,18 @@ function syncForms(){
       setVal($(pair[0]), cfg[pair[1]] == null ? "" : String(cfg[pair[1]]));
     });
     setVal($("#f-remind-hours"), Array.isArray(cfg.cxRemindHours) ? cfg.cxRemindHours.join(",") : "");
+    /* v5.50：首页布局 / 服务目录编辑器回填（编辑态从 cfg 规范化而来，
+       与用户端 homeLayoutOf / svcValidLinks 同口径）。
+       性能：正在高级区手改 #h-cfg JSON 时（每敲一个字都会走到这里），
+       只更新编辑态数据、不重建两个编辑器的 DOM——否则每键一次全量
+       innerHTML 重建，文本越长越卡；失焦/下一次程序化同步时自然回填。 */
+    homeSecState = homeLayoutOf(cfg.homeSections);
+    svcState = Array.isArray(cfg.svcLinks)
+      ? cfg.svcLinks.filter(function(s){ return s && typeof s === "object"; })
+          .map(function(s){ return { name: String(s.name || ""), desc: String(s.desc || ""), url: String(s.url || "") }; })
+      : [];
+    if (document.activeElement !== $("#h-cfg")) { renderHomeSecs(); renderSvcRows(); }
+    defOnSync();
     var kb = typeof cfg.kbHeight === "number" ? cfg.kbHeight : null;
     setChk($("#f-kb-on"), kb != null);
     if (kb != null) { setVal($("#f-kb-range"), kb); $("#f-kb-val").textContent = kb + " px"; }
@@ -3311,7 +3749,7 @@ $("#pf-run").onclick = async function(){
   $("#pf-list").appendChild(tail);
 };
 wizInit();
-bindNotice(); bindSwitches(); bindCfgForms(); bindTextRows();
+bindNotice(); bindSwitches(); bindCfgForms(); bindTextRows(); bindWinDurs(); bindHomeSvc(); bindDefOn();
 boot();
 </script>
 </body>
