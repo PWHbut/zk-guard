@@ -1,5 +1,5 @@
 {
-  "v": 9,
+  "v": 10,
   "css": "",
   "js": "",
   "flags": {},
@@ -16,9 +16,9 @@
     }
   },
   "note": "",
-  "updated": "2026-12-09 18:50",
+  "updated": "2026-12-10 00:44",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "3d27d2d9c1f66bb525a493c255578ba1ffd6c7134108f90cf436dafcddead4e1",
-  "auth2": "ccb5f9abd10227531a46472fd7da2c55f3af274e96463c26bde670a4176fb33d"
+  "auth": "d3362c03c61cf89bb91fd2d9eb2e119c2d5b0451ceff8796911287f8d6ade8db",
+  "auth2": "3c83b4b516289821691803495b9676cee968a11b1c17ec21429b62b360b8b960"
 }
