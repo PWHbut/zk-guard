@@ -1,5 +1,5 @@
 {
-  "v": 23,
+  "v": 24,
   "css": "",
   "js": "",
   "flags": {},
@@ -37,12 +37,13 @@
       "cxdnd": true,
       "cxmute": true,
       "cxbatch": true
-    }
+    },
+    "diagVisible": false
   },
   "note": "",
-  "updated": "2026-12-10 19:34",
+  "updated": "2026-12-10 19:36",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "9180b7ce1c0c8075ad97f982dadb10cd482a56c0e8484fce2e45c01f182947cf",
-  "auth2": "0db72eeae524313e18dfa5f06fc43aa287a4ae026b2e623ec0071fb2d1fd74ce"
+  "auth": "31022eae9e3f1a192554815c4f453b429ce6e4a9a0da29df6dd6e3aff61ce7a0",
+  "auth2": "e66047ad6e979a876a8dcd31265dbf26f072af9da2cbd2f0407768fd62ea131a"
 }
