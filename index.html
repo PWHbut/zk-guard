@@ -339,6 +339,7 @@ input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
     <li><b>限制低版本</b>：在「门禁与安全」选最低可用版本，点「应用并发布」立即生效。</li>
     <li><b>发补丁</b>：去「热更新」改样式 / 脚本 / 模块，再点「发布」；发布前会先给你看一份完整的变更清单。</li>
     <li><b>发错了</b>：去「发布历史」，可整份回滚、分段回滚或按模块恢复到任意一份历史快照。</li>
+    <li><b>忘记密钥</b>：密钥文件在私有仓库 <b>PWHbut/zhike</b> 根目录的 <b>CONSOLE_KEY.txt</b>，登录 GitHub 打开该仓库点开文件即可查看；说明文档见该仓库 <b>docs/CONSOLE_KEY.md</b>。</li>
   </ol>
   <p class="tip">发布路径：各板块的普通改动先记在本页，点下方发布栏的「发布」后统一走「拉线上基线 → 三方合并 → 校验 → 签名自检 → 写入 → 回读比对」；门禁的停服 / 启动 / 最低版本 / 版本策略是例外，确认后立即单独发布——急停不能等。发布失败会按凭据 / 网络 / 冲突分类给出恢复办法，并可原地续发。</p>
 </details>
@@ -361,6 +362,7 @@ input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
   <p class="tip">发布只要一样东西：<b>控制台密钥</b>。密钥在你手里解锁发布材料、给配置签名，全程不接触任何令牌。发布材料由密钥加密保管（cred.json），解出的内容只留本页内存，关掉页面即消失。</p>
   <div class="row"><label style="flex:1">控制台密钥<br><input type="password" id="i-key" autocomplete="off" style="width:100%"></label></div>
   <div class="row"><label><input type="checkbox" id="i-remember"> 在本设备记住密钥（只存这台设备的浏览器里）</label></div>
+  <p class="tip"><b>忘记密钥？</b>密钥文件在私有仓库 <b>PWHbut/zhike</b> 根目录的 <b>CONSOLE_KEY.txt</b>：登录 GitHub 打开该仓库，点开这个文件即可查看复制。</p>
   <p class="tip">密钥生成、保管与丢失处理见 <a class="lnk" href="KEY.md" target="_blank" rel="noopener">KEY.md 密钥卡</a>：在哪生成 / 填在哪 / 怎么保管 / 丢了怎么办，一页说清。</p>
   <details id="guide-privkey">
     <summary>补丁签名私钥（auth3，可选但建议填）</summary>
