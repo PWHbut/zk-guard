@@ -1583,7 +1583,14 @@ function sha256Hex(str){
     0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
     0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   var bytes=new TextEncoder().encode(str), bitLen=bytes.length*8;
-  var buf=new Uint8Array((((bytes.length+9)>>6)+1)*64);
+  /* 填充后总长：(消息 + 0x80 + 8 字节长度) 向上取整到 64 的倍数。
+     旧公式 (((len+9)>>6)+1)*64 在 len+9 恰为 64 的倍数（即 len ≡ 55
+     mod 64）时多算一整块全零块，摘要必然算错——2026-12-10 hot v14
+     的 auth 就是这样签坏的：签名 body 恰好 311 字节（≡55 mod 64），
+     auth 的内层哈希错误，而 auth2 的内层串多 "|[]" 共 316 字节躲开
+     了该长度，单看 auth2 正常、更难察觉。客户端 app.js 是另一份正确
+     实现，所以只有控制台签出的这一类长度会验不过。 */
+  var buf=new Uint8Array(Math.ceil((bytes.length+9)/64)*64);
   buf.set(bytes); buf[bytes.length]=0x80;
   var dv=new DataView(buf.buffer);
   dv.setUint32(buf.length-4, bitLen>>>0, false);
@@ -1704,18 +1711,117 @@ function hotPayload(){
   }
   return o;
 }
-/* v5.52：auth/auth2 签名抽成独立函数，hotPayload 与发布事务的回滚
-   重签共用同一份实现（公式与覆盖串逐字不变，见函数内注释）。 */
-function signHotFields(o, key){
+/* === SIGNCHECK-PURE-BEGIN（纯函数：tests/test_signcheck.js 离线断言） ===
+   v5.56 签名自检：签名必须对「最终写入的确切对象」成立，且发布前要
+   用独立实现（WebCrypto）复算一遍才许写出。
+   事故（2026-12-10 hot v14）：控制台 sha256Hex 的填充长度公式在输入
+   ≡55 (mod 64) 字节时多算一个块，311 字节的签名 body 正中该长度，
+   auth 被签坏；auth2 的内层串长 316 字节躲开，单看 auth2 像没问题，
+   而回读校验又只比语义字段（auth 系列不比），坏签名一路绿灯发到
+   线上：auth 在客户端判无效（只认 auth 的旧客户端整份拒绝/剥离，
+   现行客户端靠 auth2 放行也只是侥幸——内容本身还丢了配置节）。本段：
+   · hotSigExpect / signHotFields：签名计算的唯一实现（公式不变）；
+   · hotSignatureProblems：对（已序列化的）最终对象同步复算比对；
+   · hotFinalSignCheck：发布前对「序列化文本再解析出的对象」复算——
+     auth/auth2 用 WebCrypto 的 SHA-256（与手写 sha256Hex 相互独立，
+     任一实现有 bug 都能被另一方抓出），auth3 用粘贴私钥对应的公钥
+     本地验签（判不了时返回空，不拦）。 */
+function hotSigBody(o){
+  return String(o.css || "") + "|" + String(o.js || "") + "|" + JSON.stringify(o.flags || {}) + "|" +
+         JSON.stringify(o.cfg || {}) + "|" + JSON.stringify(o.text || {}) + "|" + JSON.stringify(o.nav || {});
+}
+function hotSigExpect(o, key){
   var mods = (o.mods || []).map(normMod).filter(function(m){ return !!m.id; });
-  var body = String(o.css || "") + "|" + String(o.js || "") + "|" + JSON.stringify(o.flags || {}) + "|" +
-             JSON.stringify(o.cfg || {}) + "|" + JSON.stringify(o.text || {}) + "|" + JSON.stringify(o.nav || {});
-  o.auth = sha256Hex(key + ":" + o.v + ":" + sha256Hex(body));
-  /* v5.34 签名 v2：覆盖串 = 旧 body + "|" + mods，与客户端 hotBodyV2 逐字一致；
-     auth 的公式与覆盖范围一字未改，旧客户端验 auth 照常、忽略 auth2 与 mods。 */
-  o.auth2 = sha256Hex(key + ":v2:" + o.v + ":" + sha256Hex(body + "|" + JSON.stringify(mods)));
+  var body = hotSigBody(o);
+  return {
+    auth: sha256Hex(key + ":" + o.v + ":" + sha256Hex(body)),
+    /* v5.34 签名 v2：覆盖串 = 旧 body + "|" + mods，与客户端 hotBodyV2 逐字一致；
+       auth 的公式与覆盖范围一字未改，旧客户端验 auth 照常、忽略 auth2 与 mods。 */
+    auth2: sha256Hex(key + ":v2:" + o.v + ":" + sha256Hex(body + "|" + JSON.stringify(mods)))
+  };
+}
+/* v5.52：auth/auth2 签名抽成独立函数，hotPayload 与发布事务的回滚
+   重签共用同一份实现（公式与覆盖串逐字不变，见 hotSigExpect）。 */
+function signHotFields(o, key){
+  var s = hotSigExpect(o, key);
+  o.auth = s.auth;
+  o.auth2 = s.auth2;
   return o;
 }
+/* 同步复算比对：返回有问题的签名字段名数组（空 = 全对）。只认对象上
+   实际带著的字段口径与客户端一致：带了签名就必须验得过；密钥在手
+   却一个签名都没有，同样算问题（发布路径里不该出现）。 */
+function hotSignatureProblems(o, key){
+  if (!key || !o) return [];
+  if (!o.auth && !o.auth2) return ["缺少签名"];
+  var exp = hotSigExpect(o, key), out = [];
+  if (!o.auth) out.push("auth 缺失");
+  else if (o.auth !== exp.auth) out.push("auth");
+  if (!o.auth2) out.push("auth2 缺失");
+  else if (o.auth2 !== exp.auth2) out.push("auth2");
+  return out;
+}
+async function sha256HexSubtle(str){
+  var subtle = (typeof globalThis !== "undefined" && globalThis.crypto && globalThis.crypto.subtle) || null;
+  if (!subtle) return sha256Hex(str);
+  var buf = await subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+}
+async function hotExpectedSigsAsync(o, key){
+  var mods = (o.mods || []).map(normMod).filter(function(m){ return !!m.id; });
+  var body = hotSigBody(o);
+  var h1 = await sha256HexSubtle(body);
+  var auth = await sha256HexSubtle(key + ":" + o.v + ":" + h1);
+  var h2 = await sha256HexSubtle(body + "|" + JSON.stringify(mods));
+  var auth2 = await sha256HexSubtle(key + ":v2:" + o.v + ":" + h2);
+  return { auth: auth, auth2: auth2 };
+}
+/* auth3 自验：用粘贴的私钥 JWK 里的公钥分量（x/y）在本页验签。
+   返回 true/false = 有结论；null = 判不了（没私钥 / 私钥无公钥分量 /
+   环境不支持），判不了不拦发布——auth3 是 attachAuth3 刚用同一把
+   私钥签的，此处只做多一层独立复核。 */
+async function hotAuth3VerifySelf(o, privJwkText){
+  if (!o || !o.auth3 || !privJwkText) return null;
+  var jwk;
+  try { jwk = JSON.parse(privJwkText); } catch (e) { return null; }
+  if (!jwk || !jwk.x || !jwk.y) return null;
+  var subtle = (typeof globalThis !== "undefined" && globalThis.crypto && globalThis.crypto.subtle) || null;
+  if (!subtle) return null;
+  try {
+    var pub = await subtle.importKey("jwk",
+      { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y },
+      { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    var bin = atob(String(o.auth3).replace(/\s/g, ""));
+    var sig = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) sig[i] = bin.charCodeAt(i);
+    var msg = "v3:" + (Number(o.v) || 0) + ":" + sha256Hex(hotBodyV2Str(o));
+    return await subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, sig,
+                               new TextEncoder().encode(msg));
+  } catch (e) { return null; }
+}
+/* 发布前/回读后的签名自检入口：入参是「即将写入（或刚读回）的确切
+   文本」，先解析回对象再复算——序列化/键序在签名之后有任何漂移都
+   会在这里现形。返回问题字段数组（空 = 签名全部有效）。 */
+async function hotFinalSignCheck(text, key, privJwkText){
+  var o;
+  try { o = JSON.parse(text); } catch (e) { return ["内容不是合法 JSON"]; }
+  if (!key) return [];
+  var problems = [];
+  if (!o.auth && !o.auth2) problems.push("缺少签名");
+  else {
+    var exp = await hotExpectedSigsAsync(o, key);
+    if (!o.auth) problems.push("auth 缺失");
+    else if (o.auth !== exp.auth) problems.push("auth");
+    if (!o.auth2) problems.push("auth2 缺失");
+    else if (o.auth2 !== exp.auth2) problems.push("auth2");
+  }
+  if (o.auth3) {
+    var ok3 = await hotAuth3VerifySelf(o, privJwkText);
+    if (ok3 === false) problems.push("auth3");
+  }
+  return problems;
+}
+/* === SIGNCHECK-PURE-END === */
 
 /* v5.43 auth3（ECDSA P-256 非对称签名）：私钥 JWK 只粘贴在本页内存
    （#h-privkey），关页即失、不进任何存储。与客户端 HotAuth 约定：
@@ -2675,6 +2781,16 @@ function hotSecLabel(k){
 function hotNextVersion(formV, liveV){
   return Math.max(Number(formV) || 0, (Number(liveV) || 0) + 1);
 }
+/* 线上基线可信判定（v5.56）：合并基线必须「读得到、且不比本页基线
+   旧」。版本号更旧的副本（公开源最长 12 小时的滞后缓存 / 异常副本）
+   没有资格当线上现状：hotMergeSections 会把「基线有、旧副本没有」
+   的节判为 liveChanged 并从合并结果里摘掉——那正是丢节的机制；
+   两路都拿不到可信现状时，prepareHotPublish 直接停发，不再裸奔。 */
+function hotLiveUsable(live, base){
+  if (!live || typeof live !== "object") return false;
+  if (base && (Number(live.v) || 0) < (Number(base.v) || 0)) return false;
+  return true;
+}
 /* guard.json 同款三方合并：节 = enabled / reason / minBuild / default / rules。
    入参统一用发布口径（default 字段名），state 的 def 由调用方先映射好。 */
 function guardSecMap(o){
@@ -2784,6 +2900,15 @@ async function push(name, obj, msg, btn, idle){
     if (name === FILE) obj = await prepareGuardPublish(obj, key);
     var gw = await useGateway();
     var text = JSON.stringify(obj, null, 2) + "\n";
+    /* v5.56 签名自检（写出前）：对即将写入的确切字节再解析、复算签名
+       （auth/auth2 用与手写 sha256Hex 相互独立的 WebCrypto 实现，auth3
+       用粘贴私钥的公钥分量自验），对不上就拦下，绝不把客户端验不过
+       的签名发出去——2026-12-10 hot v14 的坏 auth 就是这样漏出去的。 */
+    if (name === HFile) {
+      var scb = await hotFinalSignCheck(text, key, ($("#h-privkey") || {}).value || "");
+      if (scb.length) throw new Error("签名自检未通过（" + scb.join("、")
+        + "），已拦下发布：这份补丁的签名客户端验不过，请刷新页面后重试");
+    }
     if (gw) {
       // 网关通道：打包 → 私钥签名 → 网关验签后原子提交。
       // 自动模式下网关临时失败不拦发布：自动改用本机令牌把这一发出去。
@@ -2832,6 +2957,10 @@ async function push(name, obj, msg, btn, idle){
     if (name === "hot.json") {
       var rd = hotReadbackDiff(obj, got);
       if (rd.length) throw new Error("写入后回读校验未通过（字段不一致：" + rd.join("、") + "），指令可能未生效，请重试");
+      /* v5.56：回读内容再验一遍签名——hotReadbackDiff 只比语义字段、
+         auth 系列不在比对内，v14 的坏签名正是从这道校验漏过去的。 */
+      var gsc = await hotFinalSignCheck(JSON.stringify(got), key, ($("#h-privkey") || {}).value || "");
+      if (gsc.length) throw new Error("写入后回读签名校验未通过（" + gsc.join("、") + "），指令可能未生效，请重试");
     }
 
     // ⑥ 节点同步自检（首轮）：确认已有线路能读到这份新配置，并把滞后节点明确说出来。
@@ -2925,14 +3054,26 @@ function refillHotForm(p){
 var lastPublishSnapshot = null;   /* v5.52 发布事务：发布前线上快照（回滚用） */
 async function prepareHotPublish(){
   var live = await fetchAuthoritative(HFile);
+  if (live && !hotLiveUsable(live, hotBase)) live = null;   /* 权威读到的比本页基线还旧：异常副本，不作数 */
   if (!live) {
-    /* v5.52（C-5 控制台侧）：权威读不到时退到公开源现读做基线比对，
-       不再「按当前内容发布」裸奔——公开源也读不到才提示后继续。 */
+    /* v5.52（C-5 控制台侧）：权威读不到时退到公开源现读做基线比对。
+       v5.56 收紧：公开副本必须通过 hotLiveUsable（不比本页基线旧）才
+       能当基线；两路都拿不到可信现状时停发，不再「按当前内容发布」。
+       2026-12-10 凌晨 v11 那次丢 cfg.notice 的发布，签名有效、就是在
+       没有有效合并保护的情况下把已缺节的表单整份写出的——基线与
+       表单同源时合并对丢节是盲的，只能靠「先拿到可信线上现状」兜底。 */
     var pub = await readJson(HFile);
-    live = pub && pub.data;
-    if (live) toast("提示：没能走权威通道核对，已用公开源现读的 v" + (Number(live.v) || 0) + " 做发布基线");
+    var pl = pub && pub.data;
+    if (hotLiveUsable(pl, hotBase)) {
+      live = pl;
+      toast("提示：没能走权威通道核对，已用公开源现读的 v" + (Number(live.v) || 0) + " 做发布基线");
+    }
   }
-  if (!live) { toast("提示：没能核对线上最新补丁（网络或凭据问题），按当前内容发布"); return true; }
+  if (!live) {
+    toast("没能核对线上最新补丁（网络或凭据问题），为避免覆盖线上较新内容、或把本页缺失的配置节丢掉，已停止发布。请检查网络与凭据，点「强制刷新配置」后再发布");
+    setChannel("发布已拦截：未读到可信的线上现状", false);
+    return false;
+  }
   lastPublishSnapshot = JSON.parse(JSON.stringify(live));
   if (!hotBase) {
     toast("还没读到线上现状，为避免覆盖线上较新内容，已停止发布。请点「强制刷新配置」，确认内容后再发布");
@@ -3038,7 +3179,7 @@ async function checkStaleOnFocus(){  var now = Date.now();
     try {
       /* 热更新：与发布前同一套合并逻辑（只回填表单，不发布） */
       var live = await fetchAuthoritative(HFile);
-      if (live && hotBase) {
+      if (live && hotBase && hotLiveUsable(live, hotBase)) {
         var form = null;
         try { form = hotPayload(); } catch (e) {}
         if (form) {
