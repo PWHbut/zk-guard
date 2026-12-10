@@ -1,5 +1,72 @@
 [
   {
+    "v": 26,
+    "note": "",
+    "updated": "2026-12-10 19:41",
+    "sections": {
+      "patch": true,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "公告：系统自动优化中"
+    ],
+    "payload": {
+      "v": 26,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": true,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": true,
+          "cxremind": true,
+          "cxbg": true,
+          "cxpush": true,
+          "cxact": true,
+          "cxmerge": true,
+          "cxgroup": true,
+          "cxcd": true,
+          "cxnotice": true,
+          "cxevents": true,
+          "cxdnd": true,
+          "cxmute": true,
+          "cxbatch": true
+        },
+        "diagVisible": false,
+        "notice": {
+          "text": "系统自动优化中",
+          "tone": "info",
+          "to": 1796946060000
+        }
+      },
+      "note": "",
+      "updated": "2026-12-10 19:41",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "11c26c687220e7daa1cce1f44b24fca8a7dfcf658e2ac8a0d285bac4f0ab3f88",
+      "auth2": "023b690b1199c7f057b2ffff364fa3133406f3ebbafe0b3d79640499b7ff4275"
+    }
+  },
+  {
     "v": 25,
     "note": "",
     "updated": "2026-12-10 19:40",
@@ -602,42 +669,32 @@
     "summary": [
       "参数 defOn 有变化"
     ],
-    "payload": {
-      "v": 14,
-      "css": "",
-      "js": "",
-      "flags": {},
-      "cfg": {
-        "defOn": {
-          "svcdir": true,
-          "ocrauto": true,
-          "livenote": true,
-          "livebreak": true,
-          "watch": true,
-          "cxlive": true,
-          "cxsubmit": true,
-          "remind": true,
-          "chgnotify": true,
-          "biologin": true,
-          "relock": true,
-          "haptic": true,
-          "motion": true,
-          "progress": true,
-          "swipe": true,
-          "examcd": true,
-          "nettip": true,
-          "ring": true,
-          "focus": true,
-          "color": true
-        }
-      },
-      "note": "",
-      "updated": "2026-12-10 11:58",
-      "minBuild": 0,
-      "maxBuild": 0,
-      "auth": "15821a3f957860e9e39383053fa9928e90f7208cd1390c674bbb5a4b02eb325e",
-      "auth2": "ba9d773fcedb7ddbbbcd973a24a7c04e32706db7b4c49bfcfa910fdb7bcfc216"
-    }
+    "cfg": {
+      "defOn": {
+        "svcdir": true,
+        "ocrauto": true,
+        "livenote": true,
+        "livebreak": true,
+        "watch": true,
+        "cxlive": true,
+        "cxsubmit": true,
+        "remind": true,
+        "chgnotify": true,
+        "biologin": true,
+        "relock": true,
+        "haptic": true,
+        "motion": true,
+        "progress": true,
+        "swipe": true,
+        "examcd": true,
+        "nettip": true,
+        "ring": true,
+        "focus": true,
+        "color": true
+      }
+    },
+    "flags": {},
+    "slim": true
   },
   {
     "v": 12,
