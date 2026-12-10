@@ -60,6 +60,21 @@ button,.btn{ font:inherit; cursor:pointer; }
   background:var(--card); color:var(--ink); }
 .seg button.on{ background:var(--blue); color:#fff; border-color:var(--blue); }
 .seg button.on.bad{ background:var(--bad); border-color:var(--bad); }
+/* 应用总开关（急停）：恢复旧版配色突出——启动绿、停止红，大按钮带副说明 */
+.bigseg{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 6px; }
+.bigseg button{ min-height:64px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); color:var(--mut); font:inherit; cursor:pointer; padding:12px 10px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  transition:transform .16s; }
+.bigseg button b{ font-size:15px; font-weight:700; color:var(--ink); }
+.bigseg button small{ font-size:11.5px; color:var(--mut); line-height:1.4; }
+.bigseg button.go{ background:#e6f6ee; border-color:transparent; }
+.bigseg button.go b{ color:var(--ok); }
+.bigseg button.stop{ background:#fdeceb; border-color:transparent; }
+.bigseg button.stop b{ color:var(--bad); }
+.bigseg button:active{ transform:translateY(1px); }
+.bigseg button.busy{ opacity:.6; }
+@media (max-width:400px){ .bigseg{ grid-template-columns:1fr; } }
 .seg button.on.warn{ background:var(--warn); border-color:var(--warn); }
 input,select,textarea{ font:inherit; color:var(--ink); background:var(--card);
   border:1px solid var(--line); border-radius:8px; padding:8px 10px; max-width:100%; }
@@ -201,6 +216,7 @@ body.pub-on .toast{ bottom:96px; }
 .chgcard .plus{ color:var(--ok); font-weight:600; } .chgcard .minus{ color:var(--bad); font-weight:600; }
 /* 发布步骤条 */
 .steps{ display:flex; gap:0; flex-wrap:wrap; margin-top:10px; }
+.steps[hidden]{ display:none; }
 .step{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--mut); }
 .step .si{ width:20px; height:20px; border-radius:50%; border:2px solid var(--line);
   display:inline-flex; align-items:center; justify-content:center; font-size:11px; background:var(--card); flex:none; }
@@ -242,7 +258,7 @@ body.pub-on .toast{ bottom:96px; }
 @media (min-width:1100px){
   .wrap{ max-width:1160px; display:grid; grid-template-columns:1fr 1fr; gap:0 14px; align-items:start; }
   .wrap>#card-status,.wrap>#stale-bar,.wrap>#pub-block-bar,.wrap>header.top,.wrap>.catnav,
-  .wrap>#card-diff,.wrap>#card-hist,.wrap>#card-adv,.wrap>#card-hot,.wrap>.zone{ grid-column:1/-1; }
+  .wrap>#card-gate,.wrap>#card-diff,.wrap>#card-hist,.wrap>#card-adv,.wrap>#card-hot,.wrap>.zone{ grid-column:1/-1; }
 }
 </style>
 </head>
@@ -333,6 +349,60 @@ body.pub-on .toast{ bottom:96px; }
 </section>
 
 <div class="zone">内容</div>
+<section class="card" id="card-gate">
+  <h2>门禁与安全</h2>
+  <p class="modstate" id="ms-gate">当前状态：—</p>
+  <p class="tip" id="guard-diff"></p>
+  <h3>应用总开关</h3>
+  <p class="tip">停止 = 点下方「停止所有用户」并确认后<b>立即停用</b>：所有已安装版本最迟 1 分钟内停用（本机缓存数据不丢），不需要再点发布；「启动所有用户」同理，确认后立即恢复。</p>
+  <div class="bigseg"><button id="b-on" class="go" type="button"><b>启动所有用户</b><small>确认后立即恢复</small></button>
+  <button id="b-off" class="stop" type="button"><b>停止所有用户</b><small>确认后立即停用</small></button></div>
+  <details><summary>停服时给用户看的原因（可空）</summary>
+    <div class="row"><input type="text" id="i-reason" style="width:100%" placeholder="如 系统维护中"></div>
+  </details>
+  <h3>最低可用版本</h3>
+  <p class="tip" id="mv-online">线上最新版：—</p>
+  <div class="row"><select id="mv-ver" style="flex:1"></select>
+  <button class="mini" id="mv-apply" type="button">应用并发布</button></div>
+  <p class="tip" id="mv-now"></p>
+  <h3>按版本控制（高级）</h3>
+  <details>
+    <summary>版本规则编辑器与影响模拟</summary>
+    <div class="row"><select id="r-ver" style="flex:1"></select></div>
+    <div class="row"><label>最低版本码<br><input type="number" id="r-min" value="0"></label>
+    <label>最高版本码<br><input type="number" id="r-max" value="0"></label></div>
+    <div class="row"><span>命中后：</span><span class="seg" id="r-mode">
+      <button type="button" data-m="allow">放行</button>
+      <button type="button" data-m="block" class="on bad">停用</button>
+      <button type="button" data-m="upgrade" class="warn">强制更新</button></span></div>
+    <div class="row"><input type="text" id="r-note" placeholder="规则备注（可空）" style="flex:1">
+    <button class="mini" id="r-add" type="button">添加规则</button></div>
+    <div id="rules"></div>
+    <div class="row"><span>没命中任何规则时：</span><span class="seg" id="d-mode">
+      <button type="button" data-m="allow" class="on">放行</button>
+      <button type="button" data-m="block">停用</button>
+      <button type="button" data-m="upgrade">强制更新</button></span></div>
+    <p class="impact" id="impact"></p>
+    <div class="row"><button class="mini" id="b-publish" type="button">发布控制策略（需要密钥）</button>
+    <button class="mini" id="b-reset" type="button">恢复全部可用</button></div>
+    <h3>效果模拟</h3>
+    <div class="row"><label>模拟版本码<br><input type="number" id="s-build" value="69"></label>
+    <button class="mini" id="s-go" type="button">模拟</button></div>
+    <p class="simbox" id="sim-out">尚未模拟</p>
+    <details><summary>当前策略 JSON（只读快照）</summary><pre id="preview">{}</pre>
+      <div class="row"><button class="mini" id="b-copy" type="button">复制快照留档</button>
+      <button class="mini" id="b-open" type="button">在 GitHub 查看线上 guard.json</button></div>
+    </details>
+  </details>
+  <h3>线上效果核对</h3>
+  <div class="row"><button class="mini" id="b-verify" type="button">核对线上 guard.json 对当前版本的效果</button></div>
+  <p class="tip" id="verify-out"></p>
+  <h3>登录</h3>
+  <div id="kill-gate"></div>
+  <div class="row"><label style="flex:1">验证码识别超时（毫秒，800–8000，留空 = 内置）<br><input type="number" id="f-ocr" style="width:100%"></label></div><p class="fxt" style="margin:2px 0 8px">发布后下一次登录起生效</p>
+  <div data-defon-box="gate"></div>
+</section>
+
 <section class="card" id="card-notice">
   <h2>公告与文案</h2>
   <p class="modstate" id="ms-notice">当前状态：—</p>
@@ -434,60 +504,6 @@ body.pub-on .toast{ bottom:96px; }
   <div class="row"><button class="mini" id="pf-run" type="button">运行预检</button></div>
   <div id="pf-list"></div>
   <details><summary>线上 latest.json 原文</summary><pre id="pf-latest">尚未运行预检</pre></details>
-</section>
-
-<section class="card" id="card-gate">
-  <h2>门禁与安全</h2>
-  <p class="modstate" id="ms-gate">当前状态：—</p>
-  <p class="tip" id="guard-diff"></p>
-  <h3>应用总开关</h3>
-  <p class="tip">停止 = 点下方「停止所有用户」并确认后<b>立即停用</b>：所有已安装版本最迟 1 分钟内停用（本机缓存数据不丢），不需要再点发布；「启动所有用户」同理，确认后立即恢复。</p>
-  <div class="bigseg row"><button id="b-on" type="button">启动所有用户</button>
-  <button id="b-off" type="button" style="border-color:var(--bad);color:var(--bad)">停止所有用户</button></div>
-  <details><summary>停服时给用户看的原因（可空）</summary>
-    <div class="row"><input type="text" id="i-reason" style="width:100%" placeholder="如 系统维护中"></div>
-  </details>
-  <h3>最低可用版本</h3>
-  <p class="tip" id="mv-online">线上最新版：—</p>
-  <div class="row"><select id="mv-ver" style="flex:1"></select>
-  <button class="mini" id="mv-apply" type="button">应用并发布</button></div>
-  <p class="tip" id="mv-now"></p>
-  <h3>按版本控制（高级）</h3>
-  <details>
-    <summary>版本规则编辑器与影响模拟</summary>
-    <div class="row"><select id="r-ver" style="flex:1"></select></div>
-    <div class="row"><label>最低版本码<br><input type="number" id="r-min" value="0"></label>
-    <label>最高版本码<br><input type="number" id="r-max" value="0"></label></div>
-    <div class="row"><span>命中后：</span><span class="seg" id="r-mode">
-      <button type="button" data-m="allow">放行</button>
-      <button type="button" data-m="block" class="on bad">停用</button>
-      <button type="button" data-m="upgrade" class="warn">强制更新</button></span></div>
-    <div class="row"><input type="text" id="r-note" placeholder="规则备注（可空）" style="flex:1">
-    <button class="mini" id="r-add" type="button">添加规则</button></div>
-    <div id="rules"></div>
-    <div class="row"><span>没命中任何规则时：</span><span class="seg" id="d-mode">
-      <button type="button" data-m="allow" class="on">放行</button>
-      <button type="button" data-m="block">停用</button>
-      <button type="button" data-m="upgrade">强制更新</button></span></div>
-    <p class="impact" id="impact"></p>
-    <div class="row"><button class="mini" id="b-publish" type="button">发布控制策略（需要密钥）</button>
-    <button class="mini" id="b-reset" type="button">恢复全部可用</button></div>
-    <h3>效果模拟</h3>
-    <div class="row"><label>模拟版本码<br><input type="number" id="s-build" value="69"></label>
-    <button class="mini" id="s-go" type="button">模拟</button></div>
-    <p class="simbox" id="sim-out">尚未模拟</p>
-    <details><summary>当前策略 JSON（只读快照）</summary><pre id="preview">{}</pre>
-      <div class="row"><button class="mini" id="b-copy" type="button">复制快照留档</button>
-      <button class="mini" id="b-open" type="button">在 GitHub 查看线上 guard.json</button></div>
-    </details>
-  </details>
-  <h3>线上效果核对</h3>
-  <div class="row"><button class="mini" id="b-verify" type="button">核对线上 guard.json 对当前版本的效果</button></div>
-  <p class="tip" id="verify-out"></p>
-  <h3>登录</h3>
-  <div id="kill-gate"></div>
-  <div class="row"><label style="flex:1">验证码识别超时（毫秒，800–8000，留空 = 内置）<br><input type="number" id="f-ocr" style="width:100%"></label></div><p class="fxt" style="margin:2px 0 8px">发布后下一次登录起生效</p>
-  <div data-defon-box="gate"></div>
 </section>
 
 <section class="card" id="card-hot">
@@ -850,8 +866,8 @@ var lastPublishedRev = Number(localStorage.getItem("zk-last-rev") || 0) || 0;
 
 function $(s){ return document.querySelector(s); }
 function toast(t){
-  var el = $("#toast"); el.textContent = t; el.classList.add("on");
-  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("on"); }, 2600);
+  var el = $("#toast"); el.textContent = t; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("show"); }, 2600);
 }
 /* 统一确认层：危险操作（熔断 / 强制更新 / 回滚 / 清空补丁 / 全局停用等）
    一律先弹层讲清后果，确认了才执行；取消、点遮罩、按 Esc 都算放弃。
@@ -863,9 +879,9 @@ function confirmDlg(title, body, yesText, danger){
     $("#modal-body").textContent = body;
     y.textContent = yesText || "确认执行";
     y.className = "btn" + (danger ? " danger" : "");
-    m.hidden = false;
+    m.hidden = false; m.classList.add("show");
     function done(v){
-      m.hidden = true;
+      m.hidden = true; m.classList.remove("show");
       y.onclick = n.onclick = m.onclick = null;
       document.removeEventListener("keydown", kd);
       res(v);
@@ -1845,9 +1861,9 @@ function syncPubBar(groups){
   var bar = $("#pub-bar"); if (!bar) return;
   var n = 0, labels = [];
   if (groups) groups.forEach(function(g){ n += g.lines.length; labels.push(g.label); });
-  if (!n){ bar.hidden = true; document.body.classList.remove("pub-on"); return; }
+  if (!n){ bar.hidden = true; bar.classList.remove("show"); document.body.classList.remove("pub-on"); return; }
   $("#pub-bar-txt").textContent = "有 " + n + " 处未发布变更（" + labels.join("、") + "），点「发布」统一生效";
-  bar.hidden = false;
+  bar.hidden = false; bar.classList.add("show");
   document.body.classList.add("pub-on");
 }
 /* v5.44 灰度状态标注：补丁放量 <100 或任一模块带 pct 时亮「灰度中」 */
@@ -4866,13 +4882,13 @@ $("#pub-go").onclick = function(){ publishAll(); };
 var MODULES = [
   { id: "card-status", label: "状态总览" },
   { id: "card-sys", label: "系统与凭据" },
+  { id: "card-gate", label: "门禁与安全" },
   { id: "card-notice", label: "公告与文案" },
   { id: "card-cx", label: "学习通" },
   { id: "card-edu", label: "教务与监测" },
   { id: "card-home", label: "课表与首页" },
   { id: "card-svc", label: "服务目录" },
   { id: "card-update", label: "更新与发布" },
-  { id: "card-gate", label: "门禁与安全" },
   { id: "card-hot", label: "热更新" },
   { id: "card-diff", label: "变更预览" },
   { id: "card-hist", label: "发布历史" },
