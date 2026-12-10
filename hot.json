@@ -1,16 +1,9 @@
 {
-  "v": 15,
+  "v": 16,
   "css": "",
   "js": "",
   "flags": {},
   "cfg": {
-    "notice": {
-      "text": "系统自动优化中",
-      "tone": "warn",
-      "dismiss": true,
-      "to": 1796846280000
-    },
-    "diagVisible": false,
     "defOn": {
       "svcdir": true,
       "ocrauto": true,
@@ -39,12 +32,19 @@
       "cxmerge": true,
       "cxgroup": true,
       "cxcd": true
-    }
+    },
+    "notice": {
+      "text": "系统自动优化中",
+      "tone": "warn",
+      "dismiss": true,
+      "to": 1796846280000
+    },
+    "diagVisible": false
   },
   "note": "",
-  "updated": "2026-12-10 11:58",
+  "updated": "2026-12-10 13:34",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "de9527089a46f11f5a43de030fee4c522291da552e75a88d90b33bf551412216",
-  "auth2": "6e02f1755c6dd20a3c5f4bc04988f1a569baf0ce9dbc8d7fdc8ecdd259e13d40"
+  "auth": "1bbbc414d610254cb60ec3de8ce8e19723a64e4b6a2a868ec9a0866e371037c6",
+  "auth2": "5a9c823b3f6f65bc6b2cc40336f30a2d704a3798478a46a54cbdb5937e8f8703"
 }
