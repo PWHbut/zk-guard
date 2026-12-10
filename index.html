@@ -260,6 +260,39 @@ body.pub-on .toast{ bottom:96px; }
   .wrap>#card-status,.wrap>#stale-bar,.wrap>#pub-block-bar,.wrap>header.top,.wrap>.catnav,
   .wrap>#card-gate,.wrap>#card-diff,.wrap>#card-hist,.wrap>#card-adv,.wrap>#card-hot,.wrap>.zone{ grid-column:1/-1; }
 }
+/* ===== 界面精修（简洁 / 直观 / 专业）：只调呈现，不动行为 ===== */
+/* 导航吸顶：长页面里随时跳板块（桌面网格下自动不吸，无副作用） */
+.catnav{ position:sticky; top:0; z-index:40; background:var(--bg);
+  padding:8px 0; margin:0 -2px; }
+.catnav a{ padding:7px 14px; font-weight:500; }
+.catnav a:active{ background:var(--blue); color:#fff; border-color:var(--blue); }
+/* 卡片层级：标题更明确、轻阴影分层、间距节奏统一 */
+.card{ box-shadow:0 1px 2px rgba(23,35,59,.05); margin:0 0 14px; }
+.card h2{ font-size:17px; font-weight:700; letter-spacing:.01em; }
+.card h3{ font-size:14.5px; font-weight:650; }
+.modstate{ font-size:12.5px; }
+/* 仪表盘：关键数字放大，标签退后 */
+.dcard{ padding:12px 14px; }
+.dcard .big{ font-size:20px; letter-spacing:.01em; }
+.dcard h4{ font-size:12px; letter-spacing:.06em; }
+/* 开关卡：状态色条一眼分辨（熔断红 / 正常绿） */
+.swcard.is-off{ box-shadow:inset 3px 0 0 var(--bad); }
+.swcard.is-on{ box-shadow:inset 3px 0 0 var(--ok); }
+/* 焦点可见：键盘 / 外接设备操作时知道自己在哪 */
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, summary:focus-visible{
+  outline:2px solid var(--blue); outline-offset:2px; }
+input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
+/* 深色模式：总开关色底降饱和，不刺眼 */
+@media (prefers-color-scheme: dark){
+  .bigseg button.go{ background:rgba(18,148,95,.20); }
+  .bigseg button.stop{ background:rgba(214,74,63,.20); }
+  .card{ box-shadow:none; }
+}
+/* 减少动态偏好 */
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
 </style>
 </head>
 <body>
@@ -635,6 +668,14 @@ body.pub-on .toast{ bottom:96px; }
 <script>
 
 "use strict";
+/* 可靠性兜底：任何未捕获错误都必须让用户看见，绝不静默装死
+   （2026-12-10 确认框不可见导致全站按钮无反应的教训）。 */
+window.addEventListener("error", function(e){
+  try { toast("页面出错：" + (e.message || "未知错误") + "（可刷新后重试）"); } catch (_) {}
+});
+window.addEventListener("unhandledrejection", function(e){
+  try { toast("操作失败：" + ((e.reason && e.reason.message) || e.reason || "未知错误")); } catch (_) {}
+});
 /* ================= v5.52 单文件内部模块化 · 段落地图 =================
    本文件仍是单个 console.html（不引入构建工具），内部按 UI 模块分段，
    段间只经显式接口协作（数据 Store / 发布 push·publish 事务 / 渲染
@@ -875,6 +916,7 @@ function toast(t){
 function confirmDlg(title, body, yesText, danger){
   return new Promise(function(res){
     var m = $("#modal"), y = $("#modal-yes"), n = $("#modal-no");
+    if (m.classList.contains("show")){ res(false); return; }  /* 防重入：已有确认框时不叠开 */
     $("#modal-title").textContent = title;
     $("#modal-body").textContent = body;
     y.textContent = yesText || "确认执行";
@@ -1255,12 +1297,6 @@ function renderImpact(){
     + "· 强制更新：" + fmt(groups.upgrade);
 }
 var guardDirty = false;
-function guardEditNote(){
-  guardDirty = true;
-  var el = $("#guard-diff");
-  if (el) el.textContent = "控制策略有未发布改动，将随下方「发布」一并发布。";
-  try { updateHotDiff(); } catch (e) {}
-}
 function render(){
   if (window.__guardLoaded) guardDirty = true;
   var on = state.enabled;
