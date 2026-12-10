@@ -120,6 +120,109 @@ body.pub-on .toast{ bottom:96px; }
 .cred-guide{ font-size:13px; } .cred-guide li{ margin:4px 0; }
 .htab.on{ background:var(--blue); color:#fff; border-color:var(--blue); }
 .diffbox{ font-size:13px; } .diffbox ul{ margin:4px 0; padding-left:18px; }
+/* ================= v6 可视化升级（567） =================
+   渲染层换形态不换字段：仪表盘 / 开关卡片墙 / 滑杆 / 手机预览 /
+   生效区间条 / 变更卡片 / 发布步骤条，全部由 schema 驱动生成。 */
+.dash{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.dcard{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--card); }
+.dcard h4{ margin:0 0 6px; font-size:12.5px; color:var(--mut); font-weight:600;
+  display:flex; align-items:center; gap:6px; }
+.dcard .big{ font-size:17px; font-weight:700; line-height:1.3; }
+.dcard .sub{ font-size:12px; color:var(--mut); margin-top:2px; }
+.sdot{ width:9px; height:9px; border-radius:50%; background:#c3cede; flex:none; display:inline-block; }
+.sdot.on{ background:var(--ok); } .sdot.off{ background:var(--bad); } .sdot.warn{ background:var(--warn); }
+.pbar{ height:8px; border-radius:99px; background:var(--bg); overflow:hidden; display:flex; margin:6px 0 2px; }
+.pbar i{ display:block; height:100%; }
+.pbar .p-on{ background:var(--ok); } .pbar .p-off{ background:var(--bad); } .pbar .p-auto{ background:#c3cede; }
+.badge{ display:inline-block; padding:0 8px; border-radius:999px; font-size:11.5px; line-height:20px;
+  border:1px solid var(--line); white-space:nowrap; }
+.badge.on{ color:var(--ok); border-color:var(--ok); }
+.badge.off{ color:var(--bad); border-color:var(--bad); }
+.badge.auto{ color:var(--mut); }
+.badge.proto-ok{ color:var(--ok); border-color:var(--ok); }
+.badge.proto-bad{ color:#fff; background:var(--bad); border-color:var(--bad); }
+/* 开关卡片墙 */
+.wallhead{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:2px 0 6px; }
+.swcard{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin:6px 0;
+  border:1px solid var(--line); border-radius:12px; background:var(--card);
+  transition:border-color .15s, background .15s, box-shadow .15s; }
+.swcard .swtxt{ flex:1; min-width:0; }
+.swcard.is-off{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 5%, var(--card)); }
+.swcard.is-on{ border-color:var(--ok); }
+.swcard.hide{ display:none; }
+.swcard .statepill{ flex:none; }
+/* 参数滑杆 */
+.pslider{ flex:1; min-width:110px; accent-color:var(--blue); padding:0; border:none; background:none; }
+.pbub{ flex:none; font-size:12.5px; font-weight:600; background:var(--bg); border:1px solid var(--line);
+  border-radius:999px; padding:1px 10px; white-space:nowrap; }
+.pbub.auto{ color:var(--mut); font-weight:500; }
+.prow{ display:flex; gap:8px; align-items:center; margin:2px 0 6px; }
+/* 公告手机预览 */
+.nphone{ border:2px solid var(--ink); border-radius:24px; padding:10px 10px 14px; max-width:300px;
+  margin:10px auto; background:var(--card); }
+.nphone .np-status{ display:flex; justify-content:space-between; font-size:10px; color:var(--mut); padding:0 6px 6px; }
+.nphone .np-appbar{ font-weight:700; font-size:14px; padding:2px 4px 8px; }
+.nphone .np-bar{ border-radius:10px; padding:9px 11px; font-size:13px; display:flex; gap:8px; align-items:flex-start; }
+.nphone .np-bar .np-txt{ flex:1; min-width:0; word-break:break-word; }
+.nphone .np-bar.tone-info{ background:#e3edfd; color:#173a75; }
+.nphone .np-bar.tone-warn{ background:#fdf0d5; color:#6e4a06; }
+.nphone .np-bar.tone-ok{ background:#dcf2e6; color:#0d5c3a; }
+.nphone .np-x{ flex:none; opacity:.65; font-size:12px; }
+.nphone .np-lines{ padding:10px 4px 0; }
+.nphone .np-lines i{ display:block; height:9px; border-radius:5px; background:var(--bg); margin:0 0 7px; }
+.nphone .np-maint{ text-align:center; padding:22px 10px; color:var(--mut); font-size:13px; }
+.nphone .np-state{ text-align:center; margin-top:8px; }
+/* 时长预设块 */
+.chips{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 2px; }
+.pchip{ min-height:34px; padding:4px 12px; border-radius:999px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink); font-size:13px; cursor:pointer; }
+.pchip.on{ background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+/* 生效区间条（甘特式） */
+.winbar{ margin:6px 0 2px; }
+.winbar .wb-track{ position:relative; height:14px; border-radius:7px; background:var(--bg);
+  border:1px solid var(--line); overflow:visible; }
+.winbar .wb-win{ position:absolute; top:2px; bottom:2px; border-radius:5px; background:var(--ok); opacity:.75; }
+.winbar .wb-win.past{ background:#c3cede; }
+.winbar .wb-now{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--bad); border-radius:2px; }
+.winbar .wb-lab{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--mut); margin-top:3px; gap:8px; }
+.winbar .wb-state{ font-size:12px; margin-top:2px; }
+/* 变更卡片流 */
+.chggroup{ margin:8px 0 2px; font-weight:700; font-size:13.5px; }
+.chgcard{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; border:1px solid var(--line);
+  border-left:4px solid var(--line); border-radius:10px; padding:7px 10px; margin:5px 0; font-size:13px; }
+.chgcard .chg-f{ font-weight:600; }
+.chgcard .arr{ color:var(--mut); }
+.chgcard .old{ color:var(--bad); text-decoration:line-through; }
+.chgcard .new{ color:var(--ok); font-weight:600; }
+.chgcard.add{ border-left-color:var(--ok); } .chgcard.del{ border-left-color:var(--bad); }
+.chgcard .plus{ color:var(--ok); font-weight:600; } .chgcard .minus{ color:var(--bad); font-weight:600; }
+/* 发布步骤条 */
+.steps{ display:flex; gap:0; flex-wrap:wrap; margin-top:10px; }
+.step{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--mut); }
+.step .si{ width:20px; height:20px; border-radius:50%; border:2px solid var(--line);
+  display:inline-flex; align-items:center; justify-content:center; font-size:11px; background:var(--card); flex:none; }
+.step.doing .si{ border-color:var(--blue); color:var(--blue); }
+.step.doing{ color:var(--blue); font-weight:600; }
+.step.done .si{ background:var(--ok); border-color:var(--ok); color:#fff; }
+.step.done{ color:var(--ok); }
+.step.fail .si{ background:var(--bad); border-color:var(--bad); color:#fff; }
+.step.fail{ color:var(--bad); font-weight:700; }
+.step .sconn{ width:14px; height:2px; background:var(--line); margin:0 5px; flex:none; }
+/* 首页布局 / 服务目录拖拽 */
+.grip{ flex:none; cursor:grab; color:var(--mut); font-size:16px; padding:2px 4px; touch-action:none; user-select:none; }
+.hs-row.dragging, .svccard.dragging{ opacity:.45; }
+.hs-row.dragover, .svccard.dragover{ box-shadow:0 -3px 0 var(--blue); }
+.hsprev{ font-size:12.5px; color:var(--mut); border:1px dashed var(--line); border-radius:10px;
+  padding:7px 10px; margin-top:6px; }
+.hsprev b{ color:var(--ink); }
+.svccard{ display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line);
+  border-radius:12px; padding:9px 10px; margin:6px 0; background:var(--card); }
+.svc-ava{ flex:none; width:38px; height:38px; border-radius:10px; background:var(--blue); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; }
+.svc-fields{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.svc-fields input{ width:100%; }
+.svc-line1{ display:flex; gap:6px; align-items:center; }
+.svc-line1 .svc-name{ flex:1; min-width:0; }
 @media (max-width:560px){
   .row>*{ min-width:100%; }
   .meta{ grid-template-columns:1fr; }
@@ -163,8 +266,12 @@ body.pub-on .toast{ bottom:96px; }
     <div><span>配置更新时间</span> <b id="m-upd">—</b></div>
     <div><span>最近发布</span> <b id="m-last">—</b></div>
   </div>
+  <div class="dash" id="dash"></div>
   <div class="modgrid" id="mod-status"></div>
   <div id="pub-probe" style="margin-top:8px"></div>
+  <div class="steps" id="pub-steps" hidden></div>
+  <div class="row" style="margin-top:10px"><input type="search" id="sw-search" style="flex:1" placeholder="搜索开关：输入名称，过滤下方全部熔断 / 默认开关卡片"></div>
+  <p class="tip" id="sw-search-info"></p>
   <p class="tip" id="chan-status">发布通道：检查中…</p>
 </section>
 
@@ -234,7 +341,9 @@ body.pub-on .toast{ bottom:96px; }
         <option value="7d">7 天</option><option value="30d">30 天</option>
         <option value="custom">自定义起止时间</option>
       </select></label></div>
+    <div class="chips" id="notice-dur-chips"></div>
     <p class="tip" id="f-notice-dur-result">将一直显示，直到手动关闭</p>
+    <div id="notice-winbar"></div>
     <p class="tip">未设结束时间将一直显示，直到手动关闭——所以新公告默认 24 小时，到点自动撤下。</p>
     <div class="row"><label>开始时间<br><input type="datetime-local" id="f-notice-from"></label>
     <label>结束时间<br><input type="datetime-local" id="f-notice-to"></label></div>
@@ -243,6 +352,7 @@ body.pub-on .toast{ bottom:96px; }
     <label style="flex:1">色调<br><select id="f-notice-tone" style="width:100%">
       <option value="info">信息蓝</option><option value="warn">提醒黄</option><option value="ok">完成绿</option></select></label></div>
     <p class="tip" id="f-notice-state">展示状态：—</p>
+    <div class="nphone" id="notice-phone"></div>
     <div class="row"><label style="flex:1">点击跳转链接（可空）<br><input type="text" id="f-notice-link" style="width:100%"></label></div>
     <div class="row"><label><input type="checkbox" id="f-notice-dismiss"> 允许用户关掉这条公告</label></div>
   </div>
@@ -280,6 +390,7 @@ body.pub-on .toast{ bottom:96px; }
   <h3>首页卡片布局</h3>
   <p class="tip">调整概览页卡片的顺序与显隐；发布后 App 打开或切回前台即生效。</p>
   <div id="home-sec-list"></div>
+  <div class="hsprev" id="home-sec-preview"></div>
   <h3>课表行高</h3>
   <div class="row"><label><input type="checkbox" id="f-kb-on"> 启用云端行高</label>
   <input type="range" id="f-kb-range" min="400" max="1400" step="20" value="760" style="flex:1">
@@ -396,6 +507,7 @@ body.pub-on .toast{ bottom:96px; }
       <option value="3d">3 天</option><option value="7d">7 天</option><option value="30d">30 天</option>
     </select></label></div>
   <p class="tip" id="h-dur-result">将一直有效</p>
+  <div id="h-winbar"></div>
   <div class="row"><label>开始时间<br><input type="datetime-local" id="h-from"></label>
   <label>结束时间<br><input type="datetime-local" id="h-to"></label></div>
   <div class="row"><button class="mini" id="h-clear" type="button">清空补丁</button>
@@ -419,6 +531,7 @@ body.pub-on .toast{ bottom:96px; }
       <option value="3d">3 天</option><option value="7d">7 天</option><option value="30d">30 天</option>
     </select></label></div>
   <p class="tip" id="m-dur-result">将一直有效</p>
+  <div id="m-winbar"></div>
   <div class="row"><label>开始时间<br><input type="datetime-local" id="m-from"></label>
   <label>结束时间<br><input type="datetime-local" id="m-to"></label></div>
   <textarea id="m-js" placeholder="// ZkMod: ({ onShow(route){}, onHide(){} })"></textarea>
@@ -1425,6 +1538,283 @@ function hotChangeLines(base, cur){
   return out;
 }
 /* === CHANGE-PURE-END === */
+/* === VIS-PURE-BEGIN（纯函数：tests/test_console_visual.js 离线断言） ===
+   v6 可视化升级（567）的模型层：只算不画。仪表盘汇总（dashModel）、
+   生效区间条几何（winBarModel）、拖拽重排（arrMove）、发布前变更的
+   结构化卡片数据（hotChangeCards，与 hotChangeGroups 同一对 base/cur、
+   同一归属口径，但产出旧值→新值的结构化条目供卡片流渲染）、数值参数
+   的滑杆规格（VIS_PARAM_SPECS，与 CFG_SELECTS 一一对应）。 */
+var VIS_KILL_LABELS = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_cxexam: "学习通考试",
+  feat_cxnotice: "通知/动态", feat_cxres: "课件资料", feat_cxbind: "课程绑定",
+  feat_cxsubmit: "知课内作答", feat_cxlive: "作业实况通知", feat_watch: "教务变动监测",
+  feat_plan: "培养计划", feat_freeclass: "空闲教室", feat_livenote: "实况通知",
+  feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件",
+  feat_examCard: "首页考试卡片", feat_gradeAnalysis: "成绩分析",
+  feat_svcDir: "校园服务目录", feat_svcScan: "扫码快捷入口" };
+var VIS_SEC_NAMES = { kpis: "数据概览", courses: "近期课程", exams: "近期考试",
+  cxexam: "学习通考试倒计时", free: "今日空闲教室" };
+var VIS_PARAM_SPECS = {
+  cxBgHours:     { sel: "#f-cx-hours",    min: 1,   max: 24,   step: 1,   unit: "小时" },
+  watchHours:    { sel: "#f-watch-hours", min: 1,   max: 24,   step: 1,   unit: "小时" },
+  ocrTimeoutMs:  { sel: "#f-ocr",         min: 800, max: 8000, step: 100, unit: "毫秒" },
+  hotSyncMinutes:{ sel: "#f-hotsync",     min: 0,   max: 240,  step: 5,   unit: "分钟" },
+  remindLeadMin: { sel: "#f-lead-min",    min: 5,   max: 120,  step: 5,   unit: "分钟" },
+  widgetMinutes: { sel: "#f-widget-min",  min: 15,  max: 240,  step: 5,   unit: "分钟" },
+  examLeadDays:  { sel: "#f-exam-days",   min: 0,   max: 30,   step: 1,   unit: "天" },
+  syncRetryMax:  { sel: "#f-retry-max",   min: 0,   max: 5,    step: 1,   unit: "次" }
+};
+function visFmtWhen(ms){
+  var d = new Date(Number(ms) || 0);
+  var p = function(x){ return String(x).padStart(2, "0"); };
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function visFmtVal(v){
+  if (v == null) return "内置（未设置）";
+  if (Array.isArray(v)) return v.join("、") || "（空）";
+  if (typeof v === "object") return "（共 " + Object.keys(v).length + " 项）";
+  if (typeof v === "boolean") return v ? "开" : "关";
+  return String(v);
+}
+function visWinText(from, to){
+  var f = Number(from) || 0, t = Number(to) || 0;
+  if (!f && !t) return "一直有效";
+  if (!t) return visFmtWhen(f) + " 起，一直有效";
+  if (!f) return "到 " + visFmtWhen(t) + " 自动失效";
+  return visFmtWhen(f) + " → " + visFmtWhen(t);
+}
+/* 公告在某时刻的展示状态：off / pending（未到展示期）/ on / expired。 */
+function visNoticeState(n, now){
+  now = Number(now) || 0;
+  if (!n || typeof n !== "object" || n.off || !String(n.text || "").trim())
+    return { state: "off", label: "未开启", maint: false, remainMs: null, from: 0, to: 0, text: "" };
+  var from = Number(n.from) || 0, to = Number(n.to) || 0, st = "on";
+  if (from && now < from) st = "pending";
+  else if (to && now >= to) st = "expired";
+  return { state: st,
+    label: st === "on" ? "展示中" : st === "pending" ? "未到展示期" : "已过期",
+    maint: n.level === "maint", remainMs: to ? to - now : null,
+    from: from, to: to, text: String(n.text || "") };
+}
+function visModEffective(m, now){
+  if (!m || m.on === false) return false;
+  if (m.pct != null && !(Number(m.pct) > 0)) return false;
+  if (Number(m.from) && Number(m.from) > now) return false;
+  if (Number(m.to) && Number(m.to) <= now) return false;
+  return true;
+}
+/* 仪表盘汇总：inp = {flags, cfg, hot:{v,updated,css,js,grayPct,mods},
+   defKeys:[…], guardEnabled, now}。只汇总计数与状态，不做格式化。 */
+function dashModel(inp){
+  var flags = (inp && inp.flags) || {}, cfg = (inp && inp.cfg) || {}, hot = (inp && inp.hot) || {};
+  var now = Number(inp && inp.now) || 0;
+  var killKeys = Object.keys(VIS_KILL_LABELS);
+  var killOffKeys = killKeys.filter(function(k){ return flags[k] === false; });
+  var d = (cfg.defOn && typeof cfg.defOn === "object") ? cfg.defOn : {};
+  var dOn = 0, dOff = 0, dAuto = 0;
+  ((inp && inp.defKeys) || []).forEach(function(k){
+    if (d[k] === true) dOn++; else if (d[k] === false) dOff++; else dAuto++;
+  });
+  var mods = Array.isArray(hot.mods) ? hot.mods : [];
+  return {
+    hotV: Number(hot.v) || 0, hotUpdated: String(hot.updated || ""),
+    grayPct: hot.grayPct == null ? 100 : Number(hot.grayPct),
+    killTotal: killKeys.length, killOff: killOffKeys.length,
+    killOn: killKeys.length - killOffKeys.length, killOffKeys: killOffKeys,
+    defTotal: ((inp && inp.defKeys) || []).length, defOn: dOn, defOff: dOff, defAuto: dAuto,
+    notice: visNoticeState(cfg.notice, now),
+    stopped: !!(inp && inp.guardEnabled === false),
+    hasCss: !!String(hot.css || "").trim(), hasJs: !!String(hot.js || "").trim(),
+    modsTotal: mods.length,
+    modsEff: mods.filter(function(m){ return visModEffective(m, now); }).length
+  };
+}
+/* 生效区间条几何：把 [from,to] 与 now 映射到一条 0–100 的标尺上
+   （两端各留 12% 衬距）；无窗（from/to 都空）返回 has:false。 */
+function winBarModel(from, to, now){
+  var f = Number(from) || 0, t = Number(to) || 0;
+  now = Number(now) || 0;
+  if (!f && !t) return { has: false, state: "always", startPct: 0, endPct: 100, nowPct: 0 };
+  var lo = Math.min(f || now, t || now, now), hi = Math.max(f || now, t || now, now);
+  if (hi <= lo) hi = lo + 1;
+  var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+  var span = hi - lo, pc = function(x){ return Math.max(0, Math.min(100, (x - lo) / span * 100)); };
+  var st = (t && now >= t) ? "after" : (f && now < f) ? "before" : "in";
+  return { has: true, state: st,
+    startPct: f ? pc(f) : 0, endPct: t ? pc(t) : 100, nowPct: pc(now) };
+}
+/* 拖拽重排：返回新数组（不改原数组），下标越界原样返回副本。 */
+function arrMove(arr, from, to){
+  var a = (arr || []).slice();
+  if (from === to || from < 0 || to < 0 || from >= a.length || to >= a.length) return a;
+  var it = a.splice(from, 1)[0];
+  a.splice(to, 0, it);
+  return a;
+}
+/* 结构化变更卡片：与 hotChangeGroups 同一对 base/cur、同一归属口径，
+   但每条带 kind 与旧/新值，供 #card-diff 卡片流渲染（不看 JSON 即可
+   确认）。kind: switch（布尔徽章）/ switch3（defOn 三态）/ value（旧→新
+   文本）/ list（add/del 名称）/ note（纯说明，html 可选）。 */
+function hotChangeCards(base, cur, now){
+  var J = function(o){ return JSON.stringify(o == null ? {} : o); };
+  var byMod = {};
+  var push = function(mod, item){ (byMod[mod] = byMod[mod] || []).push(item); };
+  now = Number(now) || 0;
+  if ((cur.css || "") !== (base.css || ""))
+    push("hot", { kind: "value", label: "样式补丁",
+      oldText: base.css ? "有（" + String(base.css).length + " 字节）" : "无",
+      newText: cur.css ? "有（" + String(cur.css).length + " 字节）" : "无" });
+  if ((cur.js || "") !== (base.js || ""))
+    push("hot", { kind: "value", label: "脚本补丁",
+      oldText: base.js ? "有（" + String(base.js).length + " 字节）" : "无",
+      newText: cur.js ? "有（" + String(cur.js).length + " 字节）" : "无" });
+  var bc = base.cfg || {}, cc = cur.cfg || {};
+  var brief = function(n){
+    var s = visNoticeState(n, now);
+    if (s.state === "off") return "关闭";
+    return "「" + s.text.slice(0, 18) + "」" + s.label
+      + (s.to ? " · 到 " + visFmtWhen(s.to) : " · 一直显示");
+  };
+  if (J(bc.notice) !== J(cc.notice))
+    push("notice", { kind: "value", label: "首页公告", oldText: brief(bc.notice), newText: brief(cc.notice) });
+  if (cc.notice && cc.notice.text && !(Number(cc.notice.to) || 0))
+    push("notice", { kind: "note", label: "首页公告",
+      html: "⚠ 首页公告未设结束时间：将一直显示"
+        + '，<a href="#card-notice" class="lnk">去「公告与文案」设置展示时长</a>' });
+  var bf = base.flags || {}, cf = cur.flags || {};
+  Object.keys(VIS_KILL_LABELS).forEach(function(k){
+    var was = bf[k] !== false, nw = cf[k] !== false;
+    if (was !== nw) push(chgOwner("flags", k),
+      { kind: "switch", label: VIS_KILL_LABELS[k], oldV: was, newV: nw });
+  });
+  Object.keys(CHANGE_CFG_LABELS).forEach(function(k){
+    if (k === "homeSections" || k === "svcLinks") return;
+    if (J(bc[k]) !== J(cc[k])) push(chgOwner("cfg", k),
+      { kind: "value", label: CHANGE_CFG_LABELS[k], oldText: visFmtVal(bc[k]), newText: visFmtVal(cc[k]) });
+  });
+  var bd = bc.defOn || {}, cd = cc.defOn || {}, dKeys = {};
+  Object.keys(bd).concat(Object.keys(cd)).forEach(function(k){ dKeys[k] = 1; });
+  Object.keys(dKeys).forEach(function(k){
+    if (J(bd[k]) === J(cd[k])) return;
+    push(chgOwner("defOn", k), { kind: "switch3", label: CHANGE_DEFON_LABELS[k] || k,
+      oldV: bd[k] === true ? true : bd[k] === false ? false : null,
+      newV: cd[k] === true ? true : cd[k] === false ? false : null });
+  });
+  var bft = bc.features || {}, cft = cc.features || {}, fKeys = {};
+  Object.keys(bft).concat(Object.keys(cft)).forEach(function(k){ fKeys[k] = 1; });
+  Object.keys(fKeys).forEach(function(k){
+    var was = bft[k] !== false, nw = cft[k] !== false;
+    if (was !== nw) push(chgOwner("features", k),
+      { kind: "switch", label: CHANGE_FEAT_LABELS[k] || k, oldV: was, newV: nw });
+  });
+  var secDiff = function(bArr, cArr){
+    var bm = {}, cm = {}, add = [], del = [];
+    (bArr || []).forEach(function(e){ if (e && e.key) bm[e.key] = e; });
+    (cArr || []).forEach(function(e){ if (e && e.key) cm[e.key] = e; });
+    Object.keys(cm).forEach(function(k){
+      var nm = VIS_SEC_NAMES[k] || k;
+      if (!bm[k]) add.push("新增 " + nm);
+      else if ((bm[k].on !== false) !== (cm[k].on !== false))
+        (cm[k].on === false ? del : add).push((cm[k].on === false ? "隐藏 " : "显示 ") + nm);
+    });
+    Object.keys(bm).forEach(function(k){ if (!cm[k]) del.push("移除 " + (VIS_SEC_NAMES[k] || k)); });
+    var bOrd = (bArr || []).map(function(e){ return e && e.key; }).filter(function(k){ return cm[k]; }).join(",");
+    var cOrd = (cArr || []).map(function(e){ return e && e.key; }).filter(function(k){ return bm[k]; }).join(",");
+    return { add: add, del: del, reordered: bOrd !== cOrd };
+  };
+  if (J(bc.homeSections) !== J(cc.homeSections)){
+    var sd = secDiff(bc.homeSections, cc.homeSections);
+    if (sd.add.length || sd.del.length || sd.reordered)
+      push(chgOwner("cfg", "homeSections"), { kind: "list", label: "首页卡片布局",
+        add: sd.add, del: sd.del, note: sd.reordered ? "顺序有调整" : "" });
+  }
+  if (J(bc.svcLinks) !== J(cc.svcLinks)){
+    var bU = {}, addL = [], delL = [];
+    (bc.svcLinks || []).forEach(function(s){ if (s) bU[String(s.url || "")] = s; });
+    var cU = {};
+    (cc.svcLinks || []).forEach(function(s){
+      if (!s) return;
+      cU[String(s.url || "")] = s;
+      if (!bU[String(s.url || "")]) addL.push(String(s.name || s.url || ""));
+    });
+    Object.keys(bU).forEach(function(u){ if (!cU[u]) delL.push(String(bU[u].name || u)); });
+    if (addL.length || delL.length)
+      push(chgOwner("cfg", "svcLinks"), { kind: "list", label: "校园服务目录链接", add: addL, del: delL });
+    else
+      push(chgOwner("cfg", "svcLinks"), { kind: "note", label: "校园服务目录链接", text: "条目内容有修改" });
+  }
+  if ((cur.grayPct || 100) !== (base.grayPct || 100))
+    push("hot", { kind: "value", label: "灰度放量",
+      oldText: (base.grayPct || 100) + "%", newText: (cur.grayPct || 100) + "%" });
+  if ((cur.from || 0) !== (base.from || 0) || (cur.to || 0) !== (base.to || 0))
+    push("hot", { kind: "value", label: "补丁生效窗",
+      oldText: visWinText(base.from, base.to), newText: visWinText(cur.from, cur.to) });
+  var bM = {}, cM = {}, mAdd = [], mDel = [];
+  (base.mods || []).forEach(function(m){ if (m) bM[m.id] = m; });
+  (cur.mods || []).forEach(function(m){ if (m) { cM[m.id] = m; if (!bM[m.id]) mAdd.push(String(m.id)); } });
+  Object.keys(bM).forEach(function(id){ if (!cM[id]) mDel.push(id); });
+  if (J(base.mods || []) !== J(cur.mods || [])){
+    if (mAdd.length || mDel.length)
+      push("hot", { kind: "list", label: "功能模块", add: mAdd, del: mDel });
+    else
+      push("hot", { kind: "note", label: "功能模块", text: "模块内容有修改（共 " + (cur.mods || []).length + " 个）" });
+  }
+  if (J(base.text) !== J(cur.text))
+    push("notice", { kind: "value", label: "文案替换",
+      oldText: Object.keys(base.text || {}).length + " 条", newText: Object.keys(cur.text || {}).length + " 条" });
+  if (J(base.nav) !== J(cur.nav)) push("adv", { kind: "note", label: "导航布局", text: "有变化" });
+  if ((cur.note || "") !== (base.note || "")) push("hot", { kind: "note", label: "版本说明", text: "有修改" });
+  var known = { notice: 1, features: 1, defOn: 1, homeSections: 1, svcLinks: 1 };
+  Object.keys(CHANGE_CFG_LABELS).forEach(function(k){ known[k] = 1; });
+  var otherCfg = 0, allKeys = {};
+  Object.keys(bc).concat(Object.keys(cc)).forEach(function(k){ allKeys[k] = 1; });
+  Object.keys(allKeys).forEach(function(k){ if (!known[k] && J(bc[k]) !== J(cc[k])) otherCfg++; });
+  if (otherCfg) push("adv", { kind: "note", label: "通用配置", text: "另有 " + otherCfg + " 项变化（高级设置）" });
+  var flagOther = false;
+  Object.keys(bf).concat(Object.keys(cf)).forEach(function(k){
+    if (!VIS_KILL_LABELS[k] && J(bf[k]) !== J(cf[k])) flagOther = true;
+  });
+  if (flagOther) push("adv", { kind: "note", label: "开关默认值", text: "有变化（高级设置）" });
+  return CHANGE_MOD_ORDER.filter(function(m){ return byMod[m] && byMod[m].length; })
+    .map(function(m){ return { key: m, label: CHANGE_MOD_LABELS[m], items: byMod[m] }; });
+}
+/* === VIS-PURE-END === */
+/* 变更卡片流（567）：把 hotChangeCards 的结构化条目画成字段卡片——
+   开关类用开/关徽章、数值类旧值划掉→新值、列表类增删着色，不看 JSON
+   就能确认改了什么。与文本版 hotChangeGroups 同一对 base/cur；结构化
+   侧万一漏算某类变化而文本版有行，自动回退文本渲染，绝不静默少报。 */
+function diffCardsHtml(cards){
+  var swBadge = function(v){ return '<span class="badge ' + (v ? "on" : "off") + '">' + (v ? "开" : "关") + "</span>"; };
+  var defBadge = function(v){
+    return v === true ? '<span class="badge on">默认开</span>'
+      : v === false ? '<span class="badge off">默认关</span>'
+      : '<span class="badge auto">内置默认</span>';
+  };
+  return cards.map(function(g){
+    var h = '<div class="chggroup">【' + escH(g.label) + "】</div>";
+    g.items.forEach(function(it){
+      if (it.kind === "switch")
+        h += '<div class="chgcard"><span class="chg-f">' + escH(it.label) + "</span>"
+          + swBadge(it.oldV) + '<span class="arr">→</span>' + swBadge(it.newV) + "</div>";
+      else if (it.kind === "switch3")
+        h += '<div class="chgcard"><span class="chg-f">' + escH(it.label) + "</span>"
+          + defBadge(it.oldV) + '<span class="arr">→</span>' + defBadge(it.newV) + "</div>";
+      else if (it.kind === "value")
+        h += '<div class="chgcard"><span class="chg-f">' + escH(it.label) + "</span>"
+          + '<span class="old">' + escH(it.oldText) + '</span><span class="arr">→</span>'
+          + '<span class="new">' + escH(it.newText) + "</span></div>";
+      else if (it.kind === "list"){
+        h += '<div class="chgcard' + (it.add && it.add.length ? " add" : "") + (it.del && it.del.length ? " del" : "")
+          + '"><span class="chg-f">' + escH(it.label) + "</span>"
+          + (it.add || []).map(function(x){ return '<span class="plus">＋ ' + escH(x) + "</span>"; }).join("")
+          + (it.del || []).map(function(x){ return '<span class="minus">－ ' + escH(x) + "</span>"; }).join("")
+          + (it.note ? "<span>" + escH(it.note) + "</span>" : "") + "</div>";
+      } else
+        h += '<div class="chgcard"><span class="chg-f">' + escH(it.label) + "</span><span>"
+          + (it.html ? it.html : escH(it.text || "")) + "</span></div>";
+    });
+    return h;
+  }).join("");
+}
 function updateHotDiff(){
   var box = $("#hot-diff");
   if (!box) return;
@@ -1433,7 +1823,10 @@ function updateHotDiff(){
   try { cur = hotPayload(); }
   catch (e) { box.innerHTML = "<b>本次改动</b>：⚠ 高级设置里的 JSON 有错误，先修正才能发布"; syncPubBar(null); return; }
   var groups = hotChangeGroups(hotBase, cur);
-  box.innerHTML = "<b>本次改动</b>：" + (groups.length
+  var cards = [];
+  try { cards = hotChangeCards(hotBase, cur, Date.now()); } catch (e) { cards = []; }
+  if (cards.length) box.innerHTML = "<b>本次改动</b>：" + diffCardsHtml(cards);
+  else box.innerHTML = "<b>本次改动</b>：" + (groups.length
     ? groups.map(function(g){
         return "<br><b>【" + g.label + "】</b><br>· " + g.lines.join("<br>· ");
       }).join("")
@@ -2045,6 +2438,7 @@ async function push(name, obj, msg, btn, idle){
       if (scb.length) throw new Error("签名自检未通过（" + scb.join("、")
         + "），已拦下发布：这份补丁的签名客户端验不过，请刷新页面后重试");
     }
+    pubMark(4);   /* 567 步骤条：签名步完成 → 写入步 */
     {
       var tk = await publishToken();
       var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
@@ -2054,6 +2448,7 @@ async function push(name, obj, msg, btn, idle){
       // 不再把 GitHub 的「is at … but expected …」原文甩给用户。
       await ghPutWithRetry(name, text, msg + " " + today(), tk, null);
     }
+    pubMark(5);   /* 567 步骤条：写入完成 → 回读步 */
 
     // ④ 刷新 CDN（允许失败，不影响权威写入）
     try { await fetch("https://purge.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name,
@@ -2291,6 +2686,7 @@ async function prepareHotPublish(){
   if (!live) {
     toast("没能核对线上最新补丁（网络或凭据问题），为避免覆盖线上较新内容、或把本页缺失的配置节丢掉，已停止发布。请检查网络与凭据，点「强制刷新配置」后再发布");
     setChannel("发布已拦截：未读到可信的线上现状", false);
+    pubStepSet(0, "fail");
     showPubBlock(pubBlockReasonNoLive());
     return false;
   }
@@ -2298,6 +2694,7 @@ async function prepareHotPublish(){
   if (!hotBase) {
     toast("还没读到线上现状，为避免覆盖线上较新内容，已停止发布。请点「强制刷新配置」，确认内容后再发布");
     setChannel("发布已拦截：未读到线上现状", false);
+    pubStepSet(0, "fail");
     showPubBlock({ kind: "nobase", detail: "" });
     return false;
   }
@@ -2308,6 +2705,7 @@ async function prepareHotPublish(){
     var names = r.conflicts.map(hotSecLabel).join("、");
     toast("线上补丁 v" + (Number(live.v) || 0) + " 已被更新，且与你这次改的是同一部分（" + names + "），已停止发布以免互相覆盖。请刷新页面核对后再改");
     setChannel("发布已拦截：与线上新版本改动冲突（" + names + "）", false);
+    pubStepSet(1, "fail");
     showPubBlock({ kind: "conflict", detail: names, liveV: Number(live.v) || 0 });
     return false;
   }
@@ -2700,38 +3098,40 @@ var PUB_LOCK = false;
 async function publishAll(){
   if (PUB_LOCK) { toast("正在发布中，请等这一发完成"); return; }
   PUB_LOCK = true;
+  PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);   /* 567 步骤条 */
   var btn = $("#pub-go");
   try {
     /* v5.53 旧快照防护：先与线上最新三方合并（或拦截），再走原有
        校验与发布。合并可能回填表单，所以放在 hotPayload() 之前。
        v5.52：prepareHotPublish 同时把发布前线上快照留存为事务回滚点。 */
     var _preObj = null;
-    try { _preObj = hotPayload(); } catch (e) { toast(e.message); return; }
+    try { _preObj = hotPayload(); } catch (e) { toast(e.message); pubStepSet(2, "fail"); return; }
     var _hotChanged = !hotBase || hotChangeGroups(hotBase, _preObj).length > 0;
     if (guardDirty) {
       var _gk = await ensureKey(null, false);
-      if (!_gk) return;
+      if (!_gk) { pubStepSet(4, "fail"); return; }
       rememberKey();
       var _gok = await push(FILE, payload(_gk), "chore(guard): 发布控制策略", btn, "发布");
-      if (!_gok) return;
+      if (!_gok) { pubStepSet(4, "fail"); return; }
       guardDirty = false;
       var _gd = $("#guard-diff"); if (_gd) _gd.textContent = "";
-      if (!_hotChanged) { toast("控制策略已发布"); return; }
+      if (!_hotChanged) { pubStepsAllDone(); toast("控制策略已发布"); return; }
     }
     if (!(await prepareHotPublish())) return;
+    pubMark(2);   /* 567 步骤条：基线与合并已完成 → 校验步 */
     var obj;
-    try { obj = hotPayload(); } catch (e) { toast(e.message); return; }
+    try { obj = hotPayload(); } catch (e) { toast(e.message); pubStepSet(2, "fail"); return; }
     /* v5.34 发布前校验：JS 试编译（脚本补丁 + 每个模块）、CSS 大括号配对，
        语法坏的补丁绝不发出去——客户端虽有隔离与看门狗，但别把防线当常态。 */
     var e1 = jsSyntaxErr($("#h-js").value || "");
-    if (e1) { toast("脚本补丁 JS 语法错误：" + e1); return; }
+    if (e1) { toast("脚本补丁 JS 语法错误：" + e1); pubStepSet(2, "fail"); return; }
     for (var i = 0; i < hotMods.length; i++) {
       var em = jsSyntaxErr(hotMods[i].js || "");
-      if (em) { toast("模块 " + hotMods[i].id + " JS 语法错误：" + em); return; }
+      if (em) { toast("模块 " + hotMods[i].id + " JS 语法错误：" + em); pubStepSet(2, "fail"); return; }
     }
     var css = $("#h-css").value || "";
     var nOpen = (css.match(/\{/g) || []).length, nClose = (css.match(/\}/g) || []).length;
-    if (nOpen !== nClose) { toast("样式补丁 CSS 大括号不配对（{ " + nOpen + " 个 / } " + nClose + " 个）"); return; }
+    if (nOpen !== nClose) { toast("样式补丁 CSS 大括号不配对（{ " + nOpen + " 个 / } " + nClose + " 个）"); pubStepSet(2, "fail"); return; }
     /* v5.53 前置明示：补丁含脚本/模块但没填 auth3 私钥时，旧实现是
        静默只带对称签名发布。现在先讲清降级再让用户决定。 */
     var privEmpty = !(($("#h-privkey").value || "").trim());
@@ -2741,7 +3141,7 @@ async function publishAll(){
         + "继续发布的话，这份补丁只带对称签名（auth/auth2）：现行客户端可以正常接收并生效，但签名强度低一级。\n\n"
         + "建议先去「系统与凭据」填入私钥再发布；确认这次就这样发，点「继续发布」。",
         "继续发布", false);
-      if (!okd) return;
+      if (!okd) { pubStepsReset(); return; }
     }
     /* v5.52 统一变更预览（v5.54 起按模块分组）：确认前先给一份按功能
        模块分组的变更清单（人话逐条，与卡片内「本次改动」同一份计算
@@ -2759,10 +3159,10 @@ async function publishAll(){
       chBody
       + "\n\n发布后先自动存一份回滚快照，再写入并逐项回读校验；中途失败会自动恢复发布前内容。",
       "确认发布", false);
-    if (!okc) return;
+    if (!okc) { pubStepsReset(); return; }
     /* v5.43：填了 auth3 私钥就异步附加非对称签名；私钥格式坏了要拦下，
        不能静默发一份没签名的补丁出去。 */
-    try { obj = await attachAuth3(obj); } catch (e) { toast(e.message); return; }
+    try { obj = await attachAuth3(obj); } catch (e) { toast(e.message); pubStepSet(3, "fail"); return; }
     /* v5.52 发布事务：① 写 hot.json（push 内部含权威回读 + 字段级
        比对）→ ② 写发布历史并回读校验。第 ① 步失败时内容状态未定，
        不自动回滚（push 已给出明确失败信息）；第 ② 步失败而 ① 已
@@ -2774,6 +3174,7 @@ async function publishAll(){
     if (!Array.isArray(prevHist))
       prevHist = Array.isArray(histList) ? JSON.parse(JSON.stringify(histList)) : null;
     var stepDone = 0;
+    pubMark(3);   /* 567 步骤条：签名已完成 → 写入步 */
     var res = await pubTxnRun([
       async function(){ var ok = await push(HFile, obj, "feat(hot): v" + obj.v, btn, "发布补丁"); if (ok) stepDone = 1; return ok; },
       async function(){ return await saveHistoryVerified(obj); }
@@ -2781,6 +3182,9 @@ async function publishAll(){
       if (!stepDone || !snap) return false;
       return await rollbackPublish(snap, obj, prevHist);
     });
+    if (!res.ok) {
+      if (res.failedAt === 0) pubStepFail(); else pubStepSet(5, "fail");
+    } else pubStepsAllDone();
     if (!res.ok && res.failedAt > 0) {
       if (res.rolledBack) {
         toast("发布未完整完成（历史记录写入失败）：已自动回滚到发布前内容，无半截状态，请稍后重试");
@@ -2792,6 +3196,7 @@ async function publishAll(){
     }
   } finally {
     PUB_LOCK = false;
+    PUB_STEPS_ACTIVE = false;   /* 567 步骤条：发布结束，结果条停在终态 */
   }
 };
 $("#h-genkey").onclick = async function(){
@@ -3331,6 +3736,9 @@ function noticePreview(){
     + (to ? "，到 " + new Date(to).toLocaleString() + " 自动撤下" : "；未设结束时间，将一直显示，直到手动关闭");
   el.textContent = s;
   updateNoticeDurResult();
+  try { renderNoticePhone(); } catch (e) {}
+  try { renderWinBar($("#notice-winbar"), from, to); } catch (e) {}
+  try { syncNoticeChips(); } catch (e) {}
 }
 function noticeFromFields(base){
   var n = (base && typeof base === "object") ? base : {};
@@ -3348,6 +3756,23 @@ function noticeFromFields(base){
   return n;
 }
 function bindNotice(){
+  /* 展示时长预设块（567 可视化）：与 #f-notice-dur 同一份档位，点块即
+     设档位并派发 change，走既有 noticeWindowFor 计算起止；选中态由
+     syncNoticeChips 在 noticePreview 里跟随（含手填时间后的回切）。 */
+  var chipsBox = $("#notice-dur-chips");
+  if (chipsBox){
+    var durLabels = { forever: "一直显示", "12h": "12 小时", "24h": "24 小时",
+      "3d": "3 天", "7d": "7 天", "30d": "30 天", custom: "自定义" };
+    chipsBox.innerHTML = ["forever", "12h", "24h", "3d", "7d", "30d", "custom"].map(function(v){
+      return '<button type="button" class="pchip" data-dur="' + v + '">' + durLabels[v] + "</button>";
+    }).join("");
+    chipsBox.addEventListener("click", function(e){
+      var b = e.target.closest("[data-dur]"); if (!b) return;
+      var sel = $("#f-notice-dur"); if (!sel) return;
+      sel.value = b.getAttribute("data-dur");
+      sel.dispatchEvent(new Event("change"));
+    });
+  }
   /* 展示时长是设置公告时正式的一步：选档位按「开始时间（留空 = 发布
      即开始）+ 时长」把结束时间算好写进字段（再走既有 input 联动进
      cfg）；选「一直显示」清空起止；选「自定义」不动字段、用两个时间
@@ -3523,6 +3948,8 @@ function syncWinDur(selId, fromId, toId, resultId){
   if (sel && document.activeElement !== sel) sel.value = noticeDurKind(f, t, Date.now());
   var el = $(resultId);
   if (el) el.textContent = winResultText(f, t);
+  var barId = { "#h-dur-result": "#h-winbar", "#m-dur-result": "#m-winbar" }[resultId];
+  if (barId) { try { renderWinBar($(barId), f, t); } catch (e) {} }
 }
 function bindWinDur(selId, fromId, toId, resultId, onChange){
   var sel = $(selId); if (!sel) return;
@@ -3560,12 +3987,22 @@ function renderHomeSecs(){
   var nameOf = {};
   HOME_SEC_META.forEach(function(m){ nameOf[m[0]] = m[1]; });
   box.innerHTML = homeSecState.map(function(e, i){
-    return '<div class="swrow"><div class="swtxt"><b>' + escH(nameOf[e.key] || e.key) + '</b>'
+    return '<div class="swrow hs-row" data-i="' + i + '">'
+      + '<span class="grip" data-grip title="按住拖动排序">⠿</span>'
+      + '<div class="swtxt"><b>' + escH(nameOf[e.key] || e.key) + '</b>'
       + '<span>第 ' + (i + 1) + ' 位</span></div>'
       + '<button type="button" class="mini" data-hsact="up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑</button>'
       + '<button type="button" class="mini" data-hsact="dn" data-i="' + i + '"' + (i === homeSecState.length - 1 ? " disabled" : "") + '>↓</button>'
       + '<label class="sw"><input type="checkbox" data-hsact="on" data-i="' + i + '"' + (e.on ? " checked" : "") + '><i></i></label></div>';
   }).join("");
+  var prev = $("#home-sec-preview");
+  if (prev){
+    var vis = homeSecState.filter(function(e){ return e.on; }).map(function(e){ return nameOf[e.key] || e.key; });
+    var hid = homeSecState.filter(function(e){ return !e.on; }).map(function(e){ return nameOf[e.key] || e.key; });
+    prev.innerHTML = "<b>用户端概览页从上到下：</b>"
+      + (vis.length ? vis.map(function(x){ return escH(x); }).join(" → ") : "（全部隐藏，概览页将没有云控卡片）")
+      + (hid.length ? "<br>已隐藏：" + hid.map(function(x){ return escH(x); }).join("、") : "");
+  }
 }
 function writeHomeSecs(){
   var cfg = jsonOf("#h-cfg"); if (!cfg) return badJsonToast();
@@ -3577,15 +4014,32 @@ function writeHomeSecs(){
    cfg（全空 = 删键，回退内置目录）。链接合规只提示不拦截——用户端
    svcValidLinks 还会逐条校验丢弃，口径以那边为准。 */
 var svcState = [];
+/* 链接协议徽章：与 svcLinkOk 同口径（https / weixin / alipays 放行），
+   徽章只做可视提示，写回与拦截口径不变。 */
+function svcBadgeOf(url){
+  var u = String(url || "").trim();
+  if (!u) return { t: "未填链接", cls: "auto" };
+  if (/^https:\/\//i.test(u) && !/\s/.test(u)) return { t: "HTTPS", cls: "proto-ok" };
+  if (/^weixin:\/\//i.test(u) && !/\s/.test(u)) return { t: "微信链接", cls: "proto-ok" };
+  if (/^alipays:\/\//i.test(u) && !/\s/.test(u)) return { t: "支付宝链接", cls: "proto-ok" };
+  return { t: "协议不合规", cls: "proto-bad" };
+}
 function renderSvcRows(){
   var box = $("#svc-rows"); if (!box) return;
   var ae = document.activeElement;
   if (ae && ae.closest && ae.closest("#svc-rows")) return;   // 正在行里打字时不重建（同文案行口径）
   box.innerHTML = svcState.length ? svcState.map(function(s, i){
-    return '<div class="trow"><input class="svc-name" data-i="' + i + '" placeholder="名称（如 校园一卡通）" value="' + escH(s.name || "") + '">'
+    var b = svcBadgeOf(s.url);
+    return '<div class="svccard" data-i="' + i + '">'
+      + '<span class="svc-ava">' + escH((s.name || "").trim().charAt(0) || "·") + '</span>'
+      + '<div class="svc-fields">'
+      + '<div class="svc-line1"><input class="svc-name" data-i="' + i + '" placeholder="名称（如 校园一卡通）" value="' + escH(s.name || "") + '">'
+      + '<span class="badge svc-badge ' + b.cls + '">' + b.t + '</span>'
+      + '<button type="button" class="mini svc-del" data-i="' + i + '" title="删除这一条">✕</button></div>'
       + '<input class="svc-desc" data-i="' + i + '" placeholder="说明（可空）" value="' + escH(s.desc || "") + '">'
       + '<input class="svc-url" data-i="' + i + '" placeholder="https://… 或 weixin://…" value="' + escH(s.url || "") + '">'
-      + '<button type="button" class="mini svc-del" data-i="' + i + '" title="删除这一条">✕</button></div>';
+      + '</div>'
+      + '<span class="grip" data-grip title="按住拖动排序">⠿</span></div>';
   }).join("") : '<div class="empty">暂无在线链接（用户端用内置目录）</div>';
   svcHintSync();
 }
@@ -3608,8 +4062,52 @@ function writeSvcLinks(){
   setJson("#h-cfg", cfg); afterFormEdit();
   svcHintSync();
 }
+/* 拖拽排序接线（首页布局 / 服务目录共用）：只有按住拖柄时行才可拖
+   （不妨碍行内按钮与开关的点击/触摸）；落点后用 arrMove 重排状态
+   数组，再由调用方重渲染 + 写回模型。触屏无 HTML5 拖拽时，首页布局
+   仍有 ↑↓ 按钮兜底。 */
+function bindDragSort(container, rowSel, onMove){
+  if (!container) return;
+  var dragI = null;
+  container.addEventListener("mousedown", function(e){
+    var g = e.target.closest("[data-grip]"); if (!g) return;
+    var row = g.closest(rowSel); if (row) row.draggable = true;
+  });
+  container.addEventListener("dragstart", function(e){
+    var row = e.target.closest(rowSel); if (!row) return;
+    dragI = Number(row.getAttribute("data-i"));
+    row.classList.add("dragging");
+    try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragI)); } catch (err) {}
+  });
+  container.addEventListener("dragover", function(e){
+    var row = e.target.closest(rowSel);
+    if (!row || dragI == null) return;
+    e.preventDefault();
+    container.querySelectorAll(rowSel).forEach(function(r){ r.classList.remove("dragover"); });
+    row.classList.add("dragover");
+  });
+  container.addEventListener("drop", function(e){
+    var row = e.target.closest(rowSel);
+    if (!row || dragI == null) return;
+    e.preventDefault();
+    var to = Number(row.getAttribute("data-i"));
+    if (to !== dragI) onMove(dragI, to);
+    dragI = null;
+  });
+  container.addEventListener("dragend", function(){
+    dragI = null;
+    container.querySelectorAll(rowSel).forEach(function(r){
+      r.classList.remove("dragging", "dragover"); r.draggable = false;
+    });
+  });
+}
 function bindHomeSvc(){
   var list = $("#home-sec-list");
+  bindDragSort(list, ".hs-row", function(from, to){
+    if (!homeSecState) return;
+    homeSecState = arrMove(homeSecState, from, to);
+    renderHomeSecs(); writeHomeSecs();
+  });
   if (list) list.addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b || !homeSecState) return;
     var i = Number(b.dataset.i), act = b.dataset.hsact;
@@ -3625,6 +4123,11 @@ function bindHomeSvc(){
     writeHomeSecs();
   });
   var rows = $("#svc-rows");
+  bindDragSort(rows, ".svccard", function(from, to){
+    svcState = arrMove(svcState, from, to);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    renderSvcRows(); writeSvcLinks();
+  });
   if (rows) rows.addEventListener("input", function(e){
     var el = e.target, i = Number(el.dataset.i);
     if (!svcState[i]) return;
@@ -3632,6 +4135,13 @@ function bindHomeSvc(){
     else if (el.classList.contains("svc-desc")) svcState[i].desc = el.value;
     else if (el.classList.contains("svc-url")) svcState[i].url = el.value;
     else return;
+    var card = el.closest(".svccard");
+    if (card){
+      var bd = card.querySelector(".svc-badge");
+      if (bd){ var b = svcBadgeOf(svcState[i].url); bd.textContent = b.t; bd.className = "badge svc-badge " + b.cls; }
+      var av = card.querySelector(".svc-ava");
+      if (av) av.textContent = (svcState[i].name || "").trim().charAt(0) || "·";
+    }
     writeSvcLinks();
   });
   if (rows) rows.addEventListener("click", function(e){
@@ -3724,10 +4234,11 @@ function bindDefOn(){
   Object.keys(byMod).forEach(function(mod){
     var box = document.querySelector('[data-defon-box="' + mod + '"]');
     if (!box) return;
-    box.innerHTML = byMod[mod].map(function(pair){
-      return '<div class="swrow"><div class="swtxt"><b>' + escH(pair[1]) + '</b>'
+    box.innerHTML = '<div class="wallhead" data-wall="defon"></div>' + byMod[mod].map(function(pair){
+      return '<div class="swcard" data-q="' + escH((pair[1] + " " + pair[3] + " " + pair[0]).toLowerCase()) + '"><div class="swtxt"><b>' + escH(pair[1]) + '</b>'
         + '<span>' + escH(pair[3]) + '</span>'
         + '<span class="fxt">默认只对没在 App 里拨过此开关的用户生效；想让<b>所有人</b>立刻用不了，请用本板块的熔断；发布后 App 打开或切回前台应用</span></div>'
+        + '<span class="badge auto statepill">内置默认</span>'
         + '<select class="defsel" data-defkey="' + pair[0] + '">'
         + '<option value="">默认：内置</option><option value="1">默认：开</option>'
         + '<option value="0">默认：关</option></select></div>';
@@ -3834,6 +4345,271 @@ function syncForms(){
   if (flags) KILL_FIELDS.forEach(function(pair){ setChk($(pair[0]), flags[pair[1]] !== false); });
   if (text) buildTextRows(text);
   try { renderModuleStates(); } catch (e) {}
+  try { paintSwitchCards(); paintAllParams(); } catch (e) {}
+}
+/* ================= v6 可视化渲染层（567） =================
+   与 VIS-PURE 模型层配套的画笔：模型只算、这里只画。全部控件仍由
+   schema 生成（KILL_FIELDS / DEFON_GENERAL / CFG_SELECTS），可视化只
+   换渲染形态，不新增字段、不改语义。 */
+function fmtRemain(ms){
+  var a = Math.abs(Number(ms) || 0);
+  var d = Math.floor(a / 86400000), h = Math.floor(a % 86400000 / 3600000), m = Math.floor(a % 3600000 / 60000);
+  if (d) return d + " 天 " + h + " 小时";
+  if (h) return h + " 小时 " + m + " 分钟";
+  return Math.max(1, m) + " 分钟";
+}
+function pbarHtml(segs){
+  return '<div class="pbar">' + segs.map(function(s){
+    return s.pct > 0 ? '<i class="' + s.cls + '" style="width:' + s.pct + '%"></i>' : "";
+  }).join("") + "</div>";
+}
+function renderDashboard(){
+  var box = $("#dash"); if (!box) return;
+  if (hotLoadFailed){
+    box.innerHTML = '<div class="dcard" style="grid-column:1/-1"><h4><span class="sdot off"></span>线上配置</h4>'
+      + '<div class="big">读取失败</div><div class="sub">热更新配置不可达，检查网络后点右上角「强制刷新配置」</div></div>';
+    return;
+  }
+  var d = dashModel({ flags: Store.flags || {}, cfg: Store.cfg || {},
+    hot: { v: hot.v, updated: hot.updated, css: hot.css, js: hot.js, grayPct: hot.grayPct, mods: hotMods },
+    defKeys: DEFON_GENERAL.map(function(p){ return p[0]; }),
+    guardEnabled: state.enabled, now: Date.now() });
+  var killPct = d.killTotal ? d.killOn / d.killTotal * 100 : 0;
+  var defT = Math.max(1, d.defTotal);
+  var n = d.notice;
+  var noticeDot = n.state === "on" ? "on" : n.state === "off" ? "" : n.state === "pending" ? "warn" : "off";
+  var noticeSub = n.state === "off" ? "首页不显示公告"
+    : n.state === "pending" ? visFmtWhen(n.from) + " 开始展示"
+    : n.state === "expired" ? "已于 " + visFmtWhen(n.to) + " 自动撤下"
+    : (n.remainMs == null ? "一直显示，直到手动关闭"
+       : n.remainMs > 0 ? "还剩 " + fmtRemain(n.remainMs) + "（到 " + visFmtWhen(n.to) + "）" : "已到期");
+  box.innerHTML =
+    '<div class="dcard"><h4><span class="sdot on"></span>线上版本</h4>'
+    + '<div class="big">热更新 v' + d.hotV + '</div>'
+    + '<div class="sub">' + (d.hotUpdated ? "更新于 " + escH(d.hotUpdated) : "更新时间未知")
+    + " · 灰度放量 " + d.grayPct + "%</div>"
+    + pbarHtml([{ cls: "p-on", pct: d.grayPct }]) + "</div>"
+    + '<div class="dcard"><h4><span class="sdot ' + (d.killOff ? "off" : "on") + '"></span>功能熔断</h4>'
+    + '<div class="big">开启 ' + d.killOn + " / " + d.killTotal + "</div>"
+    + '<div class="sub">' + (d.killOff ? "已熔断：" + d.killOffKeys.map(function(k){ return VIS_KILL_LABELS[k] || k; }).join("、") : "全部功能可用") + "</div>"
+    + pbarHtml([{ cls: "p-on", pct: killPct }, { cls: "p-off", pct: 100 - killPct }]) + "</div>"
+    + '<div class="dcard"><h4><span class="sdot on"></span>新用户默认开关</h4>'
+    + '<div class="big">默认开 ' + d.defOn + " · 默认关 " + d.defOff + "</div>"
+    + '<div class="sub">其余 ' + d.defAuto + " 项用内置默认（共 " + d.defTotal + " 项）</div>"
+    + pbarHtml([{ cls: "p-on", pct: d.defOn / defT * 100 }, { cls: "p-off", pct: d.defOff / defT * 100 },
+                { cls: "p-auto", pct: d.defAuto / defT * 100 }]) + "</div>"
+    + '<div class="dcard"><h4><span class="sdot ' + noticeDot + '"></span>首页公告</h4>'
+    + '<div class="big">' + n.label + (n.maint && n.state === "on" ? "（维护页）" : "") + "</div>"
+    + '<div class="sub">' + (n.text ? "「" + escH(n.text.slice(0, 20)) + "」 · " : "") + noticeSub + "</div></div>"
+    + '<div class="dcard"><h4><span class="sdot ' + (d.stopped ? "off" : "on") + '"></span>服务状态</h4>'
+    + '<div class="big">' + (d.stopped ? "已停服" : "服务中") + "</div>"
+    + '<div class="sub">最低可用 build ' + (state.minBuild || 0)
+    + (n.maint && n.state === "on" ? " · 维护公告展示中" : "") + "</div></div>"
+    + '<div class="dcard"><h4><span class="sdot ' + (d.modsTotal && !d.modsEff ? "warn" : "on") + '"></span>补丁与模块</h4>'
+    + '<div class="big">模块 ' + d.modsTotal + " 个 · 生效中 " + d.modsEff + " 个</div>"
+    + '<div class="sub">样式补丁 ' + (d.hasCss ? "有" : "无") + " · 脚本补丁 " + (d.hasJs ? "有" : "无") + "</div></div>";
+}
+/* 开关卡片着色 + 分组计数：从 DOM 现状重算（单一事实源仍是各控件
+   本身），拨动即变色，不必等发布。 */
+function paintSwitchCards(){
+  $$(".swcard, .swrow").forEach(function(card){
+    var sel = card.querySelector("select.defsel");
+    if (sel){
+      card.classList.toggle("is-on", sel.value === "1");
+      card.classList.toggle("is-off", sel.value === "0");
+      var pill = card.querySelector(".statepill");
+      if (pill){
+        pill.textContent = sel.value === "1" ? "默认开" : sel.value === "0" ? "默认关" : "内置默认";
+        pill.className = "badge statepill " + (sel.value === "1" ? "on" : sel.value === "0" ? "off" : "auto");
+      }
+      return;
+    }
+    var cb = card.querySelector('input[type="checkbox"]');
+    if (cb) card.classList.toggle("is-off", !cb.checked);
+  });
+  syncSwitchCounts();
+}
+function syncSwitchCounts(){
+  $$("[data-wall]").forEach(function(w){
+    var box = w.parentElement; if (!box) return;
+    if (w.getAttribute("data-wall") === "kill"){
+      var cbs = box.querySelectorAll('input[type="checkbox"]'), off = 0;
+      cbs.forEach(function(c){ if (!c.checked) off++; });
+      w.innerHTML = '<span class="badge on">开启 ' + (cbs.length - off) + '</span>'
+        + '<span class="badge ' + (off ? "off" : "auto") + '">已熔断 ' + off + '</span>'
+        + '<span class="badge auto">共 ' + cbs.length + "</span>";
+    } else {
+      var on = 0, off = 0, auto = 0;
+      box.querySelectorAll("select.defsel").forEach(function(s){
+        if (s.value === "1") on++; else if (s.value === "0") off++; else auto++;
+      });
+      w.innerHTML = '<span class="badge on">默认开 ' + on + '</span>'
+        + '<span class="badge ' + (off ? "off" : "auto") + '">默认关 ' + off + '</span>'
+        + '<span class="badge auto">内置 ' + auto + "</span>";
+    }
+  });
+}
+function bindSwitchSearch(){
+  var inp = $("#sw-search"); if (!inp) return;
+  inp.addEventListener("input", function(){
+    var q = (inp.value || "").trim().toLowerCase();
+    var cards = $$(".swcard"), hit = 0;
+    cards.forEach(function(c){
+      var show = !q || (c.getAttribute("data-q") || "").indexOf(q) >= 0;
+      c.classList.toggle("hide", !show);
+      if (show) hit++;
+    });
+    var info = $("#sw-search-info");
+    if (info) info.textContent = q ? ("匹配 " + hit + " / 共 " + cards.length + " 个开关卡片（清空搜索恢复全部；被过滤掉的开关状态不变）") : "";
+  });
+}
+/* 生效区间条：把 from/to 与「现在」画在同一条标尺上。 */
+function renderWinBar(el, from, to){
+  if (!el) return;
+  var m = winBarModel(from, to, Date.now());
+  if (!m.has){ el.innerHTML = ""; return; }
+  var st = m.state === "in" ? "正在生效窗内" : m.state === "before" ? "尚未到开始时间" : "生效窗已结束";
+  el.innerHTML = '<div class="winbar"><div class="wb-track">'
+    + '<span class="wb-win' + (m.state === "after" ? " past" : "") + '" style="left:' + m.startPct.toFixed(1)
+    + "%;width:" + Math.max(1.5, m.endPct - m.startPct).toFixed(1) + '%"></span>'
+    + '<span class="wb-now" style="left:' + m.nowPct.toFixed(1) + '%"></span></div>'
+    + '<div class="wb-lab"><span>' + (Number(from) ? visFmtWhen(from) : "立即") + "</span>"
+    + '<span class="wb-state">' + st + '（红线 = 现在）</span>'
+    + "<span>" + (Number(to) ? visFmtWhen(to) : "一直有效") + "</span></div></div>";
+}
+/* 数值参数滑杆：规格来自 VIS_PARAM_SPECS（与 CFG_SELECTS 同键），
+   滑杆与原数字框双向同步——拖滑杆即写回数字框并派发 change，走
+   bindCfgForms 既有写回路径；数字框留空 = 内置，气泡如实标注。 */
+function paintParam(key){
+  var spec = VIS_PARAM_SPECS[key]; if (!spec) return;
+  var input = $(spec.sel); if (!input) return;
+  var row = document.querySelector('[data-prow="' + key + '"]'); if (!row) return;
+  var range = row.querySelector(".pslider"), bub = row.querySelector(".pbub");
+  var v = (input.value || "").trim();
+  if (v === ""){
+    bub.textContent = "内置（未设置）"; bub.classList.add("auto");
+    range.value = spec.min;
+  } else {
+    bub.textContent = v + " " + spec.unit; bub.classList.remove("auto");
+    var n = Number(v);
+    range.value = isFinite(n) ? Math.max(spec.min, Math.min(spec.max, n)) : spec.min;
+  }
+}
+function paintAllParams(){ Object.keys(VIS_PARAM_SPECS).forEach(paintParam); }
+function renderParamSliders(){
+  Object.keys(VIS_PARAM_SPECS).forEach(function(key){
+    var spec = VIS_PARAM_SPECS[key];
+    var input = $(spec.sel);
+    if (!input || input.getAttribute("data-pslider")) return;
+    input.setAttribute("data-pslider", "1");
+    var row = document.createElement("div");
+    row.className = "prow"; row.setAttribute("data-prow", key);
+    row.innerHTML = '<input type="range" class="pslider" min="' + spec.min + '" max="' + spec.max
+      + '" step="' + spec.step + '"><span class="pbub auto">内置（未设置）</span>';
+    input.parentNode.appendChild(row);
+    var range = row.querySelector(".pslider");
+    range.addEventListener("input", function(){
+      input.value = range.value;
+      paintParam(key);
+      input.dispatchEvent(new Event("change"));
+    });
+    input.addEventListener("input", function(){ paintParam(key); });
+    paintParam(key);
+  });
+}
+/* 公告手机框预览：按用户端公告条的近似样式（色调/级别/可关/跳转）
+   实时呈现当前编辑值；维护级公告画维护页示意。 */
+function renderNoticePhone(){
+  var box = $("#notice-phone"); if (!box) return;
+  var on = $("#f-notice-on") && $("#f-notice-on").checked;
+  var txt = ($("#f-notice-text") || {}).value || "";
+  var tone = ($("#f-notice-tone") || {}).value || "info";
+  var lv = ($("#f-notice-level") || {}).value || "info";
+  var from = dtLocalToMs(($("#f-notice-from") || {}).value || "");
+  var to = dtLocalToMs(($("#f-notice-to") || {}).value || "");
+  var s = visNoticeState(on ? { text: txt, level: lv, from: from, to: to } : null, Date.now());
+  var head = '<div class="np-status"><span>9:41</span><span>知课</span><span>📶 🔋</span></div>'
+    + '<div class="np-appbar">概览</div>';
+  var body;
+  if (lv === "maint" && on){
+    body = '<div class="np-maint"><p style="font-size:22px;margin:4px">🛠</p><p><b>系统维护中</b></p>'
+      + "<p>" + (txt ? escH(txt) : "正在维护，请稍后再试") + "</p></div>";
+  } else if (!on || !txt.trim()){
+    body = '<div class="np-bar tone-info"><span class="np-txt" style="opacity:.65">'
+      + (!on ? "公告未开启，用户端不显示" : "公告文案为空") + "</span></div>"
+      + '<div class="np-lines"><i style="width:62%"></i><i style="width:88%"></i><i style="width:45%"></i></div>';
+  } else {
+    body = '<div class="np-bar tone-' + escH(tone) + '"><span class="np-txt">'
+      + (lv === "important" ? "❗ " : "") + escH(txt) + "</span>"
+      + (($("#f-notice-link") || {}).value ? '<span class="np-x">›</span>' : "")
+      + (($("#f-notice-dismiss") || {}).checked ? '<span class="np-x">✕</span>' : "")
+      + "</div>"
+      + '<div class="np-lines"><i style="width:62%"></i><i style="width:88%"></i><i style="width:45%"></i></div>';
+  }
+  var badge = s.state === "on" ? '<span class="badge on">展示中</span>'
+    : s.state === "pending" ? '<span class="badge" style="color:var(--warn);border-color:var(--warn)">未到展示期</span>'
+    : s.state === "expired" ? '<span class="badge off">已过期</span>'
+    : '<span class="badge auto">未开启</span>';
+  var sub = s.state === "on" && s.remainMs != null && s.remainMs > 0
+    ? '<div class="sub" style="text-align:center;font-size:12px;color:var(--mut)">还剩 ' + fmtRemain(s.remainMs) + "</div>" : "";
+  box.innerHTML = head + body + '<div class="np-state">' + badge + "</div>" + sub;
+}
+function syncNoticeChips(){
+  var sel = $("#f-notice-dur"); if (!sel) return;
+  $$("#notice-dur-chips .pchip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-dur") === sel.value);
+  });
+}
+/* 发布步骤条：六步与 publishAll 管线一一对应（拉基线/合并在
+   prepareHotPublish，校验/签名/写入/回读在 publishAll+push）。 */
+var PUB_STEPS = ["拉基线", "合并", "校验", "签名", "写入", "回读"];
+var PUB_STEPS_ACTIVE = false, PUB_STEP_CUR = -1, pubStepState = null;
+function renderPubSteps(){
+  var box = $("#pub-steps"); if (!box) return;
+  if (!pubStepState){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = pubStepState.map(function(st, i){
+    var inner = st === "done" ? "✓" : st === "fail" ? "✕" : String(i + 1);
+    return '<span class="step ' + st + '">' + (i ? '<span class="sconn"></span>' : "")
+      + '<span class="si">' + inner + "</span>" + PUB_STEPS[i] + "</span>";
+  }).join("");
+}
+function pubStepsBegin(){
+  pubStepState = PUB_STEPS.map(function(){ return ""; });
+  PUB_STEP_CUR = -1; renderPubSteps();
+}
+function pubStepsReset(){ pubStepState = null; PUB_STEP_CUR = -1; renderPubSteps(); }
+function pubStepSet(i, st){
+  if (!pubStepState) pubStepsBegin();
+  pubStepState[i] = st; renderPubSteps();
+}
+function pubMark(i){
+  if (!PUB_STEPS_ACTIVE) return;
+  PUB_STEP_CUR = i;
+  if (!pubStepState) pubStepsBegin();
+  for (var k = 0; k < i; k++) if (pubStepState[k] !== "fail") pubStepState[k] = "done";
+  pubStepState[i] = "doing"; renderPubSteps();
+}
+function pubStepsAllDone(){
+  if (!pubStepState) return;
+  pubStepState = pubStepState.map(function(){ return "done"; });
+  renderPubSteps();
+}
+function pubStepFail(){
+  if (!pubStepState) return;
+  var i = PUB_STEP_CUR;
+  if (i < 0) for (var k = 0; k < pubStepState.length; k++) if (pubStepState[k] === "doing") { i = k; break; }
+  if (i >= 0) pubStepState[i] = "fail";
+  renderPubSteps();
+}
+function bindVisuals(){
+  renderParamSliders();
+  bindSwitchSearch();
+  document.addEventListener("change", function(e){
+    var el = e.target;
+    if (el && el.classList && (el.classList.contains("defsel")
+      || (el.type === "checkbox" && el.closest && el.closest(".swcard, .swrow")))) paintSwitchCards();
+  });
 }
 /* ================= v5.52 模块状态（各模块「当前生效状态」行 + 总览格） =================
    只读汇总：从 Store（编辑态）与门禁 state 计算一句话状态，写进各模块
@@ -3853,6 +4629,7 @@ function renderModuleStates(){
     });
     var g0 = document.getElementById("mod-status");
     if (g0) g0.innerHTML = '<span style="grid-column:1/-1;color:var(--bad,#d64a3f)">模块状态读取失败：热更新配置不可达，检查网络后刷新</span>';
+    try { renderDashboard(); } catch (e) {}
     return;
   }
   var M = [];
@@ -3916,6 +4693,7 @@ function renderModuleStates(){
   if (grid) grid.innerHTML = M.map(function(m){
     return '<a href="' + m.href + '"><b>' + escH(m.name) + '</b><span>' + escH(m.t) + '</span></a>';
   }).join("");
+  try { renderDashboard(); } catch (e) {}
 }
 /* ================= v5.45 发布向导 + 发布前预检 =================
    向导把控制台侧发版动作串成一条线（版本与说明 → 安装包核对 →
@@ -4091,12 +4869,20 @@ function renderNav(){
   }).join("");
 }
 function renderKillRows(){
+  var seenBox = {};
   KILL_FIELDS.forEach(function(pair){
     var box = document.getElementById(KILL_MOD[pair[0]]);
     if (!box) return;
+    if (!seenBox[KILL_MOD[pair[0]]]){
+      seenBox[KILL_MOD[pair[0]]] = 1;
+      var wh = document.createElement("div");
+      wh.className = "wallhead"; wh.setAttribute("data-wall", "kill");
+      box.appendChild(wh);
+    }
     var id = pair[0].slice(1);
     var d = document.createElement("div");
-    d.className = "swrow";
+    d.className = "swcard";
+    d.setAttribute("data-q", (pair[2] + " " + pair[3] + " " + pair[1]).toLowerCase());
     d.innerHTML = '<div class="swtxt"><b>' + escH(pair[2]) + '</b><span>' + escH(pair[3]) + '</span>'
       + '<span class="fxt">熔断对所有人立即生效；发布后 App 打开或切回前台即生效</span></div>'
       + '<label class="sw"><input type="checkbox" id="' + id + '" checked><i></i></label>';
@@ -4106,6 +4892,7 @@ function renderKillRows(){
 
 renderNav(); renderKillRows();
 bindNotice(); bindSwitches(); bindCfgForms(); bindTextRows(); bindWinDurs(); bindHomeSvc(); bindDefOn();
+bindVisuals();   /* 567 可视化接线：参数滑杆 / 开关墙搜索 / 拨动即时着色 */
 boot();
 
 </script>
