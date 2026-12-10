@@ -1,5 +1,73 @@
 [
   {
+    "v": 27,
+    "note": "",
+    "updated": "2026-12-10 19:42",
+    "sections": {
+      "patch": false,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "公告：系统自动优化中"
+    ],
+    "payload": {
+      "v": 27,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": true,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": true,
+          "cxremind": true,
+          "cxbg": true,
+          "cxpush": true,
+          "cxact": true,
+          "cxmerge": true,
+          "cxgroup": true,
+          "cxcd": true,
+          "cxnotice": true,
+          "cxevents": true,
+          "cxdnd": true,
+          "cxmute": true,
+          "cxbatch": true
+        },
+        "diagVisible": false,
+        "notice": {
+          "text": "系统自动优化中",
+          "tone": "info",
+          "to": 1796946060000,
+          "dismiss": true
+        }
+      },
+      "note": "",
+      "updated": "2026-12-10 19:42",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "f5ba026c62647808bcf97de28b9c19a6f4562dcd1c7aefbcb72c60f96a166f86",
+      "auth2": "e6e48734506b3dc7cfadd7f1356b001ba0283a58ad66d77689f6432119bce4fd"
+    }
+  },
+  {
     "v": 26,
     "note": "",
     "updated": "2026-12-10 19:41",
@@ -606,56 +674,46 @@
       "公告：系统自动优化中",
       "参数 defOn 有变化"
     ],
-    "payload": {
-      "v": 16,
-      "css": "",
-      "js": "",
-      "flags": {},
-      "cfg": {
-        "defOn": {
-          "svcdir": true,
-          "ocrauto": true,
-          "livenote": true,
-          "livebreak": true,
-          "watch": true,
-          "cxlive": true,
-          "cxsubmit": true,
-          "remind": true,
-          "chgnotify": true,
-          "biologin": true,
-          "relock": true,
-          "haptic": true,
-          "motion": true,
-          "progress": true,
-          "swipe": true,
-          "examcd": true,
-          "nettip": true,
-          "ring": true,
-          "focus": true,
-          "color": true,
-          "cxremind": true,
-          "cxbg": true,
-          "cxpush": true,
-          "cxact": true,
-          "cxmerge": true,
-          "cxgroup": true,
-          "cxcd": true
-        },
-        "notice": {
-          "text": "系统自动优化中",
-          "tone": "warn",
-          "dismiss": true,
-          "to": 1796846280000
-        },
-        "diagVisible": false
+    "cfg": {
+      "defOn": {
+        "svcdir": true,
+        "ocrauto": true,
+        "livenote": true,
+        "livebreak": true,
+        "watch": true,
+        "cxlive": true,
+        "cxsubmit": true,
+        "remind": true,
+        "chgnotify": true,
+        "biologin": true,
+        "relock": true,
+        "haptic": true,
+        "motion": true,
+        "progress": true,
+        "swipe": true,
+        "examcd": true,
+        "nettip": true,
+        "ring": true,
+        "focus": true,
+        "color": true,
+        "cxremind": true,
+        "cxbg": true,
+        "cxpush": true,
+        "cxact": true,
+        "cxmerge": true,
+        "cxgroup": true,
+        "cxcd": true
       },
-      "note": "",
-      "updated": "2026-12-10 13:34",
-      "minBuild": 0,
-      "maxBuild": 0,
-      "auth": "1bbbc414d610254cb60ec3de8ce8e19723a64e4b6a2a868ec9a0866e371037c6",
-      "auth2": "5a9c823b3f6f65bc6b2cc40336f30a2d704a3798478a46a54cbdb5937e8f8703"
-    }
+      "notice": {
+        "text": "系统自动优化中",
+        "tone": "warn",
+        "dismiss": true,
+        "to": 1796846280000
+      },
+      "diagVisible": false
+    },
+    "flags": {},
+    "slim": true
   },
   {
     "v": 14,
