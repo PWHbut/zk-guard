@@ -18,6 +18,8 @@ html,body{ overflow-x:clip; }
 body{ margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg); color:var(--ink); font-size:15px; line-height:1.55; }
 .wrap{ max-width:600px; margin:0 auto; padding:12px 12px 110px; }
+.wrap>*{ min-width:0; }
+.modgrid>*{ min-width:0; }
 header.top{ display:flex; align-items:center; gap:10px; padding:6px 2px 10px; }
 header.top .logo{ width:34px; height:34px; flex:none; }
 header.top h1{ font-size:19px; margin:0; }
@@ -124,6 +126,7 @@ body.pub-on .toast{ bottom:96px; }
    渲染层换形态不换字段：仪表盘 / 开关卡片墙 / 滑杆 / 手机预览 /
    生效区间条 / 变更卡片 / 发布步骤条，全部由 schema 驱动生成。 */
 .dash{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.dash>*{ min-width:0; }
 .dcard{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--card); }
 .dcard h4{ margin:0 0 6px; font-size:12.5px; color:var(--mut); font-weight:600;
   display:flex; align-items:center; gap:6px; }
@@ -143,10 +146,10 @@ body.pub-on .toast{ bottom:96px; }
 .badge.proto-bad{ color:#fff; background:var(--bad); border-color:var(--bad); }
 /* 开关卡片墙 */
 .wallhead{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:2px 0 6px; }
-.swcard{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin:6px 0;
+.swcard{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; padding:10px 12px; margin:6px 0;
   border:1px solid var(--line); border-radius:12px; background:var(--card);
   transition:border-color .15s, background .15s, box-shadow .15s; }
-.swcard .swtxt{ flex:1; min-width:0; }
+.swcard .swtxt{ flex:1 1 180px; min-width:0; }
 .swcard.is-off{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 5%, var(--card)); }
 .swcard.is-on{ border-color:var(--ok); }
 .swcard.hide{ display:none; }
@@ -156,9 +159,9 @@ body.pub-on .toast{ bottom:96px; }
 .pbub{ flex:none; font-size:12.5px; font-weight:600; background:var(--bg); border:1px solid var(--line);
   border-radius:999px; padding:1px 10px; white-space:nowrap; }
 .pbub.auto{ color:var(--mut); font-weight:500; }
-.prow{ display:flex; gap:8px; align-items:center; margin:2px 0 6px; }
+.prow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:2px 0 6px; }
 /* 公告手机预览 */
-.nphone{ border:2px solid var(--ink); border-radius:24px; padding:10px 10px 14px; max-width:300px;
+.nphone{ border:2px solid var(--ink); border-radius:24px; padding:10px 10px 14px; max-width:300px; width:100%;
   margin:10px auto; background:var(--card); }
 .nphone .np-status{ display:flex; justify-content:space-between; font-size:10px; color:var(--mut); padding:0 6px 6px; }
 .nphone .np-appbar{ font-weight:700; font-size:14px; padding:2px 4px 8px; }
@@ -184,7 +187,7 @@ body.pub-on .toast{ bottom:96px; }
 .winbar .wb-win{ position:absolute; top:2px; bottom:2px; border-radius:5px; background:var(--ok); opacity:.75; }
 .winbar .wb-win.past{ background:#c3cede; }
 .winbar .wb-now{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--bad); border-radius:2px; }
-.winbar .wb-lab{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--mut); margin-top:3px; gap:8px; }
+.winbar .wb-lab{ display:flex; flex-wrap:wrap; justify-content:space-between; font-size:11.5px; color:var(--mut); margin-top:3px; gap:8px; }
 .winbar .wb-state{ font-size:12px; margin-top:2px; }
 /* 变更卡片流 */
 .chggroup{ margin:8px 0 2px; font-weight:700; font-size:13.5px; }
@@ -215,11 +218,11 @@ body.pub-on .toast{ bottom:96px; }
 .hsprev{ font-size:12.5px; color:var(--mut); border:1px dashed var(--line); border-radius:10px;
   padding:7px 10px; margin-top:6px; }
 .hsprev b{ color:var(--ink); }
-.svccard{ display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line);
+.svccard{ display:flex; flex-wrap:wrap; gap:9px; align-items:flex-start; border:1px solid var(--line);
   border-radius:12px; padding:9px 10px; margin:6px 0; background:var(--card); }
 .svc-ava{ flex:none; width:38px; height:38px; border-radius:10px; background:var(--blue); color:#fff;
   display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; }
-.svc-fields{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.svc-fields{ flex:1 1 200px; min-width:0; display:flex; flex-direction:column; gap:5px; }
 .svc-fields input{ width:100%; }
 .svc-line1{ display:flex; gap:6px; align-items:center; }
 .svc-line1 .svc-name{ flex:1; min-width:0; }
@@ -228,6 +231,8 @@ body.pub-on .toast{ bottom:96px; }
   .meta{ grid-template-columns:1fr; }
   .defsel{ max-width:none; width:100%; min-height:40px; }
   .swrow{ flex-wrap:wrap; }
+  .dash{ grid-template-columns:1fr 1fr; }
+  .pbub{ white-space:normal; }
 }
 @media (min-width:768px){
   .wrap{ max-width:780px; }
@@ -281,12 +286,12 @@ body.pub-on .toast{ bottom:96px; }
     <li><b>发公告</b>：去「公告与文案」，打开公告开关、写文案、选展示时长，最后点页面下方发布栏的「发布」。</li>
     <li><b>关掉某个功能</b>：去对应板块把熔断开关关掉，再点「发布」。熔断对所有人立即生效。</li>
     <li><b>只改新用户默认</b>：各板块的「默认开 / 关」下拉只影响没在 App 里拨过开关的用户，永远覆盖不了用户自己的选择。</li>
-    <li><b>停服 / 恢复</b>：去「门禁与安全」点停止或启动，再点「发布」。</li>
-    <li><b>限制低版本</b>：在「门禁与安全」选最低可用版本，记下后点「发布」。</li>
+    <li><b>停服 / 恢复</b>：去「门禁与安全」点停止或启动，确认后立即生效，不用再点发布（急停开关一步到位）。</li>
+    <li><b>限制低版本</b>：在「门禁与安全」选最低可用版本，点「应用并发布」立即生效。</li>
     <li><b>发补丁</b>：去「热更新」改样式 / 脚本 / 模块，再点「发布」；发布前会先给你看一份完整的变更清单。</li>
     <li><b>发错了</b>：去「发布历史」，可整份回滚、分段回滚或按模块恢复到任意一份历史快照。</li>
   </ol>
-  <p class="tip">全站只有一条发布路径：任何板块的改动都先记在本页，点下方发布栏的「发布」后统一走「拉线上基线 → 三方合并 → 校验 → 签名自检 → 写入 → 回读比对」。发布失败会按凭据 / 网络 / 冲突分类给出恢复办法，并可原地续发。</p>
+  <p class="tip">发布路径：各板块的普通改动先记在本页，点下方发布栏的「发布」后统一走「拉线上基线 → 三方合并 → 校验 → 签名自检 → 写入 → 回读比对」；门禁的停服 / 启动 / 最低版本 / 版本策略是例外，确认后立即单独发布——急停不能等。发布失败会按凭据 / 网络 / 冲突分类给出恢复办法，并可原地续发。</p>
 </details>
 
 <div class="bar" id="stale-bar">
@@ -436,7 +441,7 @@ body.pub-on .toast{ bottom:96px; }
   <p class="modstate" id="ms-gate">当前状态：—</p>
   <p class="tip" id="guard-diff"></p>
   <h3>应用总开关</h3>
-  <p class="tip">停止 = 所有已安装版本最迟 1 分钟内停用（本机缓存数据不丢）；这里只是记下改动，点页面下方「发布」后才生效。</p>
+  <p class="tip">停止 = 点下方「停止所有用户」并确认后<b>立即停用</b>：所有已安装版本最迟 1 分钟内停用（本机缓存数据不丢），不需要再点发布；「启动所有用户」同理，确认后立即恢复。</p>
   <div class="bigseg row"><button id="b-on" type="button">启动所有用户</button>
   <button id="b-off" type="button" style="border-color:var(--bad);color:var(--bad)">停止所有用户</button></div>
   <details><summary>停服时给用户看的原因（可空）</summary>
@@ -445,7 +450,7 @@ body.pub-on .toast{ bottom:96px; }
   <h3>最低可用版本</h3>
   <p class="tip" id="mv-online">线上最新版：—</p>
   <div class="row"><select id="mv-ver" style="flex:1"></select>
-  <button class="mini" id="mv-apply" type="button">记下设置</button></div>
+  <button class="mini" id="mv-apply" type="button">应用并发布</button></div>
   <p class="tip" id="mv-now"></p>
   <h3>按版本控制（高级）</h3>
   <details>
@@ -465,7 +470,7 @@ body.pub-on .toast{ bottom:96px; }
       <button type="button" data-m="block">停用</button>
       <button type="button" data-m="upgrade">强制更新</button></span></div>
     <p class="impact" id="impact"></p>
-    <div class="row"><button class="mini" id="b-publish" type="button">记下这份策略</button>
+    <div class="row"><button class="mini" id="b-publish" type="button">发布控制策略（需要密钥）</button>
     <button class="mini" id="b-reset" type="button">恢复全部可用</button></div>
     <h3>效果模拟</h3>
     <div class="row"><label>模拟版本码<br><input type="number" id="s-build" value="69"></label>
@@ -2864,14 +2869,23 @@ function rememberKey(){
    让「停止所有用户」名不副实。 */
 async function quickSwitch(on, btn){
   var idle = null;                 // 复合结构按钮，push 结束后整体还原 HTML
+  /* v5.62 恢复旧版行为：停服/启动是急停开关，确认后立即签名直发 guard.json，
+     不进统一发布队列——重构时曾改为「记下改动等发布」，真机实报停服按了没反应。 */
   if (!on){
-    if (!(await confirmDlg("请确认", "确认停止所有用户使用知课？\n\n点下方「发布」后，所有已安装版本最迟 1 分钟内停用；本机缓存数据不会丢失，之后可一键恢复。", "记下停服", true))) return;
+    var key = await ensureKey("确认停止所有用户使用知课？\n\n所有已安装版本最迟 1 分钟内停用；本机缓存数据不会丢失，之后可一键恢复。", true);
+    if (!key) return;
     state.enabled = false; state.def = "block"; state.rules = []; state.minBuild = 0;
+    rememberKey(); render();
+    var ok1 = await push(FILE, payload(key), "chore(guard): 停止全部用户", btn, idle);
+    if (ok1){ guardDirty = false; var gd1 = $("#guard-diff"); if (gd1) gd1.textContent = ""; }
   } else {
-    if (!(await confirmDlg("请确认", "确认启动所有用户服务？\n\n点下方「发布」后，所有已安装版本最迟 1 分钟内恢复正常使用。", "记下启动", false))) return;
+    var key2 = await ensureKey("确认启动所有用户服务？\n\n所有已安装版本最迟 1 分钟内恢复正常使用。", false);
+    if (!key2) return;
     state.enabled = true; state.def = "allow"; state.rules = []; state.reason = ""; state.minBuild = 0;
+    rememberKey(); render();
+    var ok2 = await push(FILE, payload(key2), "chore(guard): 启动全部用户", btn, idle);
+    if (ok2){ guardDirty = false; var gd2 = $("#guard-diff"); if (gd2) gd2.textContent = ""; }
   }
-  render(); guardEditNote();
 }
 $("#b-on").onclick = function(){ quickSwitch(true, this); };
 $("#b-off").onclick = function(){ quickSwitch(false, this); };
@@ -2956,20 +2970,21 @@ syncConsoleVersion();
 $("#mv-apply").onclick = async function(){
   var code = Number($("#mv-ver").value)||0;
   var need = code
-    ? "确认把最低可用版本记为 " + verName(code) + "（版本码 " + code + "）？\n\n"
-      + "点下方「发布」后，只有版本码 ≤ " + (code - 1) + " 的客户端会被弹窗拦住；"
+    ? "确认把最低可用版本设为 " + verName(code) + "（版本码 " + code + "）？\n\n"
+      + "只有版本码 ≤ " + (code - 1) + " 的客户端会被弹窗拦住；"
       + "版本码 " + code + " 及以上的客户端照常可用。\n\n"
       + "⚠ 注意：「最低 " + code + "」意味着该版本本身是放行的；拿它自测不会被拦，这是正常的，不是没生效。\n\n"
       + "本机缓存数据不会丢失。"
-    : "确认取消最低版本限制，恢复所有版本可用？（点下方「发布」后生效）";
-  if (!(await confirmDlg("请确认", need, "记下设置", !!code))) return;
+    : "确认取消最低版本限制，恢复所有版本可用？";
+  var key = await ensureKey(need, !!code);
+  if (!key) return;
   if (!code){
     state.enabled = true; state.def = "allow"; state.rules = [];
     state.minBuild = 0; state.reason = "";
   } else {
-    state.enabled = false;
-    state.def = "block";
-    state.minBuild = code;
+    state.enabled = false;      // 覆盖读不懂版本规则的 v5.6 及更早客户端
+    state.def = "block";        // 未命中任何规则的兜底
+    state.minBuild = code;      // 双保险：客户端 minBuild 分支也会强制更新
     state.reason = "";
     state.rules = [
       { minBuild: 0, maxBuild: code-1, mode: "upgrade", reason: "",
@@ -2978,7 +2993,11 @@ $("#mv-apply").onclick = async function(){
         label: "最低版本及以上 → 放行" }
     ];
   }
-  render(); guardEditNote();
+  rememberKey(); render();
+  var okm = await push(FILE, payload(key),
+       "chore(guard): " + (code ? "设置最低可用版本 " + verName(code) : "取消最低版本限制"),
+       this, "应用并发布");
+  if (okm){ guardDirty = false; var gdm = $("#guard-diff"); if (gdm) gdm.textContent = ""; }
 };
 
 /* ③ 按版本控制 */
@@ -3017,9 +3036,12 @@ $("#rules").addEventListener("click", function(e){
 });
 $("#s-go").onclick = simulate;
 $("#s-build").addEventListener("input", simulate);
-$("#b-publish").onclick = function(){
-  guardEditNote();
-  toast("控制策略已记下：点页面下方发布栏的「发布」统一发布");
+$("#b-publish").onclick = async function(){
+  var key = await ensureKey("确认发布这份控制策略？\n\n影响摘要已在上方列出，最迟 1 分钟内覆盖在线设备。", true);
+  if (!key) return;
+  rememberKey();
+  var okp = await push(FILE, payload(key), "chore(guard): 发布版本控制策略", this, "发布控制策略（需要密钥）");
+  if (okp){ guardDirty = false; var gdp = $("#guard-diff"); if (gdp) gdp.textContent = ""; }
 };;
 $("#b-reset").onclick = function(){ quickSwitch(true, this); };
 $("#b-copy").onclick = function(){
