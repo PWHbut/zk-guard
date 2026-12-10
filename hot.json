@@ -1,5 +1,5 @@
 {
-  "v": 19,
+  "v": 20,
   "css": "",
   "js": "",
   "flags": {},
@@ -42,13 +42,13 @@
       "text": "系统自动优化中",
       "tone": "warn",
       "dismiss": true,
-      "to": 1796846280000
+      "to": 1796945520000
     }
   },
   "note": "",
-  "updated": "2026-12-10 15:51",
+  "updated": "2026-12-10 19:32",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "082043090433c9186a5c2e2632cac80c3d454122fe9942fa0a4c9ee26592a9be",
-  "auth2": "27522dcc04d1c0deaba7e5aea5a27085a63663c605e5b308f8b8ed9073fb8e51"
+  "auth": "4972b96ad1af34fca2ff52cc0b72f09cda4c5208fc675a484417ac2ba4555fc3",
+  "auth2": "5c7c575ac7a4c515421a9948295fb9e25fc12b0b9ce6bdfcc8426c76fdbcd87a"
 }
