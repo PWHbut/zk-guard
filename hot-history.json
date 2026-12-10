@@ -1,5 +1,69 @@
 [
   {
+    "v": 16,
+    "note": "",
+    "updated": "2026-12-10 13:34",
+    "sections": {
+      "patch": false,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "公告：系统自动优化中",
+      "参数 defOn 有变化"
+    ],
+    "payload": {
+      "v": 16,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": true,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": true,
+          "cxremind": true,
+          "cxbg": true,
+          "cxpush": true,
+          "cxact": true,
+          "cxmerge": true,
+          "cxgroup": true,
+          "cxcd": true
+        },
+        "notice": {
+          "text": "系统自动优化中",
+          "tone": "warn",
+          "dismiss": true,
+          "to": 1796846280000
+        },
+        "diagVisible": false
+      },
+      "note": "",
+      "updated": "2026-12-10 13:34",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "1bbbc414d610254cb60ec3de8ce8e19723a64e4b6a2a868ec9a0866e371037c6",
+      "auth2": "5a9c823b3f6f65bc6b2cc40336f30a2d704a3798478a46a54cbdb5937e8f8703"
+    }
+  },
+  {
     "v": 14,
     "note": "",
     "updated": "2026-12-10 11:58",
@@ -334,25 +398,15 @@
     "summary": [
       "首次记录（整份快照）"
     ],
-    "payload": {
-      "v": 9,
-      "css": "",
-      "js": "",
-      "flags": {},
-      "cfg": {
-        "notice": {
-          "text": "",
-          "tone": "warn",
-          "dismiss": true,
-          "to": 1796794440000
-        }
-      },
-      "note": "",
-      "updated": "2026-12-09 13:33",
-      "minBuild": 0,
-      "maxBuild": 0,
-      "auth": "cc72212227323752a0b5ea7a5c79d5f1f9ba78671d5ab2042769c7904e056a2d",
-      "auth2": "cc6152bf3ea6953e68b78fe35e04c591315ef21534bf18e58ac827d7b03cef50"
-    }
+    "cfg": {
+      "notice": {
+        "text": "",
+        "tone": "warn",
+        "dismiss": true,
+        "to": 1796794440000
+      }
+    },
+    "flags": {},
+    "slim": true
   }
 ]
