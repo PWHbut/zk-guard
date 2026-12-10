@@ -1,5 +1,73 @@
 [
   {
+    "v": 25,
+    "note": "",
+    "updated": "2026-12-10 19:40",
+    "sections": {
+      "patch": true,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "公告：系统自动优化中"
+    ],
+    "payload": {
+      "v": 25,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": true,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": true,
+          "cxremind": true,
+          "cxbg": true,
+          "cxpush": true,
+          "cxact": true,
+          "cxmerge": true,
+          "cxgroup": true,
+          "cxcd": true,
+          "cxnotice": true,
+          "cxevents": true,
+          "cxdnd": true,
+          "cxmute": true,
+          "cxbatch": true
+        },
+        "diagVisible": false,
+        "notice": {
+          "text": "系统自动优化中",
+          "tone": "info",
+          "to": 1796946000000
+        }
+      },
+      "note": "",
+      "updated": "2026-12-10 19:40",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "text": {},
+      "auth": "15a1c29b269e83697b73dd3a856b8c65267d9813c50fd55ee31249988a950ff7",
+      "auth2": "a2a0bfab5d619bd4068e56030e7eb8db1bcfc02ca224f37bc6c1f5deb152656f"
+    }
+  },
+  {
     "v": 24,
     "note": "",
     "updated": "2026-12-10 19:36",
@@ -583,23 +651,13 @@
     "summary": [
       "无实质变化（仅版本号 / 说明）"
     ],
-    "payload": {
-      "v": 12,
-      "css": "",
-      "js": "",
-      "flags": {},
-      "cfg": {
-        "defOn": {
-          "color": false
-        }
-      },
-      "note": "",
-      "updated": "2026-12-10 11:09",
-      "minBuild": 0,
-      "maxBuild": 0,
-      "auth": "eb7a7568c1252392404e6ac8039e1102815dade4544a023dc8148d2b76d56856",
-      "auth2": "08687a3a6ce3d9b3ffdca0d5ff309adb3311990ca379aa0b23022375f39ba073"
-    }
+    "cfg": {
+      "defOn": {
+        "color": false
+      }
+    },
+    "flags": {},
+    "slim": true
   },
   {
     "v": 11,
