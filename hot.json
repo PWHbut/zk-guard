@@ -5,13 +5,32 @@
   "flags": {},
   "cfg": {
     "defOn": {
-      "color": false
+      "svcdir": true,
+      "ocrauto": true,
+      "livenote": true,
+      "livebreak": true,
+      "watch": true,
+      "cxlive": true,
+      "cxsubmit": true,
+      "remind": true,
+      "chgnotify": true,
+      "biologin": true,
+      "relock": true,
+      "haptic": true,
+      "motion": true,
+      "progress": true,
+      "swipe": true,
+      "examcd": true,
+      "nettip": true,
+      "ring": true,
+      "focus": true,
+      "color": true
     }
   },
   "note": "",
   "updated": "2026-12-10 11:09",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "eb7a7568c1252392404e6ac8039e1102815dade4544a023dc8148d2b76d56856",
-  "auth2": "08687a3a6ce3d9b3ffdca0d5ff309adb3311990ca379aa0b23022375f39ba073"
+  "auth": "386ddd08067e0358de27ab7648f782945fba85a23765ce427527fd23847060e9",
+  "auth2": "87eb356fdc77dc1bf2f12605644127b9bb5ee17a687ac23cb6ae9eafb135f4fb"
 }
