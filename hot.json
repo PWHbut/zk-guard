@@ -1,5 +1,5 @@
 {
-  "v": 24,
+  "v": 25,
   "css": "",
   "js": "",
   "flags": {},
@@ -38,12 +38,18 @@
       "cxmute": true,
       "cxbatch": true
     },
-    "diagVisible": false
+    "diagVisible": false,
+    "notice": {
+      "text": "系统自动优化中",
+      "tone": "info",
+      "to": 1796946000000
+    }
   },
   "note": "",
-  "updated": "2026-12-10 19:36",
+  "updated": "2026-12-10 19:40",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "31022eae9e3f1a192554815c4f453b429ce6e4a9a0da29df6dd6e3aff61ce7a0",
-  "auth2": "e66047ad6e979a876a8dcd31265dbf26f072af9da2cbd2f0407768fd62ea131a"
+  "text": {},
+  "auth": "15a1c29b269e83697b73dd3a856b8c65267d9813c50fd55ee31249988a950ff7",
+  "auth2": "a2a0bfab5d619bd4068e56030e7eb8db1bcfc02ca224f37bc6c1f5deb152656f"
 }
