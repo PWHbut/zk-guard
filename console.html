@@ -293,6 +293,22 @@ input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
 @media (prefers-reduced-motion: reduce){
   *{ transition:none !important; }
 }
+/* 板块独立应用/取消：每张模块卡自带操作行，开关与应用都在本卡内 */
+.modact{ display:flex; align-items:center; gap:8px; margin:6px 0 10px; padding:8px 10px;
+  border:1px dashed var(--line); border-radius:10px; }
+.modact-state{ flex:1; font-size:12.5px; color:var(--mut); min-width:0; }
+.modact.dirty{ border-style:solid; border-color:var(--warn);
+  background:color-mix(in srgb, var(--warn) 6%, var(--card)); }
+.modact.dirty .modact-state{ color:var(--warn); font-weight:600; }
+.modact-apply:not(:disabled){ background:var(--blue); border-color:var(--blue);
+  color:#fff; font-weight:600; }
+.modact button:disabled{ opacity:.45; cursor:default; }
+/* 平板/电脑：导航换行铺开，不横向截断 */
+@media (min-width:768px){
+  .catnav{ flex-wrap:wrap; overflow-x:visible; }
+}
+header.top h1{ white-space:nowrap; }
+header.top button{ white-space:nowrap; flex:none; }
 </style>
 </head>
 <body>
@@ -321,7 +337,6 @@ input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
     <div><span>最近发布</span> <b id="m-last">—</b></div>
   </div>
   <div class="dash" id="dash"></div>
-  <div class="modgrid" id="mod-status"></div>
   <div id="pub-probe" style="margin-top:8px"></div>
   <div class="steps" id="pub-steps" hidden></div>
   <div class="row" style="margin-top:10px"><input type="search" id="sw-search" style="flex:1" placeholder="搜索开关：输入名称，过滤下方全部熔断 / 默认开关卡片"></div>
@@ -332,7 +347,8 @@ input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
 <details class="card fold" id="guide">
   <summary>使用说明（点开看）</summary>
   <ol class="cred-guide">
-    <li><b>发公告</b>：去「公告与文案」，打开公告开关、写文案、选展示时长，最后点页面下方发布栏的「发布」。</li>
+    <li><b>发公告</b>：去「公告与文案」，打开公告开关、写文案、选展示时长，最后点该卡片顶部的「应用本板块」。</li>
+    <li><b>每个板块独立应用</b>：每张板块卡顶部都有「应用本板块 / 取消改动」——改完哪块就应用哪块，其它板块未应用的改动不受影响；想一次全发，点页面下方发布栏的「发布」。</li>
     <li><b>关掉某个功能</b>：去对应板块把熔断开关关掉，再点「发布」。熔断对所有人立即生效。</li>
     <li><b>只改新用户默认</b>：各板块的「默认开 / 关」下拉只影响没在 App 里拨过开关的用户，永远覆盖不了用户自己的选择。</li>
     <li><b>停服 / 恢复</b>：去「门禁与安全」点停止或启动，确认后立即生效，不用再点发布（急停开关一步到位）。</li>
@@ -1891,6 +1907,7 @@ function updateHotDiff(){
       }).join("")
     : "还没有改动（和线上正在生效的内容一样）");
   syncPubBar(groups);
+  try { refreshModuleActions(groups); } catch (e) {}
 }
 /* 全局发布栏：任何模块改出的未发布变更都汇总在这里，点「发布」走
    #h-save 同一条发布流程。在哪个模块改的，就在哪个模块点发布，
@@ -3275,6 +3292,130 @@ async function publishAll(){
     PUB_STEPS_ACTIVE = false;   /* 567 步骤条：发布结束，结果条停在终态 */
   }
 };
+/* ===== 板块独立应用/取消：每个板块自带「应用本板块 / 取消改动」，
+   开关与应用都在本卡内，不必满页找全局发布。应用 = 只把本板块的
+   切片合并到线上最新基线发布（applyModuleSlice），其它板块未应用
+   的改动原样保留；取消 = 本板块编辑恢复为线上现状。发布事务、
+   签名自检、回滚快照与全局发布同一套。 ===== */
+function injectModuleActions(){
+  Object.keys(MODULE_SLICES).forEach(function(modKey){
+    var card = document.getElementById("card-" + modKey);
+    if (!card || card.querySelector(".modact")) return;
+    var row = document.createElement("div");
+    row.className = "modact"; row.setAttribute("data-modact", modKey);
+    row.innerHTML = '<span class="modact-state">与线上一致</span>'
+      + '<button type="button" class="mini modact-revert" disabled>取消改动</button>'
+      + '<button type="button" class="mini modact-apply" disabled>应用本板块</button>';
+    var anchor = card.querySelector(".modstate") || card.querySelector("h2");
+    if (anchor && anchor.nextSibling) card.insertBefore(row, anchor.nextSibling);
+    else card.appendChild(row);
+    row.querySelector(".modact-apply").onclick = function(){ publishModule(modKey, this); };
+    row.querySelector(".modact-revert").onclick = function(){ revertModule(modKey); };
+  });
+  refreshModuleActions();
+}
+function refreshModuleActions(groups){
+  if (!groups) {
+    groups = [];
+    if (hotBase) { try { groups = hotChangeGroups(hotBase, hotPayload()); } catch (e) {} }
+  }
+  document.querySelectorAll(".modact").forEach(function(row){
+    var modKey = row.getAttribute("data-modact"), g = null;
+    groups.forEach(function(x){ if (x.key === modKey) g = x; });
+    var n = g ? g.lines.length : 0;
+    row.querySelector(".modact-state").textContent = n
+      ? "有 " + n + " 处改动未应用" : "与线上一致";
+    row.classList.toggle("dirty", !!n);
+    row.querySelector(".modact-apply").disabled = !n;
+    row.querySelector(".modact-revert").disabled = !n;
+  });
+}
+async function publishModule(modKey, btn){
+  var meta = MODULE_SLICES[modKey]; if (!meta) return;
+  if (PUB_LOCK) { toast("正在发布中，请等这一发完成"); return; }
+  var cur; try { cur = hotPayload(); } catch (e) { toast(e.message); return; }
+  var mine = null;
+  (hotBase ? hotChangeGroups(hotBase, cur) : []).forEach(function(g){
+    if (g.key === modKey) mine = g;
+  });
+  if (!mine) { toast("「" + meta.label + "」没有未应用的改动"); return; }
+  var key = await ensureKey(null, false); if (!key) return; rememberKey();
+  var okc = await confirmDlg("应用「" + meta.label + "」板块",
+    "只发布本板块的改动，其它板块未应用的改动保持不动：\n\n· "
+    + mine.lines.map(function(l){ return l.replace(/<[^>]+>/g, ""); }).join("\n· ")
+    + "\n\n发布后先自动存一份回滚快照，再写入并逐项回读校验；中途失败会自动恢复发布前内容。",
+    "确认应用本板块", false);
+  if (!okc) return;
+  PUB_LOCK = true; PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);
+  try {
+    var live = await fetchAuthoritative(HFile);
+    if (live && !hotLiveUsable(live, hotBase)) live = null;
+    if (!live) {
+      var pub = await readJson(HFile);
+      var pl = pub && pub.data;
+      if (hotLiveUsable(pl, hotBase)) live = pl;
+    }
+    if (!live) {
+      toast("没能核对线上最新补丁（网络或凭据问题），为避免覆盖线上较新内容，已停止应用。请检查网络与凭据，点「强制刷新配置」后再试");
+      pubStepSet(0, "fail"); return;
+    }
+    lastPublishSnapshot = JSON.parse(JSON.stringify(live));
+    var obj = applyModuleSlice(live, cur, modKey);
+    obj.v = hotNextVersion(cur.v, live.v);
+    obj.updated = today();
+    delete obj.auth; delete obj.auth2; delete obj.auth3;
+    signHotFields(obj, key);
+    var privEmpty = !(($("#h-privkey").value || "").trim());
+    if (privEmpty && ((obj.js && String(obj.js).trim()) || (obj.mods && obj.mods.length))) {
+      var okd = await confirmDlg("未填补丁签名私钥",
+        "线上补丁包含脚本代码或功能模块，但「系统与凭据」里没有填补丁签名私钥。\n\n"
+        + "继续应用的话，新补丁只带对称签名（auth/auth2）：现行客户端可以正常接收并生效，但签名强度低一级。\n\n"
+        + "建议先去「系统与凭据」填入私钥再应用；确认这次就这样发，点「继续应用」。",
+        "继续应用", false);
+      if (!okd) { pubStepsReset(); return; }
+    }
+    pubMark(2);
+    try { obj = await attachAuth3(obj); } catch (e) { toast(e.message); pubStepSet(3, "fail"); return; }
+    var snap = lastPublishSnapshot, prevHist = null;
+    try { prevHist = await fetchAuthoritative(HIST_FILE); } catch (e) {}
+    if (!Array.isArray(prevHist))
+      prevHist = Array.isArray(histList) ? JSON.parse(JSON.stringify(histList)) : null;
+    var stepDone = 0;
+    pubMark(3);
+    var res = await pubTxnRun([
+      async function(){ var ok = await push(HFile, obj, "feat(hot): v" + obj.v + "（" + meta.label + "）", btn, "应用本板块"); if (ok) stepDone = 1; return ok; },
+      async function(){ return await saveHistoryVerified(obj); }
+    ], async function(){
+      if (!stepDone || !snap) return false;
+      return await rollbackPublish(snap, obj, prevHist);
+    });
+    if (res.ok) {
+      pubStepsAllDone();
+      hotBase = JSON.parse(JSON.stringify(obj));
+      var hv = $("#h-v"); if (hv) hv.value = obj.v + 1;
+      toast("「" + meta.label + "」已应用（补丁 v" + obj.v + "），客户端打开或切回前台即生效");
+      try { updateHotDiff(); } catch (e) {}
+      try { renderModuleStates(); } catch (e) {}
+    } else {
+      if (res.failedAt === 0) pubStepFail(); else pubStepSet(5, "fail");
+      if (res.failedAt > 0) toast(res.rolledBack
+        ? "应用未完整完成：已自动回滚到应用前内容，无半截状态，请稍后重试"
+        : "应用未完整完成且自动回滚失败：请到「发布历史」手动回滚到上一份快照");
+    }
+  } finally {
+    PUB_LOCK = false; PUB_STEPS_ACTIVE = false;
+  }
+}
+function revertModule(modKey){
+  var meta = MODULE_SLICES[modKey]; if (!meta || !hotBase) return;
+  var cur; try { cur = hotPayload(); } catch (e) { toast(e.message); return; }
+  fillHotEditor(applyModuleSlice(cur, hotBase, modKey));
+  try { syncForms(); } catch (e) {}
+  try { updateHotDiff(); } catch (e) {}
+  try { renderModuleStates(); } catch (e) {}
+  toast("「" + meta.label + "」的未应用改动已取消，恢复为线上现状");
+}
+window.addEventListener("load", function(){ try { injectModuleActions(); } catch (e) {} });
 $("#h-genkey").onclick = async function(){
   if (!window.crypto || !crypto.subtle) { toast("当前环境不支持 WebCrypto，无法生成密钥对"); return; }
   try {
@@ -4703,18 +4844,14 @@ function renderModuleStates(){
       var el = document.getElementById(id);
       if (el) el.textContent = "当前状态：热更新配置读取失败，检查网络后点右上角「强制刷新配置」";
     });
-    var g0 = document.getElementById("mod-status");
-    if (g0) g0.innerHTML = '<span style="grid-column:1/-1;color:var(--bad,#d64a3f)">模块状态读取失败：热更新配置不可达，检查网络后刷新</span>';
     try { renderDashboard(); } catch (e) {}
     return;
   }
-  var M = [];
   function one(id, name, href, fn){
     var t = "—";
     try { t = fn(); } catch (e) {}
     var el = document.getElementById(id);
     if (el) el.textContent = "当前状态：" + t;
-    M.push({ name: name, href: href, t: t });
   }
   one("ms-cred", "系统与凭据", "#card-sys", function(){
     return "控制台密钥 " + ($("#i-key") && $("#i-key").value ? "已填" : "未填")
@@ -4722,10 +4859,14 @@ function renderModuleStates(){
       + "；诊断入口 " + ($("#f-diag") && $("#f-diag").checked ? "开" : "关");
   });
   one("ms-notice", "公告与文案", "#card-notice", function(){
-    var n = cfg.notice;
+    var n = cfg.notice, now = Date.now();
     var nt = Object.keys(Store.text || {}).length;
-    return "公告 " + (n && !n.off ? "显示中（「" + String(n.text || "").slice(0, 14) + "…」）" : "关闭")
-      + "；文案替换 " + nt + " 条";
+    var st;
+    if (!n || n.off || !n.text) st = "关闭";
+    else if (n.to && now > n.to) st = "已过期（「" + String(n.text).slice(0, 14) + "…」已自动撤下）";
+    else if (n.from && now < n.from) st = "待生效（「" + String(n.text).slice(0, 14) + "…」）";
+    else st = "显示中（「" + String(n.text).slice(0, 14) + "…」）";
+    return "公告 " + st + "；文案替换 " + nt + " 条";
   });
   one("ms-cx", "学习通", "#card-cx", function(){
     var off = msOffs(flags, ["cx", "cxwork", "cxexam", "cxnotice", "cxres", "cxbind", "cxsubmit", "cxlive"]);
@@ -4765,10 +4906,6 @@ function renderModuleStates(){
       + "；样式 " + (hot.css ? "有" : "无") + " / 脚本 " + (hot.js ? "有" : "无")
       + " / 功能模块 " + ((hot.mods || []).length) + " 个";
   });
-  var grid = document.getElementById("mod-status");
-  if (grid) grid.innerHTML = M.map(function(m){
-    return '<a href="' + m.href + '"><b>' + escH(m.name) + '</b><span>' + escH(m.t) + '</span></a>';
-  }).join("");
   try { renderDashboard(); } catch (e) {}
 }
 /* ================= v5.45 发布向导 + 发布前预检 =================
