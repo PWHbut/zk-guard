@@ -1,5 +1,35 @@
 [
   {
+    "v": 12,
+    "note": "",
+    "updated": "2026-12-10 11:09",
+    "sections": {
+      "patch": false,
+      "cfg": false,
+      "flags": false
+    },
+    "summary": [
+      "无实质变化（仅版本号 / 说明）"
+    ],
+    "payload": {
+      "v": 12,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "color": false
+        }
+      },
+      "note": "",
+      "updated": "2026-12-10 11:09",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "eb7a7568c1252392404e6ac8039e1102815dade4544a023dc8148d2b76d56856",
+      "auth2": "08687a3a6ce3d9b3ffdca0d5ff309adb3311990ca379aa0b23022375f39ba073"
+    }
+  },
+  {
     "v": 11,
     "note": "",
     "updated": "2026-12-10 01:17",
