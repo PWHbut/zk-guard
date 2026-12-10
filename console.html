@@ -348,7 +348,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <summary>使用说明（点开看）</summary>
   <ol class="cred-guide">
     <li><b>发公告</b>：去「公告与文案」，打开公告开关、写文案、选展示时长，最后点该卡片顶部的「应用本板块」。</li>
-    <li><b>每个板块独立应用</b>：每张板块卡顶部都有「应用本板块 / 取消改动」——改完哪块就应用哪块，其它板块未应用的改动不受影响；想一次全发，点页面下方发布栏的「发布」。</li>
+    <li><b>每个板块独立应用</b>：每张板块卡顶部都有「应用本板块 / 放弃改动」——改完哪块就应用哪块，其它板块未应用的改动不受影响；想一次全发，点页面下方发布栏的「发布」。</li>
     <li><b>关掉某个功能</b>：去对应板块把熔断开关关掉，再点「发布」。熔断对所有人立即生效。</li>
     <li><b>只改新用户默认</b>：各板块的「默认开 / 关」下拉只影响没在 App 里拨过开关的用户，永远覆盖不了用户自己的选择。</li>
     <li><b>停服 / 恢复</b>：去「门禁与安全」点停止或启动，确认后立即生效，不用再点发布（急停开关一步到位）。</li>
@@ -457,7 +457,7 @@ header.top button{ white-space:nowrap; flex:none; }
 <section class="card" id="card-notice">
   <h2>公告与文案</h2>
   <p class="modstate" id="ms-notice">当前状态：—</p>
-  <div class="swrow"><div class="swtxt"><b>显示公告</b><span>打开后公告条会出现在用户端首页顶部。</span></div><label class="sw"><input type="checkbox" id="f-notice-on"><i></i></label></div>
+  <div class="swrow"><div class="swtxt"><b>显示公告</b><span>打开后公告条会出现在用户端首页顶部。</span><span class="fxt">撤下已发布的公告：关掉这个开关，再点卡片顶部「应用本板块」</span></div><label class="sw"><input type="checkbox" id="f-notice-on"><i></i></label></div>
   <div id="notice-fields">
     <div class="row"><label style="flex:1">公告文案<br><input type="text" id="f-notice-text" style="width:100%"></label></div>
     <div class="row"><label style="flex:1">展示时长（正式一步，必选）<br>
@@ -924,6 +924,7 @@ var ruleMode = "block";
 var lastPublishedRev = Number(localStorage.getItem("zk-last-rev") || 0) || 0;
 
 function $(s){ return document.querySelector(s); }
+function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 function toast(t){
   var el = $("#toast"); el.textContent = t; el.classList.add("show");
   clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("show"); }, 2600);
@@ -3292,7 +3293,7 @@ async function publishAll(){
     PUB_STEPS_ACTIVE = false;   /* 567 步骤条：发布结束，结果条停在终态 */
   }
 };
-/* ===== 板块独立应用/取消：每个板块自带「应用本板块 / 取消改动」，
+/* ===== 板块独立应用/取消：每个板块自带「应用本板块 / 放弃改动」，
    开关与应用都在本卡内，不必满页找全局发布。应用 = 只把本板块的
    切片合并到线上最新基线发布（applyModuleSlice），其它板块未应用
    的改动原样保留；取消 = 本板块编辑恢复为线上现状。发布事务、
@@ -3304,7 +3305,7 @@ function injectModuleActions(){
     var row = document.createElement("div");
     row.className = "modact"; row.setAttribute("data-modact", modKey);
     row.innerHTML = '<span class="modact-state">与线上一致</span>'
-      + '<button type="button" class="mini modact-revert" disabled>取消改动</button>'
+      + '<button type="button" class="mini modact-revert" disabled>放弃改动</button>'
       + '<button type="button" class="mini modact-apply" disabled>应用本板块</button>';
     var anchor = card.querySelector(".modstate") || card.querySelector("h2");
     if (anchor && anchor.nextSibling) card.insertBefore(row, anchor.nextSibling);
