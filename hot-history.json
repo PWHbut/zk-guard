@@ -1,5 +1,54 @@
 [
   {
+    "v": 14,
+    "note": "",
+    "updated": "2026-12-10 11:58",
+    "sections": {
+      "patch": false,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "参数 defOn 有变化"
+    ],
+    "payload": {
+      "v": 14,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": true,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": true
+        }
+      },
+      "note": "",
+      "updated": "2026-12-10 11:58",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "15821a3f957860e9e39383053fa9928e90f7208cd1390c674bbb5a4b02eb325e",
+      "auth2": "ba9d773fcedb7ddbbbcd973a24a7c04e32706db7b4c49bfcfa910fdb7bcfc216"
+    }
+  },
+  {
     "v": 12,
     "note": "",
     "updated": "2026-12-10 11:09",
