@@ -2,8 +2,8 @@
   "enabled": false,
   "minBuild": 81,
   "reason": "",
-  "updated": "2026-12-10 19:32",
-  "rev": 1796902374,
+  "updated": "2026-12-10 19:33",
+  "rev": 1796902411,
   "default": "block",
   "rules": [
     {
@@ -22,6 +22,6 @@
     }
   ],
   "consoleVer": "5.61.0",
-  "auth": "6bdec940a8b8a76a187d58dd9fb87241074cc45442ffa3c075e89e18d7d2f304",
-  "authV2": "055a7c680a85c9745ed6ceef9c7ee241e89b52f4163ff7d6a8f3981ac39a14d1"
+  "auth": "a4c752cc1b7f4ae5811d46a36d9d0343ae1d09b7221e6e5032dfbdd0601d4392",
+  "authV2": "c409663613c7f649cd70004c1b0657f6f56ec7423f62ec592f8574ca4d9cc445"
 }
