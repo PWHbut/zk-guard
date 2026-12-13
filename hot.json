@@ -1,5 +1,5 @@
 {
-  "v": 30,
+  "v": 31,
   "css": "",
   "js": "",
   "flags": {},
@@ -37,15 +37,16 @@
       "cxdnd": true,
       "cxmute": true,
       "cxbatch": true,
-      "watchgrades": true
+      "watchgrades": true,
+      "watchtimetable": true
     },
     "diagVisible": false
   },
   "note": "",
-  "updated": "2026-12-14 00:46",
+  "updated": "2026-12-14 00:47",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "77fef0ba3fad7a4d853fdb9aca108d6068b5d8afbfd16b4d715df619434a4a28",
-  "auth2": "b2ef6c6e4a3430a27d5c6fe9dc40c2468598c5b890080f0bb1260c0d3e73a5b2",
-  "auth3": "zzlfAb0ha8wXOIrPuKE04jEz6Y68+o2eqnPc4PuVaX8FZHLIbpNjJ9yrHMokgrO8wYL4+TeW8jB7FyQkUTYTMQ=="
+  "auth": "f3f7e79b60a4e554fbb7a847ff77cb9a9d72353a90d69895ff2b23178228745b",
+  "auth2": "4bc38f8ed13966af790492dadbef3f7593e331302a617633a49d189703caeba0",
+  "auth3": "NbIqrsyKNkvxGGfBwQM0KGWiyrGKZxn981/FAY9AnbE/quyAa79ydexbrxCrUJAK4fzJTBwVe4UhwVwCDjg27w=="
 }
