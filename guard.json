@@ -1,27 +1,13 @@
 {
   "enabled": false,
-  "minBuild": 92,
+  "minBuild": 0,
   "reason": "",
-  "updated": "2026-12-11 16:03",
-  "rev": 1796976200,
+  "updated": "2026-12-14 00:44",
+  "rev": 1797180238,
   "default": "block",
-  "rules": [
-    {
-      "minBuild": 0,
-      "maxBuild": 91,
-      "mode": "upgrade",
-      "reason": "",
-      "label": "低于最低版本 → 强制更新（无法取消）"
-    },
-    {
-      "minBuild": 92,
-      "maxBuild": 0,
-      "mode": "allow",
-      "reason": "",
-      "label": "最低版本及以上 → 放行"
-    }
-  ],
-  "consoleVer": "5.63.0",
-  "auth": "df7f784fea797f192d3b7a2548c25adfe688448b65aaee1a428224f8820c7ba5",
-  "authV2": "468553e1241183bfe5e2062ef2aa1d1b40c0ced401c1b48488b51b200c42d8ac"
+  "rules": [],
+  "consoleVer": "5.74.0",
+  "auth": "359405375a4de17c4d5fa6be2e07dc833cd167a362fb033512192d1fd9391e80",
+  "authV2": "704b6a0bdec0cda4ee682270b791867a9d0f46cfc44f74ac9753a8fa43edfde2",
+  "authG3": "bvkQttTRSaUawcV5jhCi51TzkJ3yMzPS9suoGD4FOP9NFd71mTbjTLOCRuz/LnxpTg9q0whBdNsEXT/tMRsCHw=="
 }
