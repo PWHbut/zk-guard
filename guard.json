@@ -3,11 +3,11 @@
   "minBuild": 0,
   "reason": "",
   "updated": "2026-12-14 00:44",
-  "rev": 1797180238,
+  "rev": 1797180264,
   "default": "block",
   "rules": [],
   "consoleVer": "5.74.0",
-  "auth": "359405375a4de17c4d5fa6be2e07dc833cd167a362fb033512192d1fd9391e80",
-  "authV2": "704b6a0bdec0cda4ee682270b791867a9d0f46cfc44f74ac9753a8fa43edfde2",
-  "authG3": "bvkQttTRSaUawcV5jhCi51TzkJ3yMzPS9suoGD4FOP9NFd71mTbjTLOCRuz/LnxpTg9q0whBdNsEXT/tMRsCHw=="
+  "auth": "7f836ac782edc8ee6c0cccea3083c4dcc24af44e619fd10332165616da8aab48",
+  "authV2": "a3413e2d75ff2cccff13259211b145b1c99db3d3af0375ec97fefefde65ce8af",
+  "authG3": "yebwq9zNng3OrZmdQ6U83lAOpghm4Q6LFRiiO8vdIWR/fUd2T3bhBVSFZhynnfLqKN4bJ4sNiZvIWj0Zy+IpRA=="
 }
