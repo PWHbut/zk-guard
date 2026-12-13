@@ -1,5 +1,70 @@
 [
   {
+    "v": 32,
+    "note": "",
+    "updated": "2026-12-14 00:47",
+    "sections": {
+      "patch": false,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "参数 defOn 有变化"
+    ],
+    "payload": {
+      "v": 32,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": false,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": false,
+          "cxremind": true,
+          "cxbg": true,
+          "cxpush": true,
+          "cxact": true,
+          "cxmerge": true,
+          "cxgroup": true,
+          "cxcd": true,
+          "cxnotice": true,
+          "cxevents": true,
+          "cxdnd": true,
+          "cxmute": true,
+          "cxbatch": true,
+          "watchgrades": true,
+          "watchtimetable": true
+        },
+        "diagVisible": false
+      },
+      "note": "",
+      "updated": "2026-12-14 00:47",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "e6a51cd38d526bb7d18c319217c04b5afda51b3240bb62fa1b903515d529d4db",
+      "auth2": "f86075df75dbbd1360cca45c1e21cbdbb2ddd468ca0a9c695490e2cb2534aa76",
+      "auth3": "1giRmaqjCPp4VpBPblnrF2xChBlf6d0f2FtAmWRbzEQIgdbUPPXQQzxK9d/w/wtIG7RDlMpW9cZOYutdVKvDKw=="
+    }
+  },
+  {
     "v": 31,
     "note": "",
     "updated": "2026-12-14 00:47",
@@ -592,60 +657,50 @@
     "summary": [
       "公告：系统自动优化中"
     ],
-    "payload": {
-      "v": 22,
-      "css": "",
-      "js": "",
-      "flags": {},
-      "cfg": {
-        "defOn": {
-          "svcdir": true,
-          "ocrauto": true,
-          "livenote": true,
-          "livebreak": true,
-          "watch": true,
-          "cxlive": true,
-          "cxsubmit": true,
-          "remind": true,
-          "chgnotify": true,
-          "biologin": true,
-          "relock": true,
-          "haptic": true,
-          "motion": true,
-          "progress": true,
-          "swipe": true,
-          "examcd": true,
-          "nettip": true,
-          "ring": true,
-          "focus": true,
-          "color": true,
-          "cxremind": true,
-          "cxbg": true,
-          "cxpush": true,
-          "cxact": true,
-          "cxmerge": true,
-          "cxgroup": true,
-          "cxcd": true,
-          "cxnotice": true,
-          "cxevents": true,
-          "cxdnd": true,
-          "cxmute": true,
-          "cxbatch": true
-        },
-        "notice": {
-          "text": "系统自动优化中",
-          "tone": "warn",
-          "dismiss": true,
-          "to": 1796945520000
-        }
+    "cfg": {
+      "defOn": {
+        "svcdir": true,
+        "ocrauto": true,
+        "livenote": true,
+        "livebreak": true,
+        "watch": true,
+        "cxlive": true,
+        "cxsubmit": true,
+        "remind": true,
+        "chgnotify": true,
+        "biologin": true,
+        "relock": true,
+        "haptic": true,
+        "motion": true,
+        "progress": true,
+        "swipe": true,
+        "examcd": true,
+        "nettip": true,
+        "ring": true,
+        "focus": true,
+        "color": true,
+        "cxremind": true,
+        "cxbg": true,
+        "cxpush": true,
+        "cxact": true,
+        "cxmerge": true,
+        "cxgroup": true,
+        "cxcd": true,
+        "cxnotice": true,
+        "cxevents": true,
+        "cxdnd": true,
+        "cxmute": true,
+        "cxbatch": true
       },
-      "note": "",
-      "updated": "2026-12-10 19:33",
-      "minBuild": 0,
-      "maxBuild": 0,
-      "auth": "503f3c527b32d1e63ae4bb339f564eb2d9a028e4704150d1a2cd693adb7af617",
-      "auth2": "9c30d0a35905c1a90bffe88df6ccf9ba9b0f083793da232624e9f4e2d7eac545"
-    }
+      "notice": {
+        "text": "系统自动优化中",
+        "tone": "warn",
+        "dismiss": true,
+        "to": 1796945520000
+      }
+    },
+    "flags": {},
+    "slim": true
   },
   {
     "v": 21,
