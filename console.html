@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>知课 · 控制台 v5.64 · 只要密钥</title>
+<title>知课 · 控制台 v5.65 · 只要密钥</title>
 <style>
 :root{
   --blue:#1e63d6; --ink:#17233b; --mut:#5b6b84; --line:#dde5f0; --bg:#f2f5fa;
@@ -118,7 +118,7 @@ pre{ white-space:pre-wrap; word-break:break-all; font-size:12px; background:var(
   text-align:center; color:var(--mut); }
 .toast{ position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px);
   background:#17233b; color:#fff; padding:10px 16px; border-radius:10px; font-size:13.5px;
-  opacity:0; pointer-events:none; transition:.2s; z-index:60; max-width:92vw; }
+  opacity:0; pointer-events:none; transition:.2s; z-index:90; max-width:92vw; }
 .toast.show{ opacity:1; transform:translateX(-50%); }
 body.pub-on .toast{ bottom:96px; }
 .pubbar{ position:fixed; left:0; right:0; bottom:0; background:var(--card);
@@ -307,8 +307,13 @@ input:focus, select:focus, textarea:focus{ border-color:var(--blue); }
 @media (min-width:768px){
   .catnav{ flex-wrap:wrap; overflow-x:visible; }
 }
-header.top h1{ white-space:nowrap; }
+header.top{ flex-wrap:wrap; }
+header.top h1{ white-space:nowrap; min-width:0; }
 header.top button{ white-space:nowrap; flex:none; }
+@media (max-width:520px){
+  header.top h1{ font-size:17px; }
+  header.top .ver{ margin-left:0; order:3; width:100%; }
+}
 </style>
 </head>
 <body>
@@ -316,7 +321,7 @@ header.top button{ white-space:nowrap; flex:none; }
 <header class="top">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1e63d6"/><path d="M11 27V13h4v14h-4zm7 0V13h4v14h-4zm7 0V13h4v14h-4z" fill="#fff"/></svg>
   <h1>知课 · 控制台</h1>
-  <span class="ver">控制台 <span id="ver-badge">v5.64.0</span></span>
+  <span class="ver">控制台 <span id="ver-badge">v5.65.0</span></span>
   <button class="mini" id="b-refresh" type="button">强制刷新配置</button>
 </header>
 <nav class="catnav" id="catnav"></nav>
@@ -664,11 +669,11 @@ header.top button{ white-space:nowrap; flex:none; }
 <section class="card">
   <h2>用户端长什么样</h2>
   <div class="phone"><p>📵</p><p><b>连接不上服务器</b></p><p>停服或被版本规则停用时，用户端看到的是这个伪装断网页，不会提到任何控制字样。</p></div>
-  <p class="tip">怎么生效 · 兼容性：熔断与配置类改动在 App 打开或切回前台时拉取，最迟约 1 分钟；补丁按补丁检查间隔拉取。所有已发布版本（含读不懂新字段的老版本）都能正常读取新配置：新字段对老版本自动忽略，签名口径与旧版完全一致。当前控制台版本 <span id="ver-note">v5.64.0</span>。</p>
+  <p class="tip">怎么生效 · 兼容性：熔断与配置类改动在 App 打开或切回前台时拉取，最迟约 1 分钟；补丁按补丁检查间隔拉取。所有已发布版本（含读不懂新字段的老版本）都能正常读取新配置：新字段对老版本自动忽略，签名口径与旧版完全一致。当前控制台版本 <span id="ver-note">v5.65.0</span>。</p>
   <p class="tip">文档：<a class="lnk" href="KEY.md" target="_blank" rel="noopener">KEY.md 密钥卡</a> ·
   <a class="lnk" href="POLICY.md" target="_blank" rel="noopener">POLICY.md 策略说明</a> ·
   <a class="lnk" href="GUIDE.md" target="_blank" rel="noopener">GUIDE.md 使用指南</a></p>
-  <p class="tip">控制台 <span id="ver-foot">v5.64.0</span> · 只要密钥，不要令牌</p>
+  <p class="tip">控制台 <span id="ver-foot">v5.65.0</span> · 只要密钥，不要令牌</p>
 </section>
 </div>
 
@@ -712,7 +717,7 @@ window.addEventListener("unhandledrejection", function(e){
    [12] 向导与预检         —— 发布向导（引导壳）+ 预检（WIZARD-PURE）
    ==================================================================== */
 var REPO = "PWHbut/zk-guard", BRANCH = "main";
-var CONSOLE_VER = "5.64.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
+var CONSOLE_VER = "5.65.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
 var FILE = "guard.json", HFile = "hot.json";
 /* 真实 versionCode 映射：从各版 APK 的 aapt badging 与 build.gradle 反查得到。 */
 var VERSIONS = [
@@ -723,7 +728,7 @@ var VERSIONS = [
   { code: 57, name: "v5.6" }, { code: 58, name: "v5.7" }, { code: 59, name: "v5.8" },
   { code: 60, name: "v5.9" }, { code: 61, name: "v5.10" },
   { code: 62, name: "v5.11" }, { code: 63, name: "v5.12" },
-  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49" }, { code: 101, name: "v5.50" }, { code: 102, name: "v5.51" }, { code: 103, name: "v5.52" }, { code: 104, name: "v5.53" }, { code: 105, name: "v5.54" }, { code: 106, name: "v5.55" }, { code: 107, name: "v5.56" }, { code: 108, name: "v5.57" }, { code: 109, name: "v5.58" }, { code: 110, name: "v5.59" }, { code: 111, name: "v5.60" }, { code: 112, name: "v5.61" }, { code: 113, name: "v5.62" }, { code: 114, name: "v5.63" }, { code: 115, name: "v5.64（当前）" }
+  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49" }, { code: 101, name: "v5.50" }, { code: 102, name: "v5.51" }, { code: 103, name: "v5.52" }, { code: 104, name: "v5.53" }, { code: 105, name: "v5.54" }, { code: 106, name: "v5.55" }, { code: 107, name: "v5.56" }, { code: 108, name: "v5.57" }, { code: 109, name: "v5.58" }, { code: 110, name: "v5.59" }, { code: 111, name: "v5.60" }, { code: 112, name: "v5.61" }, { code: 113, name: "v5.62" }, { code: 114, name: "v5.63" }, { code: 115, name: "v5.64" }, { code: 116, name: "v5.65（当前）" }
 ];
 var RAW = function(n){
   var t = Date.now();
@@ -932,10 +937,18 @@ function toast(t){
 /* 统一确认层：危险操作（熔断 / 强制更新 / 回滚 / 清空补丁 / 全局停用等）
    一律先弹层讲清后果，确认了才执行；取消、点遮罩、按 Esc 都算放弃。
    返回 Promise<boolean>。替代原先散落的 window.confirm，样式与文案口径统一。 */
+var _confirmChain = Promise.resolve();
 function confirmDlg(title, body, yesText, danger){
+  /* V2：重入时排队等待，不再直接 res(false) 伪装成用户取消
+     （发布确认与急停确认撞车时，旧实现会把后者当取消吞掉）。 */
+  var run = function(){ return confirmDlgOnce(title, body, yesText, danger); };
+  var pr = _confirmChain.then(run, run);
+  _confirmChain = pr.then(function(){}, function(){});
+  return pr;
+}
+function confirmDlgOnce(title, body, yesText, danger){
   return new Promise(function(res){
     var m = $("#modal"), y = $("#modal-yes"), n = $("#modal-no");
-    if (m.classList.contains("show")){ res(false); return; }  /* 防重入：已有确认框时不叠开 */
     $("#modal-title").textContent = title;
     $("#modal-body").textContent = body;
     y.textContent = yesText || "确认执行";
@@ -1034,7 +1047,7 @@ function policyFor(j, build){
   if (min && b < min) return { mode: "upgrade", reason: String(j.reason||""), source: "minBuild", index: -1 };
   return { mode: "allow", reason: "", source: "allow", index: -1 };
 }
-function payload(secret){
+function payload(secret, commitRev){
   /* rev 必须严格递增。原来直接用秒级时间戳，同一秒内连点两次（典型：先「限制」再「取消」）
      会发出两个相同的 rev，客户端按「不比缓存新」处理，取消指令就永远进不了缓存。 */
   var rev = Math.max(Math.floor(Date.now()/1000), (Number(state.rev) || 0) + 1);
@@ -1058,9 +1071,20 @@ function payload(secret){
     p.auth   = sha256Hex(secret + ":" + rev + ":" + p.updated + ":off");
     p.authV2 = sha256Hex(secret + ":" + rev + ":" + p.updated + ":" + policyCanonical(p));
   }
-  state.rev = rev;                 // 记住本次 rev，连点两次也保证后一次更大
+  if (commitRev) state.rev = rev;  // 只有真发布才推进 rev，预览/模拟不污染
   return p;
 }
+var hotExtra = {};
+var HOT_KNOWN_KEYS = { v:1, css:1, js:1, flags:1, cfg:1, text:1, nav:1, mods:1,
+  note:1, updated:1, minBuild:1, maxBuild:1, grayPct:1, from:1, to:1,
+  auth:1, auth2:1, auth3:1 };
+function collectHotExtra(h){
+  hotExtra = {};
+  Object.keys(h || {}).forEach(function(k){
+    if (!HOT_KNOWN_KEYS[k]) hotExtra[k] = JSON.parse(JSON.stringify(h[k]));
+  });
+}
+function utf8Len(str){ return new TextEncoder().encode(String(str || "")).length; }
 function hotPayload(){
   var flags = Store.get("#h-flags");
   var text = Store.get("#h-text");
@@ -1086,17 +1110,23 @@ function hotPayload(){
   var hf = dtLocalToMs(($("#h-from") || {}).value), ht = dtLocalToMs(($("#h-to") || {}).value);
   if (hf) o.from = hf;
   if (ht) o.to = ht;
-  // mods 与 text/nav 不同：无密钥的旧式发布也带上（客户端按「无签名=与 js 同信任级」处理）
-  if (mods.length) o.mods = mods;
+  /* C13：未知顶层字段原样保留（线上将来新增字段时，旧控制台发布
+     不把它们整份抹掉）；已知字段以表单为准覆盖。 */
+  var _extra = (typeof hotExtra !== "undefined" && hotExtra) || {};
+  Object.keys(_extra).forEach(function(k){
+    if (o[k] === undefined) o[k] = JSON.parse(JSON.stringify(_extra[k]));
+  });
+  /* C13：text/nav/mods 清空也要能下发——基线非空而表单已空时写空
+     对象/空数组表示清除；基线本就为空时仍省略（老客户端兼容）。
+     无密钥时预览/复制也带全内容，不再悄悄丢 text/nav。 */
+  var baseText = (typeof hotBase !== "undefined" && hotBase && hotBase.text) || {};
+  var baseNav = (typeof hotBase !== "undefined" && hotBase && hotBase.nav) || {};
+  var baseMods = (typeof hotBase !== "undefined" && hotBase && hotBase.mods) || [];
+  if (Object.keys(text).length || Object.keys(baseText).length) o.text = text;
+  if (Object.keys(nav).length || Object.keys(baseNav).length) o.nav = nav;
+  if (mods.length || baseMods.length) o.mods = mods;
   var key = ($("#i-key") && $("#i-key").value || "").trim();
-  if (key) {
-    // 签名覆盖全部内容字段；客户端用同一公式校验，旧客户端只验前三项仍兼容
-    // 空 text/nav 不写进补丁（老客户端的 applyHotNav({}) 会压扁图标），
-    // 但签名公式仍按 {} 参与，保证与客户端 hotAuthorized() 的「|| {}」一致
-    if (Object.keys(text).length) o.text = text;
-    if (Object.keys(nav).length) o.nav = nav;
-    signHotFields(o, key);
-  }
+  if (key) signHotFields(o, key);
   return o;
 }
 /* === SIGNCHECK-PURE-BEGIN（纯函数：tests/test_signcheck.js 离线断言） ===
@@ -1264,7 +1294,7 @@ function pubkeyStateSync(){
 
 function verName(b){
   for (var i=0;i<VERSIONS.length;i++) if (VERSIONS[i].code === b) return VERSIONS[i].name;
-  if (b > 115) return "v5.64 及以后（" + b + "）";
+  if (b > 116) return "v5.65 及以后（" + b + "）";
   if (b > 0 && b < 45) return "早期版本（" + b + "）";
   return "版本码 " + b;
 }
@@ -1376,15 +1406,25 @@ function notePub(name, ok, label){
 /* 密钥解锁发布材料：cred.json 是用「控制台密钥」加密过的发布凭据，
    操作员只填密钥就能发布，全程不接触令牌。解出的令牌只存本页内存，
    不写入任何存储。密钥不对 → 解不开 → 明确报错，绝不假成功。 */
-var _credCache = "";
+var _credCache = "", _credCacheKeyHash = "", lastCredFail = null;
 async function unlockCred(){
-  if (_credCache) return _credCache;
   var key = keyValue();
-  if (!key) return "";
+  if (!key) { lastCredFail = { kind: "nokey" }; return ""; }
+  var kh = sha256Hex(key);
+  /* C10：缓存与当前密钥绑定，密钥变更立即失效（旧实现换了密钥
+     还用旧令牌，报错还归因到密钥不对） */
+  if (_credCache && _credCacheKeyHash === kh) return _credCache;
+  _credCache = ""; _credCacheKeyHash = "";
+  var c = null;
   try {
     var r = await readJson("cred.json");
-    var c = r && r.data;
-    if (!c || !c.data || !c.salt || !c.iv) return "";
+    c = r && r.data;
+  } catch (e) { c = null; }
+  if (!c || !c.data || !c.salt || !c.iv) {
+    lastCredFail = { kind: "network" };
+    return "";
+  }
+  try {
     var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(key),
                                              "PBKDF2", false, ["deriveKey"]);
     var k = await crypto.subtle.deriveKey(
@@ -1392,12 +1432,21 @@ async function unlockCred(){
       base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(c.iv) }, k, b64d(c.data));
     _credCache = new TextDecoder().decode(pt).trim();
+    _credCacheKeyHash = kh;
+    lastCredFail = null;
     return _credCache;
-  } catch (e) { return ""; }
+  } catch (e) {
+    lastCredFail = { kind: "wrongkey" };
+    return "";
+  }
 }
 async function publishToken(){
   var t = await unlockCred();
   if (t) { setChannel("发布通道：密钥已解锁 · 可发布", true); return t; }
+  if (lastCredFail && lastCredFail.kind === "network")
+    throw new Error("发布材料读不到（网络问题），请检查网络后重试");
+  if (lastCredFail && lastCredFail.kind === "nokey")
+    throw new Error("请先填入控制台密钥");
   throw new Error("发布材料解不开：请确认上方控制台密钥填写正确");
 }
 function b64d(s){
@@ -1460,7 +1509,7 @@ function refreshHotPreview(){
     var p = hotPayload();
     $("#h-preview").textContent = JSON.stringify(p, null, 2);
     if (sz) {
-      var size = JSON.stringify(p).length;
+      var size = utf8Len(JSON.stringify(p));
       sz.textContent = "载荷大小：约 " + size + " 字节（客户端单项上限 60000 字节；"
         + "总量过大时客户端 localStorage 可能存不下，请拆分发布）";
       sz.style.color = size > 60000 ? "var(--bad, #d64a3f)" : "";
@@ -1499,7 +1548,8 @@ var CHANGE_CFG_LABELS = { diagVisible: "诊断入口", kbHeight: "课表行高",
   cxRemindHours: "作业提醒提前量", remindLeadMin: "上课提醒提前量",
   widgetMinutes: "小部件刷新间隔", examLeadDays: "考试提醒提前天数",
   syncRetryMax: "后台同步重试上限", homeSections: "首页卡片布局",
-  svcLinks: "校园服务目录链接" };
+  svcLinks: "校园服务目录链接", update: "应用内更新源",
+  schemes: "快捷入口协议", quickActions: "快捷动作", quickGroups: "快捷分组" };
 var CHANGE_DEFON_LABELS = { remind: "上课提醒", chgnotify: "变化提醒",
   biologin: "生物识别一键登录", relock: "离开即锁", haptic: "触觉反馈",
   motion: "界面动效", progress: "学期进度条", swipe: "左右滑动切换",
@@ -1545,7 +1595,8 @@ function hotChangeGroups(base, cur){
   if (cc.notice && cc.notice.text) {
     if (cc.notice.to) {
       if (noticeChanged) push("notice", "首页公告：" + noticeSummaryText(cc.notice));
-    } else {
+    } else if (noticeChanged) {
+      /* M2：警告只随公告变更出现；公告没改时不再永久假脏 */
       push("notice", "⚠ 首页公告未设结束时间：将一直显示"
         + '，<a href="#card-notice" class="lnk">去「公告与文案」设置展示时长</a>');
     }
@@ -1953,7 +2004,7 @@ function renderMods(){
     if (m.minBuild || m.maxBuild) meta.push("版本码 " + (m.minBuild || 0) + "~" + (m.maxBuild || "∞"));
     if (m.pct != null) meta.push("灰度 " + m.pct + "%");
     if (m.from || m.to) meta.push(winResultText(Number(m.from) || 0, Number(m.to) || 0));
-    meta.push(String(m.js || "").length + " 字节");
+    meta.push(utf8Len(m.js || "") + " 字节");
     return '<div class="rule">'
       + '<span class="ri">' + (i+1) + '</span>'
       + '<div class="rb"><b>' + escH(m.id) + (m.name ? " · " + escH(m.name) : "") + '</b>'
@@ -2014,6 +2065,10 @@ async function fetchOne(url, name){
 function cfgNewer(a, b, name){
   if (!b) return true;
   if (name === "guard.json") return (Number(a.rev) || 0) > (Number(b.rev) || 0);
+  /* C8：hot 先比版本号 v，再比 updated——只比时间字符串会把
+     v 大但时间早（跨日/时钟差）的可信副本判旧，选错新鲜度。 */
+  var av = Number(a.v) || 0, bv = Number(b.v) || 0;
+  if (av !== bv) return av > bv;
   return String(a.updated || "") > String(b.updated || "");
 }
 async function readJson(name){
@@ -2047,10 +2102,11 @@ async function load(opts){
     /* 刚发布的 rev：某个节点回读到的可能还是上一版内容。
        旧内容绝不能把界面改回去 ——「点了停用、刷新一下又变全局可用」就是这里被覆盖的。 */
     if (protect && Number(g.rev || 0) < protect){
+      /* C9：guard 滞后只跳过 guard 部分，hot 照常加载（旧实现
+         early return 把 hot 也挡在门外） */
       if ($("#m-src"))
         $("#m-src").textContent = gr.src + " · 滞后（rev " + (Number(g.rev)||0) + " < 已发布 " + protect + "）";
-      return;
-    }
+    } else {
     state = {
       enabled: g.enabled,
       reason: g.reason || "",
@@ -2070,6 +2126,7 @@ async function load(opts){
     if ($("#m-src"))
       $("#m-src").textContent = gr.src + (gr.auth ? " · 权威" : " · 可能滞后")
         + (lastPublishedRev && Number(g.rev||0) >= lastPublishedRev ? " · 已含本次发布" : "");
+    }
   } else {
     if ($("#m-src")) $("#m-src").textContent = "全部不可达";
     $("#st-title").textContent = "读取失败";
@@ -2092,6 +2149,7 @@ async function load(opts){
             minBuild: Number(h.minBuild) || 0, maxBuild: Number(h.maxBuild) || 0,
             from: Number(h.from) || 0, to: Number(h.to) || 0 };
     hotMods = (Array.isArray(h.mods) ? h.mods : []).map(normMod);
+    collectHotExtra(h);
     renderHot();
     /* 状态总览「最近发布」兜底：本页还没发布过时，显示线上热更新的版本与时间 */
     if (!lastPub){
@@ -2155,6 +2213,32 @@ function renderPubProbe(label, unit, want, res){
    补测后，它再无调用方，留着是死代码。） */
 
 /* === PUB-PURE-BEGIN === */
+/* C7：统一带超时的 fetch——发布链任一请求挂死都会占住发布锁，
+   旧实现多处裸 fetch 无超时。 */
+function fetchT(url, opt, ms){
+  opt = opt || {};
+  var ac = new AbortController();
+  var timer = setTimeout(function(){ ac.abort(); }, ms || 10000);
+  var o = Object.assign({}, opt, { signal: ac.signal });
+  /* 一般8：超时覆盖 body 读取——headers 到达不清 timer，慢 body
+     （cur.json() 挂住）同样被 abort，不再无限占住发布锁；body
+     读完/读失败才清 timer。 */
+  return fetch(url, o).then(function(r){
+    ["json", "text", "arrayBuffer", "blob"].forEach(function(m){
+      if (typeof r[m] === "function") {
+        var orig = r[m].bind(r);
+        try {
+          r[m] = function(){
+            return orig().then(
+              function(v){ clearTimeout(timer); return v; },
+              function(e){ clearTimeout(timer); throw e; });
+          };
+        } catch (e) { /* 方法不可写时靠 timer abort 兜底 */ }
+      }
+    });
+    return r;
+  }, function(e){ clearTimeout(timer); throw e; });
+}
 /* v5.49 发布韧性（纯函数，离线可测）：GitHub 写入的 SHA 冲突识别、
    重试退避、发布历史的「基于最新远端合并」、公告展示时长换算。 */
 function pubIsShaConflict(status, message){
@@ -2461,31 +2545,47 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
     var lastErr = null;
     for (var attempt = 0; attempt < 4; attempt++){
       if (attempt) await pubSleep(pubRetryDelay(attempt));
-      var cur = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                            { headers: head, cache: "no-store" });
-      if (cur.status === 401 || cur.status === 403)
-        throw new Error("发布凭据已失效，请联系管理员更新");
-      var sha = null, remote = null;
-      if (cur.ok) {
-        var info = await cur.json();
-        sha = info.sha || null;
-        if (makeText) { try { remote = JSON.parse(b64toText(info.content)); } catch (e) {} }
-      } else if (cur.status !== 404 || !makeText) {
-        throw new Error("读取线上配置失败 HTTP " + cur.status);
+      try {
+        var cur = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                              { headers: head, cache: "no-store" }, 10000);
+        if (cur.status === 401 || cur.status === 403)
+          throw new Error("发布凭据已失效，请联系管理员更新");
+        var sha = null, remote = null;
+        if (cur.ok) {
+          var info = await cur.json();
+          sha = info.sha || null;
+          try { remote = JSON.parse(b64toText(info.content)); } catch (e) {}
+        } else if (cur.status !== 404 || !makeText) {
+          throw new Error("读取线上配置失败 HTTP " + cur.status);
+        }
+        /* C3：上一轮 PUT 可能已写入成功但回执丢了（超时/断网）——
+           远端内容已与要写的逐字一致时直接认成功，不重复写。 */
+        if (!makeText && remote != null) {
+          try {
+            if (JSON.stringify(remote) === JSON.stringify(JSON.parse(text0)))
+              return true;
+          } catch (e) {}
+        }
+        var text = makeText ? makeText(remote) : text0;
+        var body = { message: msg, content: b64(text), branch: BRANCH };
+        if (sha) body.sha = sha;
+        var put = await fetchT(PUSH(name), {
+          method: "PUT",
+          headers: Object.assign({ "Content-Type": "application/json" }, head),
+          body: JSON.stringify(body)
+        }, 20000);
+        if (put.ok) return true;
+        var e = await put.json().catch(function(){ return {}; });
+        var em = (e && e.message) || ("写入失败 HTTP " + put.status);
+        if (!pubIsShaConflict(put.status, em) && put.status < 500) {
+          var fe = new Error(em); fe._fatal = true; throw fe;
+        }
+        lastErr = new Error(em);   /* sha 冲突 / 5xx：下一轮重取再写 */
+      } catch (err) {
+        if (err && (err._fatal || /发布凭据已失效|读取线上配置失败/.test(err.message || ""))) throw err;
+        lastErr = err;             /* 网络/超时：下一轮先查是否已写入 */
+        if (attempt === 3) throw lastErr;
       }
-      var text = makeText ? makeText(remote) : text0;
-      var body = { message: msg, content: b64(text), branch: BRANCH };
-      if (sha) body.sha = sha;
-      var put = await fetch(PUSH(name), {
-        method: "PUT",
-        headers: Object.assign({ "Content-Type": "application/json" }, head),
-        body: JSON.stringify(body)
-      });
-      if (put.ok) return true;
-      var e = await put.json().catch(function(){ return {}; });
-      var em = (e && e.message) || ("写入失败 HTTP " + put.status);
-      if (!pubIsShaConflict(put.status, em)) throw new Error(em);
-      lastErr = new Error(em);   /* sha 冲突：下一轮重取最新 sha 再写 */
     }
     throw lastErr || new Error("写入失败");
   });
@@ -2528,33 +2628,35 @@ async function push(name, obj, msg, btn, idle){
     pubMark(5);   /* 567 步骤条：写入完成 → 回读步 */
 
     // ④ 刷新 CDN（允许失败，不影响权威写入）
-    try { await fetch("https://purge.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name,
-                      { mode: "no-cors", cache: "no-store" }); } catch (e) {}
+    try { await fetchT("https://purge.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name,
+                      { mode: "no-cors", cache: "no-store" }, 4000); } catch (e) {}
 
-    // ⑤ 权威回读校验：rev / v 与本次发布一致才算成功，绝不「假成功」。
-    //    网关通道没有令牌，走公开多源读取（readJson 内部并发取最新一份）。
-    var got = null;
-    {
-      var back = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                             { headers: head, cache: "no-store" });
-      var bj = await back.json().catch(function(){ return {}; });
-      try { got = JSON.parse(b64toText(bj.content)); } catch (e) {}
-    }
+    // ⑤ 权威回读校验（C3）：写入已成功时，回读暂时读不到/读到旧版
+    //    是扩散问题，不能报「指令未生效」误导重发；只有读到更新版
+    //    （被他人覆盖）或同版内容不一致才判失败。回读重试 3 次。
     var want = (name === "hot.json") ? Number(obj.v) : Number(obj.rev);
-    var have = got ? ((name === "hot.json") ? Number(got.v) : Number(got.rev)) : NaN;
-    if (!got || have !== want) throw new Error("写入后回读校验未通过，指令可能未生效，请重试");
-    /* v5.50：hot.json 再做字段级回读比对（hotReadbackDiff）——版本号
-       对上但内容被混版/截断同样判失败，绝不假成功。新字段都在比对
-       范围内（cfg 整段 + 顶层 from/to/grayPct + mods 整段）。 */
-    if (name === "hot.json") {
-      var rd = hotReadbackDiff(obj, got);
-      if (rd.length) throw new Error("写入后回读校验未通过（字段不一致：" + rd.join("、") + "），指令可能未生效，请重试");
-      /* v5.56：回读内容再验一遍签名——hotReadbackDiff 只比语义字段、
-         auth 系列不在比对内，v14 的坏签名正是从这道校验漏过去的。 */
-      var gsc = await hotFinalSignCheck(JSON.stringify(got), key, ($("#h-privkey") || {}).value || "");
-      if (gsc.length) throw new Error("写入后回读签名校验未通过（" + gsc.join("、") + "），指令可能未生效，请重试");
+    var got = null, have = NaN, unconfirmed = false;
+    for (var rbTry = 0; rbTry < 3; rbTry++) {
+      if (rbTry) await pubSleep(900);
+      try {
+        var back = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+                               { headers: head, cache: "no-store" }, 10000);
+        var bj = await back.json().catch(function(){ return {}; });
+        try { got = JSON.parse(b64toText(bj.content)); } catch (e) { got = null; }
+      } catch (e) { got = null; }
+      have = got ? ((name === "hot.json") ? Number(got.v) : Number(got.rev)) : NaN;
+      if (got && have === want) break;
+      if (got && have > want)
+        throw new Error("写入后线上已是更新的版本（" + have + "），本次内容已被覆盖，请刷新核对");
     }
-
+    if (!got || have !== want) {
+      unconfirmed = true;   /* 已写入、回读未确认：如实区分，不报未生效 */
+    } else if (name === "hot.json") {
+      var rd = hotReadbackDiff(obj, got);
+      if (rd.length) throw new Error("写入后回读校验未通过（字段不一致：" + rd.join("、") + "），请刷新核对线上内容");
+      var gsc = await hotFinalSignCheck(JSON.stringify(got), key, ($("#h-privkey") || {}).value || "");
+      if (gsc.length) throw new Error("写入后回读签名校验未通过（" + gsc.join("、") + "），请刷新核对线上内容");
+    }
     // ⑥ 节点同步自检（首轮）：确认已有线路能读到这份新配置，并把滞后节点明确说出来。
     // v5.50 提速：旧实现未全命中时要同步等 3 秒再测一轮才给成功提示；
     // 权威回读（⑤）既已确认写入，成功提示不必陪等 CDN 扩散——首轮
@@ -2584,7 +2686,8 @@ async function push(name, obj, msg, btn, idle){
       guardBaseRev = Number(obj.rev) || 0;
     }
     setChannel("已发布 " + (name === "hot.json" ? "v" + obj.v : "rev " + obj.rev)
-               + (okN ? " · 节点 " + okN + "/" + sync.length + " 已同步" : " · 已写入，节点扩散中"), true);
+               + (unconfirmed ? " · 已写入，回读暂未确认（扩散中）"
+                  : okN ? " · 节点 " + okN + "/" + sync.length + " 已同步" : " · 已写入，节点扩散中"), true);
     notePub(name, true, name === "hot.json" ? "热更新 v" + obj.v : "控制策略 rev " + obj.rev);
     /* 写入本身已经过 ⑤ 的权威回读确认；这里只说「传播」状态，别让 0/3 看起来像失败 */
     toast(name === "hot.json"
@@ -2593,8 +2696,22 @@ async function push(name, obj, msg, btn, idle){
           ? "已发布 rev " + obj.rev + " · 节点 " + okN + "/" + sync.length + " 已同步"
             + (lag.length ? "（" + lag.join("、") + " 跟上中）" : "，客户端 1 分钟内生效")
           : "已发布 rev " + obj.rev + " · 权威已确认，CDN 节点扩散中（1~5 分钟）"));
-    /* 回读时带上刚发布的 rev：滞后节点读回来的旧内容不再覆盖界面状态 */
-    setTimeout(function(){ load({ minRev: lastPublishedRev }); }, 1200);
+    /* M1：发布后不再盲目 load() 全量回填（会冲掉发布期间的新编辑、
+       或把旧表单与新基线对出假改动）。基线直接同步为已发布内容，
+       表单编辑原样保留；guard 状态按已发布 obj 对齐。 */
+    if (name === "hot.json") {
+      hotBase = JSON.parse(JSON.stringify(obj));
+      try { updateHotDiff(); } catch (e) {}
+      try { renderModuleStates(); } catch (e) {}
+    } else {
+      state.enabled = obj.enabled !== false;
+      state.reason = obj.reason || "";
+      state.minBuild = Number(obj.minBuild) || 0;
+      state.def = String(obj.default || "allow");
+      state.rules = Array.isArray(obj.rules) ? obj.rules : [];
+      state.rev = Number(obj.rev) || state.rev;
+      try { render(); } catch (e) {}
+    }
     return true;
   } catch (err) {
     var m = (err && err.message) ? err.message : "网络错误";
@@ -2631,8 +2748,8 @@ async function fetchAuthoritative(name){
   if (!tk) { lastAuthFail = { kind: "credential", detail: "发布材料为空" }; return null; }
   var r;
   try {
-    r = await fetch(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-      { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" });
+    r = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+      { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" }, 10000);
   } catch (e) { lastAuthFail = { kind: "network", detail: (e && e.message) || "" }; return null; }
   if (!r.ok) {
     lastAuthFail = (r.status === 401 || r.status === 403)
@@ -2655,6 +2772,7 @@ function refillHotForm(p){
           minBuild: Number(p.minBuild) || 0, maxBuild: Number(p.maxBuild) || 0,
           from: Number(p.from) || 0, to: Number(p.to) || 0 };
   hotMods = (Array.isArray(p.mods) ? p.mods : []).map(normMod);
+  collectHotExtra(p);
   renderHot();
 }
 /* ============ 发布恢复面板（v5.59） ============
@@ -2681,7 +2799,9 @@ function pubBlockText(reason){
   return "暂时连不上 GitHub，没能核对线上最新补丁，为避免覆盖线上较新内容、或把本页缺失的配置节丢掉，已停止发布。你的改动都还在本页、没有丢失，等网络恢复后点下面的按钮重新核对并继续发布。"
     + (reason.detail ? "（细节：" + reason.detail + "）" : "");
 }
-function showPubBlock(reason){
+var _pubBlockOrigin = "all";
+function showPubBlock(reason, origin){
+  _pubBlockOrigin = origin || "all";   /* C6：记住拦截来源，重试走原路 */
   var bar = $("#pub-block-bar"); if (!bar) return;
   bar.style.display = "";
   var txt = $("#pub-block-txt"); if (txt) txt.textContent = pubBlockText(reason);
@@ -2722,6 +2842,12 @@ async function retryPublish(){
       var live = await fetchAuthoritative(HFile);
       if (live && hotLiveUsable(live, hotBase)) {
         hidePubBlock();
+        /* C6：板块应用被拦就重试板块应用，不放大成全局发布 */
+        if (_pubBlockOrigin && _pubBlockOrigin !== "all") {
+          var row = document.querySelector('.modact[data-modact="' + _pubBlockOrigin + '"]');
+          var ab = row && row.querySelector(".modact-apply");
+          if (ab) { ab.disabled = false; ab.click(); return; }
+        }
         $("#pub-go").click();   /* 续走完整发布流程，一步不省 */
         return;
       }
@@ -2814,18 +2940,16 @@ async function prepareGuardPublish(obj, key){
     try { rb = await readJson(FILE); } catch (e) {}
     live = rb && rb.data;
   }
-  if (!live) return obj;
+  /* C1 fail-closed：权威+公开源都读不到线上现状时停发（与 hot
+     口径一致），不再照发旧快照覆盖线上较新策略。急停也一样：
+     读不到现状就无法保证 rev 单调与不覆盖，先恢复网络再发。 */
+  if (!live)
+    throw new Error("没能核对线上最新控制策略（网络或凭据问题），为避免覆盖线上较新内容，已停止发布。请检查网络与凭据后重试");
   var liveRev = Number(live.rev) || 0;
-  if (!guardBase || liveRev <= guardBaseRev) {
-    if (liveRev >= (Number(obj.rev) || 0)) {
-      obj.rev = guardNextRev(obj.rev, liveRev);
-      obj.updated = today();
-      resignGuard(obj, key);
-      state.rev = obj.rev;
-    }
-    return obj;
-  }
-  var r = guardMergeSections(guardBase, obj, live);
+  if (guardBase && liveRev < guardBaseRev)
+    throw new Error("读到的线上策略比本页基线还旧（rev " + liveRev + " < " + guardBaseRev + "），已停止发布，请刷新页面核对");
+  var base = guardBase || guardSecMap(live);
+  var r = guardMergeSections(base, obj, live);
   if (r.conflicts.length) {
     throw new Error("线上策略已被更新到 rev " + liveRev + "，且与你这次修改的同一项（"
       + r.conflicts.map(function(k){ return GUARD_SEC_LABELS[k] || k; }).join("、")
@@ -2875,8 +2999,14 @@ async function checkStaleOnFocus(){  var now = Date.now();
   if (bm) bm.onclick = async function(){
     bm.disabled = true;
     try {
-      /* 热更新：与发布前同一套合并逻辑（只回填表单，不发布） */
+      /* C12：逐项记录合并结果——读不到/冲突时不假报「已合并」，
+         警示条保留到真正合并成功为止。 */
+      var hotRes = "unavailable", guardRes = "unavailable";
       var live = await fetchAuthoritative(HFile);
+      if (!live) {
+        var pub = await readJson(HFile);
+        if (pub && hotLiveUsable(pub.data, hotBase)) live = pub.data;
+      }
       if (live && hotBase && hotLiveUsable(live, hotBase)) {
         var form = null;
         try { form = hotPayload(); } catch (e) {}
@@ -2889,26 +3019,39 @@ async function checkStaleOnFocus(){  var now = Date.now();
           var merged = r.merged;
           merged.v = hotNextVersion(form.v, live.v);
           refillHotForm(merged);
+          hotRes = "merged";
         }
       }
-      /* 控制策略：把线上较新的、你没改过的节并入本页状态 */
       var gl = await fetchAuthoritative(FILE);
-      if (gl && guardBase && (Number(gl.rev) || 0) > guardBaseRev) {
+      if (!gl) {
+        var gpub = await readJson(FILE);
+        gl = gpub && gpub.data;
+      }
+      if (gl && guardBase && (Number(gl.rev) || 0) >= guardBaseRev) {
         var cur = { enabled: state.enabled, reason: state.reason, minBuild: state.minBuild,
                     default: state.def, rules: state.rules };
         var gr2 = guardMergeSections(guardBase, cur, gl);
-        if (!gr2.conflicts.length) {
-          state.enabled = gr2.merged.enabled; state.reason = gr2.merged.reason;
-          state.minBuild = gr2.merged.minBuild; state.def = gr2.merged.default;
-          state.rules = gr2.merged.rules; state.rev = Number(gl.rev) || state.rev;
-          state.updated = gl.updated || state.updated;
-          guardBase = guardSecMap(state); guardBaseRev = state.rev;
-          render();
-          try { $("#mv-ver").value = String(state.minBuild || 0); } catch (e) {}
+        if (gr2.conflicts.length) {
+          toast("控制策略与线上同一项都有改动（" + gr2.conflicts.map(function(k){ return GUARD_SEC_LABELS[k] || k; }).join("、") + "），无法自动合并，警示保留；请刷新页面核对后再改");
+          return;
         }
+        state.enabled = gr2.merged.enabled; state.reason = gr2.merged.reason;
+        state.minBuild = gr2.merged.minBuild; state.def = gr2.merged.default;
+        state.rules = gr2.merged.rules; state.rev = Number(gl.rev) || state.rev;
+        state.updated = gl.updated || state.updated;
+        guardBase = guardSecMap(state); guardBaseRev = state.rev;
+        render();
+        try { $("#mv-ver").value = String(state.minBuild || 0); } catch (e) {}
+        guardRes = "merged";
       }
-      hideStaleBar();
-      toast("已合并线上最新内容，你的编辑都保留着；核对后照常点发布即可");
+      if (hotRes === "merged" && guardRes === "merged") {
+        hideStaleBar();
+        toast("已合并线上最新内容，你的编辑都保留着；核对后照常点发布即可");
+      } else if (hotRes === "merged" || guardRes === "merged") {
+        toast("只合并了一部分（" + (hotRes === "merged" ? "热更新已合并、控制策略没读到" : "控制策略已合并、热更新没读到") + "），警示条保留，网络恢复后再点一次合并");
+      } else {
+        toast("没能读到线上最新内容，合并未完成，警示条保留；请检查网络后再试");
+      }
     } finally { bm.disabled = false; }
   };
   if (br) br.onclick = function(){
@@ -2939,25 +3082,53 @@ function rememberKey(){
 /* ① 一键控制：点按钮即发布，不再需要「选状态 → 再点提交」。
    停止 / 恢复都是「全部」语义，因此都清空版本规则，避免规则里的 allow 例外
    让「停止所有用户」名不副实。 */
-async function quickSwitch(on, btn){
-  var idle = null;                 // 复合结构按钮，push 结束后整体还原 HTML
-  /* v5.62 恢复旧版行为：停服/启动是急停开关，确认后立即签名直发 guard.json，
-     不进统一发布队列——重构时曾改为「记下改动等发布」，真机实报停服按了没反应。 */
-  if (!on){
-    var key = await ensureKey("确认停止所有用户使用知课？\n\n所有已安装版本最迟 1 分钟内停用；本机缓存数据不会丢失，之后可一键恢复。", true);
-    if (!key) return;
-    state.enabled = false; state.def = "block"; state.rules = []; state.minBuild = 0;
-    rememberKey(); render();
-    var ok1 = await push(FILE, payload(key), "chore(guard): 停止全部用户", btn, idle);
-    if (ok1){ guardDirty = false; var gd1 = $("#guard-diff"); if (gd1) gd1.textContent = ""; }
-  } else {
-    var key2 = await ensureKey("确认启动所有用户服务？\n\n所有已安装版本最迟 1 分钟内恢复正常使用。", false);
-    if (!key2) return;
-    state.enabled = true; state.def = "allow"; state.rules = []; state.reason = ""; state.minBuild = 0;
-    rememberKey(); render();
-    var ok2 = await push(FILE, payload(key2), "chore(guard): 启动全部用户", btn, idle);
-    if (ok2){ guardDirty = false; var gd2 = $("#guard-diff"); if (gd2) gd2.textContent = ""; }
+/* C5/C11：直发入口（急停/最低版本/策略发布）与全局发布共用
+   PUB_LOCK，防并发覆盖；失败恢复发布前 state，不留假状态。 */
+function pubEntryBusy(){
+  if (typeof PUB_LOCK !== "undefined" && PUB_LOCK) {
+    toast("正在发布中，请等这一发完成"); return true;
   }
+  return false;
+}
+/* 一般10：直发入口先占锁再 await（ensureKey/confirmDlg），旧实现
+   锁在 await 之后才置，两次并发直发可同时过 busy 检查。占锁后
+   必须在 finally 释放。 */
+function pubTryLock(){
+  if (pubEntryBusy()) return false;
+  PUB_LOCK = true;
+  return true;
+}
+function snapshotGuardState(){ return JSON.parse(JSON.stringify(state)); }
+function restoreGuardState(snap){
+  state = snap; render();
+  try { $("#mv-ver").value = String(state.minBuild || 0); } catch (e) {}
+}
+async function quickSwitch(on, btn){
+  if (!pubTryLock()) return;      /* 一般10：先占锁再 await */
+  try {
+    var idle = null;               // 复合结构按钮，push 结束后整体还原 HTML
+    /* v5.62 恢复旧版行为：停服/启动是急停开关，确认后立即签名直发 guard.json，
+       不进统一发布队列——重构时曾改为「记下改动等发布」，真机实报停服按了没反应。 */
+    if (!on){
+      var key = await ensureKey("确认停止所有用户使用知课？\n\n所有已安装版本最迟 1 分钟内停用；本机缓存数据不会丢失，之后可一键恢复。", true);
+      if (!key) return;
+      var snap1 = snapshotGuardState();
+      state.enabled = false; state.def = "block"; state.rules = []; state.minBuild = 0;
+      rememberKey(); render();
+      var ok1 = await push(FILE, payload(key, true), "chore(guard): 停止全部用户", btn, idle);
+      if (ok1){ guardDirty = false; var gd1 = $("#guard-diff"); if (gd1) gd1.textContent = ""; }
+      else restoreGuardState(snap1);
+    } else {
+      var key2 = await ensureKey("确认启动所有用户服务？\n\n所有已安装版本最迟 1 分钟内恢复正常使用。", false);
+      if (!key2) return;
+      var snap2 = snapshotGuardState();
+      state.enabled = true; state.def = "allow"; state.rules = []; state.reason = ""; state.minBuild = 0;
+      rememberKey(); render();
+      var ok2 = await push(FILE, payload(key2, true), "chore(guard): 启动全部用户", btn, idle);
+      if (ok2){ guardDirty = false; var gd2 = $("#guard-diff"); if (gd2) gd2.textContent = ""; }
+      else restoreGuardState(snap2);
+    }
+  } finally { PUB_LOCK = false; }
 }
 $("#b-on").onclick = function(){ quickSwitch(true, this); };
 $("#b-off").onclick = function(){ quickSwitch(false, this); };
@@ -3019,7 +3190,7 @@ function renderLatest(){
     + "。最低可用版本选它，就是「只放行最新版」；选更低的版本，放行范围更大。";
 }
 function syncConsoleVersion(){
-  fetch("latest.json?t=" + Date.now(), { cache: "no-store" })
+  fetchT("latest.json?t=" + Date.now(), { cache: "no-store" }, 8000)
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(j){
       if (!j) { renderLatest(); return; }
@@ -3048,8 +3219,11 @@ $("#mv-apply").onclick = async function(){
       + "⚠ 注意：「最低 " + code + "」意味着该版本本身是放行的；拿它自测不会被拦，这是正常的，不是没生效。\n\n"
       + "本机缓存数据不会丢失。"
     : "确认取消最低版本限制，恢复所有版本可用？";
+  if (!pubTryLock()) return;      /* 一般10：先占锁再 await */
+  try {
   var key = await ensureKey(need, !!code);
   if (!key) return;
+  var snapMv = snapshotGuardState();
   if (!code){
     state.enabled = true; state.def = "allow"; state.rules = [];
     state.minBuild = 0; state.reason = "";
@@ -3066,10 +3240,12 @@ $("#mv-apply").onclick = async function(){
     ];
   }
   rememberKey(); render();
-  var okm = await push(FILE, payload(key),
-       "chore(guard): " + (code ? "设置最低可用版本 " + verName(code) : "取消最低版本限制"),
-       this, "应用并发布");
+  var okm = await push(FILE, payload(key, true),
+     "chore(guard): " + (code ? "设置最低可用版本 " + verName(code) : "取消最低版本限制"),
+     this, "应用并发布");
   if (okm){ guardDirty = false; var gdm = $("#guard-diff"); if (gdm) gdm.textContent = ""; }
+  else restoreGuardState(snapMv);
+  } finally { PUB_LOCK = false; }
 };
 
 /* ③ 按版本控制 */
@@ -3109,11 +3285,14 @@ $("#rules").addEventListener("click", function(e){
 $("#s-go").onclick = simulate;
 $("#s-build").addEventListener("input", simulate);
 $("#b-publish").onclick = async function(){
-  var key = await ensureKey("确认发布这份控制策略？\n\n影响摘要已在上方列出，最迟 1 分钟内覆盖在线设备。", true);
-  if (!key) return;
-  rememberKey();
-  var okp = await push(FILE, payload(key), "chore(guard): 发布版本控制策略", this, "发布控制策略（需要密钥）");
-  if (okp){ guardDirty = false; var gdp = $("#guard-diff"); if (gdp) gdp.textContent = ""; }
+  if (!pubTryLock()) return;      /* 一般10：先占锁再 await */
+  try {
+    var key = await ensureKey("确认发布这份控制策略？\n\n影响摘要已在上方列出，最迟 1 分钟内覆盖在线设备。", true);
+    if (!key) return;
+    rememberKey();
+    var okp = await push(FILE, payload(key, true), "chore(guard): 发布版本控制策略", this, "发布控制策略（需要密钥）");
+    if (okp){ guardDirty = false; var gdp = $("#guard-diff"); if (gdp) gdp.textContent = ""; }
+  } finally { PUB_LOCK = false; }
 };;
 $("#b-reset").onclick = function(){ quickSwitch(true, this); };
 $("#b-copy").onclick = function(){
@@ -3150,7 +3329,8 @@ async function pubTxnRun(steps, rollback){
    已存处理——hot.json 本体已在 push 内经权威回读校验，历史是辅助
    记录，不拿不确定性去回滚一份已验证的发布。 */
 async function saveHistoryVerified(obj){
-  await saveHistory(obj);
+  var saved = await saveHistory(obj);
+  var sawList = false;
   for (var t = 0; t < 3; t++) {
     var list = null;
     try { list = await fetchAuthoritative(HIST_FILE); } catch (e) {}
@@ -3158,12 +3338,30 @@ async function saveHistoryVerified(obj){
       var r = await readJson(HIST_FILE);
       list = r && Array.isArray(r.data) ? r.data : null;
     }
-    if (!Array.isArray(list)) return true;   /* 读不到：不据此判失败 */
-    var hit = list.slice(0, 5).some(function(e){ return e && Number(e.v) === Number(obj.v); });
-    if (hit) return true;
+    if (Array.isArray(list)) {
+      sawList = true;
+      /* C4：校验口径与界面承诺一致——条目存在且 payload 与本次
+         发布逐字一致（只比 v 会把同号异内容误判成功） */
+      var hit = list.slice(0, 5).some(function(e){
+        return e && Number(e.v) === Number(obj.v) && e.payload
+          && JSON.stringify(e.payload) === JSON.stringify(obj);
+      });
+      if (hit) return true;
+    }
     if (t < 2) await new Promise(function(res){ setTimeout(res, 900); });
   }
-  return false;
+  /* R4：区分「读到且不一致」与「读不到」——前者判失败走回滚；
+     后者（CDN/权威源扩散慢）降级为警告不回滚：hot 本体已回读
+     校验通过，历史是辅助记录，不拿不确定性回滚已验证发布
+     （与上方注释原口径一致）。saveHistory 本身失败且读不到时
+     同样不回滚，但明示历史可能缺失。 */
+  if (!sawList) {
+    toast(saved
+      ? "发布已完成；发布历史暂时读不到确认（扩散中），稍后刷新可核对"
+      : "发布已完成；发布历史写入未确认，稍后刷新核对，必要时手动补记");
+    return true;
+  }
+  return false;   /* 读得到但对不上：如实判失败，走事务回滚 */
 }
 async function writeHistoryList(list, msg){
   var tk = await publishToken();
@@ -3183,13 +3381,42 @@ async function rollbackPublish(snap, pubObj, prevHist){
   if (key) signHotFields(rb, key);
   try { rb = await attachAuth3(rb); } catch (e) {}
   var ok = await push(HFile, rb, "revert(hot): 事务回滚 v" + rb.v, $("#pub-go"), "发布");
-  if (ok && Array.isArray(prevHist)) {
-    try { await writeHistoryList(prevHist, "revert(hot): 历史随事务回滚"); } catch (e) {}
+  if (!ok) return false;
+  if (!Array.isArray(prevHist)) return false;   /* 历史没恢复，不假报完整回滚 */
+  try {
+    await writeHistoryList(prevHist, "revert(hot): 历史随事务回滚");
+    return true;
+  } catch (e) { return false; }
+}
+/* 一般9：双改动发布中 guard 先行、hot 事务失败时把 guard 回滚到
+   发布前基线（以新 rev 重发旧内容，客户端按 rev 单调应用），用户
+   编辑恢复到表单并标 dirty 可重试。旧实现只 toast 明示残留。
+   prepareGuardPublish 合并口径下：基线=已发布的 guard 内容、表单=
+   回滚目标、线上=已发布内容，无冲突、合并结果即回滚目标。 */
+async function rollbackGuardPublish(editSnap, baseSec, key, btn){
+  try {
+    state = { enabled: baseSec.enabled !== false,
+              reason: baseSec.reason || "",
+              minBuild: Number(baseSec.minBuild) || 0,
+              def: String(baseSec.def || "allow"),
+              rules: JSON.parse(JSON.stringify(baseSec.rules || [])),
+              updated: state.updated, rev: state.rev };
+    render();
+    var ok = await push(FILE, payload(key, true),
+      "revert(guard): 热更新未完成，控制策略回滚", btn, "发布");
+    var revNow = state.rev;
+    state = editSnap; state.rev = revNow;
+    render();
+    try { $("#mv-ver").value = String(state.minBuild || 0); } catch (e) {}
+    guardDirty = !!ok;   /* 回滚成功：编辑未发布；失败：编辑已在线上 */
+    return ok;
+  } catch (e) {
+    return false;
   }
-  return ok;
 }
 var PUB_LOCK = false;
-async function publishAll(){
+async function publishAll(opts){
+  opts = opts || {};
   if (PUB_LOCK) { toast("正在发布中，请等这一发完成"); return; }
   PUB_LOCK = true;
   PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);   /* 567 步骤条 */
@@ -3201,15 +3428,19 @@ async function publishAll(){
     var _preObj = null;
     try { _preObj = hotPayload(); } catch (e) { toast(e.message); pubStepSet(2, "fail"); return; }
     var _hotChanged = !hotBase || hotChangeGroups(hotBase, _preObj).length > 0;
-    if (guardDirty) {
+    var _guardPublished = false;
+    /* C2：guard 与 hot 都有改动时，先走 hot 合并+确认，确认后才发
+       guard——取消确认不再留下已发布的 guard。guard 单独改动时
+       保持原直发。M5：回滚调用传 skipGuard，不连带发布 guard 改动。 */
+    if (guardDirty && !opts.skipGuard && !_hotChanged) {
       var _gk = await ensureKey(null, false);
       if (!_gk) { pubStepSet(4, "fail"); return; }
       rememberKey();
-      var _gok = await push(FILE, payload(_gk), "chore(guard): 发布控制策略", btn, "发布");
+      var _gok = await push(FILE, payload(_gk, true), "chore(guard): 发布控制策略", btn, "发布");
       if (!_gok) { pubStepSet(4, "fail"); return; }
-      guardDirty = false;
+      guardDirty = false; _guardPublished = true;
       var _gd = $("#guard-diff"); if (_gd) _gd.textContent = "";
-      if (!_hotChanged) { pubStepsAllDone(); toast("控制策略已发布"); return; }
+      pubStepsAllDone(); toast("控制策略已发布"); return;
     }
     if (!(await prepareHotPublish())) return;
     pubMark(2);   /* 567 步骤条：基线与合并已完成 → 校验步 */
@@ -3251,12 +3482,38 @@ async function publishAll(){
       : "内容与线上正在生效的完全一样（没有变更），仍要发布一个新版本号吗？";
     var okc = await confirmDlg("确认发布 v" + obj.v,
       chBody
+      + (guardDirty && !opts.skipGuard ? "\n\n另有控制策略（门禁）改动，将在本确认后一并发布。" : "")
       + "\n\n发布后先自动存一份回滚快照，再写入并逐项回读校验；中途失败会自动恢复发布前内容。",
       "确认发布", false);
     if (!okc) { pubStepsReset(); return; }
+    var _guardBaseSnap = null, _guardEditSnap = null, _guardKey = null;
+    if (guardDirty && !opts.skipGuard) {
+      var _gk2 = await ensureKey(null, false);
+      if (!_gk2) { pubStepSet(4, "fail"); return; }
+      rememberKey();
+      /* 一般9：发布前留基线+编辑快照，hot 失败时回滚 guard */
+      _guardBaseSnap = guardBase
+        ? JSON.parse(JSON.stringify(guardBase)) : null;
+      _guardEditSnap = snapshotGuardState();
+      _guardKey = _gk2;
+      var _gok2 = await push(FILE, payload(_gk2, true), "chore(guard): 发布控制策略", btn, "发布");
+      if (!_gok2) { pubStepSet(4, "fail"); return; }
+      guardDirty = false; _guardPublished = true;
+      var _gd2 = $("#guard-diff"); if (_gd2) _gd2.textContent = "";
+    }
     /* v5.43：填了 auth3 私钥就异步附加非对称签名；私钥格式坏了要拦下，
        不能静默发一份没签名的补丁出去。 */
-    try { obj = await attachAuth3(obj); } catch (e) { toast(e.message); pubStepSet(3, "fail"); return; }
+    try { obj = await attachAuth3(obj); } catch (e) {
+      toast(e.message); pubStepSet(3, "fail");
+      if (_guardPublished && _guardBaseSnap) {
+        var _rb1 = await rollbackGuardPublish(
+          _guardEditSnap, _guardBaseSnap, _guardKey, btn);
+        toast(_rb1
+          ? "控制策略已回滚到发布前内容，编辑已保留，可修正后重试"
+          : "注意：控制策略已先行发布且回滚失败，门禁改动已生效，请手动核对");
+      }
+      return;
+    }
     /* v5.52 发布事务：① 写 hot.json（push 内部含权威回读 + 字段级
        比对）→ ② 写发布历史并回读校验。第 ① 步失败时内容状态未定，
        不自动回滚（push 已给出明确失败信息）；第 ② 步失败而 ① 已
@@ -3279,6 +3536,21 @@ async function publishAll(){
     if (!res.ok) {
       if (res.failedAt === 0) pubStepFail(); else pubStepSet(5, "fail");
     } else pubStepsAllDone();
+    if (res.ok) {
+      var _hv = $("#h-v"); if (_hv) _hv.value = obj.v + 1;
+    }
+    if (!res.ok && _guardPublished) {
+      /* 一般9：hot 事务失败/回滚时 guard 一并回滚，不留半截状态 */
+      if (_guardBaseSnap) {
+        var _rb2 = await rollbackGuardPublish(
+          _guardEditSnap, _guardBaseSnap, _guardKey, btn);
+        toast(_rb2
+          ? "控制策略已回滚到发布前内容，编辑已保留，可修正后重试"
+          : "注意：控制策略已先行发布且回滚失败，门禁改动已生效，请手动核对");
+      } else {
+        toast("注意：控制策略已先行发布成功，热更新未完整完成——门禁改动已生效，热更新请按提示处理");
+      }
+    }
     if (!res.ok && res.failedAt > 0) {
       if (res.rolledBack) {
         toast("发布未完整完成（历史记录写入失败）：已自动回滚到发布前内容，无半截状态，请稍后重试");
@@ -3340,6 +3612,8 @@ async function publishModule(modKey, btn){
     if (g.key === modKey) mine = g;
   });
   if (!mine) { toast("「" + meta.label + "」没有未应用的改动"); return; }
+  if (!pubTryLock()) return;      /* 一般10：先占锁再 await */
+  try {
   var key = await ensureKey(null, false); if (!key) return; rememberKey();
   var okc = await confirmDlg("应用「" + meta.label + "」板块",
     "只发布本板块的改动，其它板块未应用的改动保持不动：\n\n· "
@@ -3347,7 +3621,7 @@ async function publishModule(modKey, btn){
     + "\n\n发布后先自动存一份回滚快照，再写入并逐项回读校验；中途失败会自动恢复发布前内容。",
     "确认应用本板块", false);
   if (!okc) return;
-  PUB_LOCK = true; PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);
+  PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);
   try {
     var live = await fetchAuthoritative(HFile);
     if (live && !hotLiveUsable(live, hotBase)) live = null;
@@ -3358,7 +3632,9 @@ async function publishModule(modKey, btn){
     }
     if (!live) {
       toast("没能核对线上最新补丁（网络或凭据问题），为避免覆盖线上较新内容，已停止应用。请检查网络与凭据，点「强制刷新配置」后再试");
-      pubStepSet(0, "fail"); return;
+      pubStepSet(0, "fail");
+      showPubBlock(pubBlockReasonNoLive(), modKey);
+      return;
     }
     lastPublishSnapshot = JSON.parse(JSON.stringify(live));
     var obj = applyModuleSlice(live, cur, modKey);
@@ -3392,7 +3668,10 @@ async function publishModule(modKey, btn){
     });
     if (res.ok) {
       pubStepsAllDone();
-      hotBase = JSON.parse(JSON.stringify(obj));
+      /* M1：基线只更新本板块切片（其余板块仍以旧基线为准），表单
+         里其它板块未应用改动不会变成「撤销线上」的假改动 */
+      hotBase = applyModuleSlice(hotBase || live, obj, modKey);
+      hotBase.v = obj.v;
       var hv = $("#h-v"); if (hv) hv.value = obj.v + 1;
       toast("「" + meta.label + "」已应用（补丁 v" + obj.v + "），客户端约 1 分钟内自动生效（切回前台更快）");
       try { updateHotDiff(); } catch (e) {}
@@ -3404,8 +3683,9 @@ async function publishModule(modKey, btn){
         : "应用未完整完成且自动回滚失败：请到「发布历史」手动回滚到上一份快照");
     }
   } finally {
-    PUB_LOCK = false; PUB_STEPS_ACTIVE = false;
+    PUB_STEPS_ACTIVE = false;
   }
+  } finally { PUB_LOCK = false; }
 }
 function revertModule(modKey){
   var meta = MODULE_SLICES[modKey]; if (!meta || !hotBase) return;
@@ -3491,7 +3771,7 @@ function histSections(prev, cur){
   var J = function(o){ return JSON.stringify(o == null ? null : o); };
   cur = cur || {};
   if (!prev) return { patch: true, cfg: true, flags: true };
-  var patchKeys = ["css", "js", "text", "nav", "mods", "grayPct", "minBuild", "maxBuild"];
+  var patchKeys = ["css", "js", "text", "nav", "mods", "grayPct", "minBuild", "maxBuild", "from", "to"];
   var patch = patchKeys.some(function(k){ return J(prev[k]) !== J(cur[k]); });
   return { patch: patch,
            cfg: J(prev.cfg || {}) !== J(cur.cfg || {}),
@@ -3503,12 +3783,12 @@ function histSummary(prev, cur){
   cur = cur || {};
   if (!prev) return ["首次记录（整份快照）"];
   var out = [];
-  if (J(prev.css) !== J(cur.css)) out.push("样式补丁有变化");
-  if (J(prev.js) !== J(cur.js)) out.push("脚本补丁有变化");
-  if (J(prev.mods || []) !== J(cur.mods || [])) out.push("功能模块有变化");
-  if (J(prev.text || {}) !== J(cur.text || {})) out.push("文案有变化");
-  if (J(prev.nav || {}) !== J(cur.nav || {})) out.push("菜单有变化");
-  if ((prev.grayPct || 100) !== (cur.grayPct || 100))
+  if (prev.css !== undefined && J(prev.css) !== J(cur.css)) out.push("样式补丁有变化");
+  if (prev.js !== undefined && J(prev.js) !== J(cur.js)) out.push("脚本补丁有变化");
+  if (prev.mods !== undefined && J(prev.mods || []) !== J(cur.mods || [])) out.push("功能模块有变化");
+  if (prev.text !== undefined && J(prev.text || {}) !== J(cur.text || {})) out.push("文案有变化");
+  if (prev.nav !== undefined && J(prev.nav || {}) !== J(cur.nav || {})) out.push("菜单有变化");
+  if (prev.grayPct !== undefined && (prev.grayPct || 100) !== (cur.grayPct || 100))
     out.push("灰度放量 " + (prev.grayPct || 100) + "% → " + (cur.grayPct || 100) + "%");
   var pc = prev.cfg || {}, cc = cur.cfg || {};
   if (J(pc.notice || null) !== J(cc.notice || null))
@@ -3548,7 +3828,9 @@ function slimHistList(list){
   });
 }
 function buildHistList(remoteList, obj){
-  var prev = remoteList && remoteList[0] ? (remoteList[0].payload || remoteList[0]) : null;
+  var prev = remoteList && remoteList[0]
+    ? (remoteList[0].payload || { cfg: remoteList[0].cfg || {}, flags: remoteList[0].flags || {} })
+    : null;
   var entry = { v: obj.v, note: obj.note || "", updated: obj.updated || today(),
                 sections: histSections(prev, obj),
                 summary: histSummary(prev, obj),
@@ -3557,7 +3839,7 @@ function buildHistList(remoteList, obj){
 }
 async function saveHistory(obj){
   try {
-    var key = keyValue(); if (!key) return;
+    var key = keyValue(); if (!key) return false;
     var tk = await publishToken();
     var pending = null;
     await ghPutWithRetry(HIST_FILE, null, "chore(hot): 发布历史 v" + obj.v, tk,
@@ -3566,7 +3848,8 @@ async function saveHistory(obj){
         return JSON.stringify(pending, null, 2) + "\n";
       });
     if (pending) { histList = pending; renderHist(); }
-  } catch (e) { /* 历史是尽力而为 */ }
+    return true;
+  } catch (e) { return false; }
 }
 async function loadHistory(){
   var r = await readJson(HIST_FILE);
@@ -3636,7 +3919,7 @@ async function rollbackHist(i){
   var live = Number(hot.v) || 0;
   $("#h-v").value = Math.max(live, Number(s.v) || 0) + 1;
   renderHotLite();
-  publishAll();
+  publishAll({ skipGuard: true });
 }
 /* v5.44 分段回滚：只恢复 cfg 或 flags 一段，其余保持当前编辑内容，
    然后照常走整份发布（签名通道不变，客户端无感知差异）。 */
@@ -3651,8 +3934,8 @@ var MODULE_SLICES = {
   cx: { label: "学习通", flags: ["feat_cx", "feat_cxwork", "feat_cxexam", "feat_cxnotice", "feat_cxres", "feat_cxbind", "feat_cxsubmit", "feat_cxsign", "feat_cxlive"], cfgKeys: ["cxBgHours", "cxRemindHours"], defOn: ["cxsubmit", "cxsign", "cxlive", "cxremind", "cxbg", "cxpush", "cxact", "cxmerge", "cxgroup", "cxcd", "cxnotice", "cxevents", "cxdnd", "cxmute", "cxbatch"] },
   edu: { label: "教务与监测", flags: ["feat_watch", "feat_plan", "feat_freeclass", "feat_gradeAnalysis"], cfgKeys: ["watchHours"], defOn: ["watch", "chgnotify", "watchgrades", "watchtimetable", "watchexams"] },
   home: { label: "课表与首页", flags: ["feat_examCard", "feat_widgets", "feat_livenote", "feat_livebreak"], cfgKeys: ["homeSections", "kbHeight", "remindLeadMin", "widgetMinutes", "examLeadDays"], defOn: ["livenote", "livebreak", "remind", "examcd", "progress", "ring", "focus", "color", "swipe"] },
-  svc: { label: "服务目录", flags: ["feat_svcDir", "feat_svcScan"], cfgKeys: ["svcLinks"], features: ["quickLinks"], defOn: ["svcdir"] },
-  update: { label: "更新与发布", features: ["inAppUpdate"] },
+  svc: { label: "服务目录", flags: ["feat_svcDir", "feat_svcScan"], cfgKeys: ["svcLinks", "schemes", "quickActions", "quickGroups"], features: ["quickLinks"], defOn: ["svcdir"] },
+  update: { label: "更新与发布", cfgKeys: ["update"], features: ["inAppUpdate"] },
   gate: { label: "门禁与安全", flags: ["feat_ocr"], cfgKeys: ["ocrTimeoutMs"], defOn: ["ocrauto", "biologin", "relock"] },
   sys: { label: "系统与凭据", cfgKeys: ["diagVisible", "syncRetryMax"], defOn: ["haptic", "motion", "nettip"] },
   hot: { label: "热更新", top: ["css", "js", "note", "grayPct", "minBuild", "maxBuild", "from", "to", "mods"], cfgKeys: ["hotSyncMinutes"] }
@@ -3683,7 +3966,9 @@ function applyModuleSlice(cur, snap, modKey){
     if (!Object.keys(oSub).length) delete oc[sub];
   });
   (meta.sections || []).forEach(function(k){
-    out[k] = snap[k] !== undefined ? msClone(snap[k]) : {};
+    /* M4：快照没有该节 = 当时未设置，删除而不是写 {}（与 cfgKeys
+       同口径，往返无损） */
+    if (snap[k] !== undefined) out[k] = msClone(snap[k]); else delete out[k];
   });
   return out;
 }
@@ -3701,7 +3986,7 @@ async function rollbackModule(i, modKey){
   var live = Number(hot.v) || 0;
   $("#h-v").value = Math.max(live, Number(s.v) || 0) + 1;
   renderHotLite();
-  publishAll();
+  publishAll({ skipGuard: true });
 }
 async function rollbackSection(i, kind){
   var s = histList[i]; if (!s) return;
@@ -3718,7 +4003,7 @@ async function rollbackSection(i, kind){
   var live = Number(hot.v) || 0;
   $("#h-v").value = Math.max(live, Number($("#h-v").value) || 0) + 1;
   renderHotLite();
-  publishAll();
+  publishAll({ skipGuard: true });
 }
 $("#hist-list").addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b || !b.dataset.hact) return;
@@ -3757,7 +4042,7 @@ var CLOUD_TPL = {
     acts: ["com.tencent.mm.plugin.scanner.ui.BaseScanUI"],
     schemes: ["weixin://scanqrcode", "weixin://dl/scanqrcode"] } } },
   update: { update: {
-    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.64/zhike-5.64.apk"],
+    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.65/zhike-5.65.apk"],
     pages: ["https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#", "https://wwaxc.lanzouq.com/b01i5zis9g"],
     pw: "f3sa" } },
   directory: { quickActions: [
@@ -3906,7 +4191,7 @@ function setJson(id, o){
 function setVal(el, v){
   if (el && document.activeElement !== el && el.value !== String(v)) el.value = String(v);
 }
-function setChk(el, b){ if (el && el.checked !== !!b) el.checked = !!b; }
+function setChk(el, b){ if (el && document.activeElement !== el && el.checked !== !!b) el.checked = !!b; }
 function afterFormEdit(){
   refreshHotPreview();
   try { cloudSync(); } catch (e) {}
@@ -4005,6 +4290,7 @@ function bindNotice(){
     el.value = (!f && !t) ? "forever" : "custom";
   }
   $("#f-notice-dur").addEventListener("change", function(){
+    this.dataset.touched = "1";   /* V5：用户选过档位（含一直显示）后不再被预填覆盖 */
     var w = noticeWindowFor(this.value, Date.now(),
                             dtLocalToMs($("#f-notice-from").value));
     if (!w) { noticePreview(); return; }
@@ -4529,7 +4815,7 @@ function syncForms(){
     }
     var durEl = $("#f-notice-dur");
     if (durEl) {
-      if (noticeIsFresh(n && n.text, n && n.from, n && n.to)) {
+      if (!durEl.dataset.touched && noticeIsFresh(n && n.text, n && n.from, n && n.to)) {
         /* 还没建过的公告：默认选中 24 小时，并把结束时间预填进框里，
            免得选择器显示 24 小时、实际发布出去却没有结束点。 */
         durEl.value = "24h";
@@ -4591,10 +4877,16 @@ function renderDashboard(){
       + '<div class="big">读取失败</div><div class="sub">热更新配置不可达，检查网络后点右上角「强制刷新配置」</div></div>';
     return;
   }
-  var d = dashModel({ flags: Store.flags || {}, cfg: Store.cfg || {},
-    hot: { v: hot.v, updated: hot.updated, css: hot.css, js: hot.js, grayPct: hot.grayPct, mods: hotMods },
+  /* V4：仪表盘报线上态——读 hotBase/guardBase 基线，不读编辑态
+     Store/state（未发布改动不冒充线上） */
+  var _hb = hotBase || {};
+  var d = dashModel({ flags: _hb.flags || Store.flags || {}, cfg: _hb.cfg || Store.cfg || {},
+    hot: { v: _hb.v || hot.v, updated: _hb.updated || hot.updated,
+           css: _hb.css != null ? _hb.css : hot.css, js: _hb.js != null ? _hb.js : hot.js,
+           grayPct: _hb.grayPct != null ? _hb.grayPct : hot.grayPct,
+           mods: _hb.mods || hotMods },
     defKeys: DEFON_GENERAL.map(function(p){ return p[0]; }),
-    guardEnabled: state.enabled, now: Date.now() });
+    guardEnabled: guardBase ? guardBase.enabled : state.enabled, now: Date.now() });
   var killPct = d.killTotal ? d.killOn / d.killTotal * 100 : 0;
   var defT = Math.max(1, d.defTotal);
   var n = d.notice;
@@ -4624,7 +4916,7 @@ function renderDashboard(){
     + '<div class="sub">' + (n.text ? "「" + escH(n.text.slice(0, 20)) + "」 · " : "") + noticeSub + "</div></div>"
     + '<div class="dcard"><h4><span class="sdot ' + (d.stopped ? "off" : "on") + '"></span>服务状态</h4>'
     + '<div class="big">' + (d.stopped ? "已停服" : "服务中") + "</div>"
-    + '<div class="sub">最低可用 build ' + (state.minBuild || 0)
+    + '<div class="sub">最低可用 build ' + ((guardBase ? guardBase.minBuild : state.minBuild) || 0)
     + (n.maint && n.state === "on" ? " · 维护公告展示中" : "") + "</div></div>"
     + '<div class="dcard"><h4><span class="sdot ' + (d.modsTotal && !d.modsEff ? "warn" : "on") + '"></span>补丁与模块</h4>'
     + '<div class="big">模块 ' + d.modsTotal + " 个 · 生效中 " + d.modsEff + " 个</div>"
@@ -4964,7 +5256,8 @@ function wizCheckTable(versions, latest){
 function wizCheckTpl(tplUrl, latest){
   if (!latest) return { level: "warn", name: "模板锚点", msg: "latest.json 读不到，云控模板的示例下载地址暂无法核对" };
   var lv = wizNormVer(latest.name);
-  if (String(tplUrl || "").indexOf("zhike-" + lv + ".apk") >= 0)
+  var tplRe = new RegExp("zhike-" + lv.replace(/\./g, "\\.") + "\\.apk(?![0-9A-Za-z])");
+  if (tplRe.test(String(tplUrl || "")))
     return { level: "ok", name: "模板锚点", msg: "云控模板的示例地址已指向 v" + lv };
   return { level: "warn", name: "模板锚点",
     msg: "云控模板的示例下载地址还不是 v" + lv + "——只是示例，不影响发布，用模板时记得改" };
@@ -4979,7 +5272,7 @@ function wizSummarize(checks){
 /* === WIZARD-PURE-END === */
 
 function wizFetchLatest(){
-  return fetch("latest.json?t=" + Date.now(), { cache: "no-store" })
+  return fetchT("latest.json?t=" + Date.now(), { cache: "no-store" }, 8000)
     .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
     .catch(function(){ return null; });
 }
@@ -4994,7 +5287,7 @@ function wizMaterialChecks(){
   var ps = $("#h-pubstate") ? $("#h-pubstate").textContent : "";
   if (!priv) out.push({ level: "warn", name: "auth3 私钥",
     msg: "没填 auth3 私钥——补丁会走过渡签名（auth2），能发，但建议按凭据指南补上" });
-  else if (ps.indexOf("一致") >= 0) out.push({ level: "ok", name: "auth3 私钥", msg: "已填，且与客户端内置公钥一致" });
+  else if (ps.indexOf("不一致") < 0 && ps.indexOf("一致") >= 0) out.push({ level: "ok", name: "auth3 私钥", msg: "已填，且与客户端内置公钥一致" });
   else out.push({ level: "fail", name: "auth3 私钥",
     msg: "填了私钥但与客户端内置公钥不一致——发出去的补丁客户端验不过，先按凭据指南处理" });
   return out;
