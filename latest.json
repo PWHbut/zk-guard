@@ -1,8 +1,8 @@
 {
-  "build": 115,
-  "name": "5.64",
-  "size": 23004996,
-  "sha256": "697ae0d73937b51ad7ba873bfa22b2ca0e50b35530dd8c39f9f33405632fdb2f",
+  "build": 116,
+  "name": "5.65",
+  "size": 23066436,
+  "sha256": "02c2e93576f8f010560b4871281cfe2a61422be17086ae159e6f7fff37d26956",
   "page": "https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#",
   "pages": [
     "https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#",
@@ -10,12 +10,12 @@
   ],
   "pw": "f3sa",
   "direct": true,
-  "url": "https://github.com/PWHbut/zk-guard/releases/download/v5.64/zhike-5.64.apk",
+  "url": "https://github.com/PWHbut/zk-guard/releases/download/v5.65/zhike-5.65.apk",
   "sources": [
-    "https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.64/zhike-5.64.apk",
-    "https://gh-proxy.com/https://github.com/PWHbut/zk-guard/releases/download/v5.64/zhike-5.64.apk",
-    "https://github.com/PWHbut/zk-guard/releases/download/v5.64/zhike-5.64.apk"
+    "https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.65/zhike-5.65.apk",
+    "https://gh-proxy.com/https://github.com/PWHbut/zk-guard/releases/download/v5.65/zhike-5.65.apk",
+    "https://github.com/PWHbut/zk-guard/releases/download/v5.65/zhike-5.65.apk"
   ],
   "note": "点「检查新版本」自动从多个下载源在应用内下载安装；提取码 f3sa",
-  "updated": "2026-12-13 12:59"
+  "updated": "2026-12-13 13:46"
 }
