@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>知课 · 控制台 v5.80 · 只要密钥</title>
+<title>知课 · 控制台 v5.81 · 只要密钥</title>
 <style>
 :root{
   --blue:#1e63d6; --ink:#17233b; --mut:#5b6b84; --line:#dde5f0; --bg:#f2f5fa;
@@ -321,7 +321,7 @@ header.top button{ white-space:nowrap; flex:none; }
 <header class="top">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1e63d6"/><path d="M11 27V13h4v14h-4zm7 0V13h4v14h-4zm7 0V13h4v14h-4z" fill="#fff"/></svg>
   <h1>知课 · 控制台</h1>
-  <span class="ver">控制台 <span id="ver-badge">v5.80.0</span></span>
+  <span class="ver">控制台 <span id="ver-badge">v5.81.0</span></span>
   <button class="mini" id="b-refresh" type="button">强制刷新配置</button>
 </header>
 <nav class="catnav" id="catnav"></nav>
@@ -399,7 +399,7 @@ header.top button{ white-space:nowrap; flex:none; }
     <p class="tip" id="h-pubkey"></p>
   </details>
   <h3>系统设置</h3>
-  <div class="swrow"><div class="swtxt"><b>诊断入口可见</b><span>关掉后：用户端设置里的诊断入口隐藏。</span><span class="fxt">发布后客户端约 1 分钟内自动生效（切回前台更快）</span></div><label class="sw"><input type="checkbox" id="f-diag"><i></i></label></div>
+  <div class="swrow"><div class="swtxt"><b>诊断入口可见</b><span>关掉后：用户端设置里的诊断入口隐藏。</span><span class="fxt">发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）</span></div><label class="sw"><input type="checkbox" id="f-diag"><i></i></label></div>
   <div data-defon-box="sys"></div>
   <div class="row"><label style="flex:1">同步失败重试次数（0–5，留空 = 内置）<br><input type="number" id="f-retry-max" style="width:100%"></label></div><p class="fxt" style="margin:2px 0 8px">改的是后台同步失败后的重试上限；发布后下一次同步起生效</p>
 </section>
@@ -410,7 +410,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <p class="modstate" id="ms-gate">当前状态：—</p>
   <p class="tip" id="guard-diff"></p>
   <h3>应用总开关</h3>
-  <p class="tip">停止 = 点下方「停止所有用户」并确认后<b>立即停用</b>：所有已安装版本最迟 1 分钟内停用（本机缓存数据不丢），不需要再点发布；「启动所有用户」同理，确认后立即恢复。</p>
+  <p class="tip">停止 = 点下方「停止所有用户」并确认后<b>立即停用</b>：所有已安装版本最迟约 1~3 分钟内停用（本机缓存数据不丢），不需要再点发布；「启动所有用户」同理，确认后立即恢复（客户端约 1~3 分钟内收到）。</p>
   <div class="bigseg"><button id="b-on" class="go" type="button"><b>启动所有用户</b><small>确认后立即恢复</small></button>
   <button id="b-off" class="stop" type="button"><b>停止所有用户</b><small>确认后立即停用</small></button></div>
   <details><summary>停服时给用户看的原因（可空）</summary>
@@ -488,7 +488,7 @@ header.top button{ white-space:nowrap; flex:none; }
     <div class="row"><label><input type="checkbox" id="f-notice-dismiss"> 允许用户关掉这条公告</label></div>
   </div>
   <h3>界面文案替换</h3>
-  <p class="tip">按位置（选择器）把用户端某处文字换成新文字；发布后客户端约 1 分钟内自动生效（切回前台更快）。</p>
+  <p class="tip">按位置（选择器）把用户端某处文字换成新文字；发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）。</p>
   <div id="text-rows"></div>
   <button class="mini" id="text-add" type="button">＋ 添加一条</button>
 </section>
@@ -519,14 +519,14 @@ header.top button{ white-space:nowrap; flex:none; }
   <h2>课表与首页</h2>
   <p class="modstate" id="ms-home">当前状态：—</p>
   <h3>首页卡片布局</h3>
-  <p class="tip">调整概览页卡片的顺序与显隐；发布后客户端约 1 分钟内自动生效（切回前台更快）。</p>
+  <p class="tip">调整概览页卡片的顺序与显隐；发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）。</p>
   <div id="home-sec-list"></div>
   <div class="hsprev" id="home-sec-preview"></div>
   <h3>课表行高</h3>
   <div class="row"><label><input type="checkbox" id="f-kb-on"> 启用云端行高</label>
   <input type="range" id="f-kb-range" min="400" max="1400" step="20" value="760" style="flex:1">
   <b id="f-kb-val">760 px</b></div>
-  <p class="fxt" style="margin:2px 0 8px">行高只改课表格子的高度；发布后客户端约 1 分钟内自动生效（切回前台更快）</p>
+  <p class="fxt" style="margin:2px 0 8px">行高只改课表格子的高度；发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）</p>
   <h3>功能熔断</h3>
   <div id="kill-home"></div>
   <h3>新用户默认开 / 关</h3>
@@ -545,7 +545,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <button class="mini" id="svc-add" type="button">＋ 添加一条</button>
   <h3>功能熔断</h3>
   <div id="kill-svc"></div>
-  <div class="swrow"><div class="swtxt"><b>快速入口（整组）</b><span>关掉后：更多面板的快速入口整组隐藏。</span><span class="fxt">发布后客户端约 1 分钟内自动生效（切回前台更快）</span></div><label class="sw"><input type="checkbox" id="f-feat-quick"><i></i></label></div>
+  <div class="swrow"><div class="swtxt"><b>快速入口（整组）</b><span>关掉后：更多面板的快速入口整组隐藏。</span><span class="fxt">发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）</span></div><label class="sw"><input type="checkbox" id="f-feat-quick"><i></i></label></div>
   <h3>新用户默认开 / 关</h3>
   <div data-defon-box="svc"></div>
 </section>
@@ -554,7 +554,7 @@ header.top button{ white-space:nowrap; flex:none; }
 <section class="card" id="card-update">
   <h2>更新与发布</h2>
   <p class="modstate" id="ms-update">当前状态：—</p>
-  <div class="swrow"><div class="swtxt"><b>应用内检查更新</b><span>关掉后：用户端不再提示新版本（安装包仍可从下载页获取）。</span><span class="fxt">发布后客户端约 1 分钟内自动生效（切回前台更快）</span></div><label class="sw"><input type="checkbox" id="f-feat-update"><i></i></label></div>
+  <div class="swrow"><div class="swtxt"><b>应用内检查更新</b><span>关掉后：用户端不再提示新版本（安装包仍可从下载页获取）。</span><span class="fxt">发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）</span></div><label class="sw"><input type="checkbox" id="f-feat-update"><i></i></label></div>
   <h3>发布前预检（只读）</h3>
   <p class="tip">核对线上安装包、完整性清单与版本锚点，只读不写；正式发版仍走发布脚本，控制台这里只做核对。</p>
   <div class="row"><button class="mini" id="pf-run" type="button">运行预检</button></div>
@@ -568,7 +568,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <p class="tip">补丁在不发新版的情况下修正界面与行为；发布后 App 打开或切回前台自动拉取，签名验不过会被客户端拒绝。</p>
   <div class="row"><label>补丁版本号<br><input type="number" id="h-v" value="1"></label>
   <label style="flex:1">版本说明<br><input type="text" id="h-note" style="width:100%"></label></div>
-  <div class="row"><label style="flex:1">补丁检查间隔（分钟，0–240，留空 = 内置每分钟）<br><input type="number" id="f-hotsync" style="width:100%"></label></div><p class="fxt" style="margin:2px 0 8px">用户端前台多久检查一次新补丁；留空/0 = 内置每分钟，控制台发布约 1 分钟内自动到达客户端</p>
+  <div class="row"><label style="flex:1">补丁检查间隔（分钟，0–240，留空 = 内置每分钟）<br><input type="number" id="f-hotsync" style="width:100%"></label></div><p class="fxt" style="margin:2px 0 8px">用户端前台多久检查一次新补丁；留空/0 = 内置每分钟，控制台发布约 1~3 分钟内自动到达客户端（界面样式类改动暂存到回前台/重开应用时应用）</p>
   <h3>样式补丁（CSS）</h3>
   <textarea id="h-css" placeholder="/* 只写要覆盖的样式 */"></textarea>
   <h3>脚本补丁（JS）</h3>
@@ -669,11 +669,11 @@ header.top button{ white-space:nowrap; flex:none; }
 <section class="card">
   <h2>用户端长什么样</h2>
   <div class="phone"><p>📵</p><p><b>连接不上服务器</b></p><p>停服或被版本规则停用时，用户端看到的是这个伪装断网页，不会提到任何控制字样。</p></div>
-  <p class="tip">怎么生效 · 兼容性：熔断与配置类改动在 App 打开或切回前台时拉取，最迟约 1 分钟；补丁按补丁检查间隔拉取。所有已发布版本（含读不懂新字段的老版本）都能正常读取新配置：新字段对老版本自动忽略，签名口径与旧版完全一致。当前控制台版本 <span id="ver-note">v5.80.0</span>。</p>
+  <p class="tip">怎么生效 · 兼容性：熔断与配置类改动在 App 打开或切回前台时拉取，最迟约 1~3 分钟；补丁按补丁检查间隔拉取，界面样式类改动暂存到回前台/重开应用时应用，避免当场跳屏。所有已发布版本（含读不懂新字段的老版本）都能正常读取新配置：新字段对老版本自动忽略，签名口径与旧版完全一致。当前控制台版本 <span id="ver-note">v5.81.0</span>。</p>
   <p class="tip">文档：<a class="lnk" href="KEY.md" target="_blank" rel="noopener">KEY.md 密钥卡</a> ·
   <a class="lnk" href="POLICY.md" target="_blank" rel="noopener">POLICY.md 策略说明</a> ·
   <a class="lnk" href="GUIDE.md" target="_blank" rel="noopener">GUIDE.md 使用指南</a></p>
-  <p class="tip">控制台 <span id="ver-foot">v5.80.0</span> · 只要密钥，不要令牌</p>
+  <p class="tip">控制台 <span id="ver-foot">v5.81.0</span> · 只要密钥，不要令牌</p>
 </section>
 </div>
 
@@ -717,7 +717,7 @@ window.addEventListener("unhandledrejection", function(e){
    [12] 向导与预检         —— 发布向导（引导壳）+ 预检（WIZARD-PURE）
    ==================================================================== */
 var REPO = "PWHbut/zk-guard", BRANCH = "main";
-var CONSOLE_VER = "5.80.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
+var CONSOLE_VER = "5.81.0";     // 控制台版本（唯一来源：标题/页头/页脚/核对提示全部由它写入）
 var FILE = "guard.json", HFile = "hot.json";
 /* 真实 versionCode 映射：从各版 APK 的 aapt badging 与 build.gradle 反查得到。 */
 var VERSIONS = [
@@ -728,7 +728,7 @@ var VERSIONS = [
   { code: 57, name: "v5.6" }, { code: 58, name: "v5.7" }, { code: 59, name: "v5.8" },
   { code: 60, name: "v5.9" }, { code: 61, name: "v5.10" },
   { code: 62, name: "v5.11" }, { code: 63, name: "v5.12" },
-  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49" }, { code: 101, name: "v5.50" }, { code: 102, name: "v5.51" }, { code: 103, name: "v5.52" }, { code: 104, name: "v5.53" }, { code: 105, name: "v5.54" }, { code: 106, name: "v5.55" }, { code: 107, name: "v5.56" }, { code: 108, name: "v5.57" }, { code: 109, name: "v5.58" }, { code: 110, name: "v5.59" }, { code: 111, name: "v5.60" }, { code: 112, name: "v5.61" }, { code: 113, name: "v5.62" }, { code: 114, name: "v5.63" }, { code: 115, name: "v5.64" }, { code: 116, name: "v5.65" }, { code: 117, name: "v5.66" }, { code: 118, name: "v5.67" }, { code: 119, name: "v5.68" }, { code: 120, name: "v5.69" }, { code: 121, name: "v5.70" }, { code: 122, name: "v5.71" }, { code: 123, name: "v5.72" }, { code: 124, name: "v5.73" }, { code: 125, name: "v5.74" }, { code: 126, name: "v5.75" }, { code: 127, name: "v5.76" }, { code: 128, name: "v5.77" }, { code: 129, name: "v5.78" }, { code: 130, name: "v5.79" }, { code: 131, name: "v5.80（当前）" }
+  { code: 64, name: "v5.13" }, { code: 65, name: "v5.14" }, { code: 66, name: "v5.15" }, { code: 67, name: "v5.16" }, { code: 68, name: "v5.17" }, { code: 69, name: "v5.18" }, { code: 70, name: "v5.19" }, { code: 71, name: "v5.20" }, { code: 72, name: "v5.21" }, { code: 73, name: "v5.22" }, { code: 74, name: "v5.23" }, { code: 75, name: "v5.24" }, { code: 76, name: "v5.25" }, { code: 77, name: "v5.26" }, { code: 78, name: "v5.27" }, { code: 79, name: "v5.28" }, { code: 80, name: "v5.29" }, { code: 81, name: "v5.30" }, { code: 82, name: "v5.31" }, { code: 83, name: "v5.32" }, { code: 84, name: "v5.33" }, { code: 85, name: "v5.34" }, { code: 86, name: "v5.35" }, { code: 87, name: "v5.36" }, { code: 88, name: "v5.37" }, { code: 89, name: "v5.38" }, { code: 90, name: "v5.39" }, { code: 91, name: "v5.40" }, { code: 92, name: "v5.41" }, { code: 93, name: "v5.42" }, { code: 94, name: "v5.43" }, { code: 95, name: "v5.44" }, { code: 96, name: "v5.45" }, { code: 97, name: "v5.46" }, { code: 98, name: "v5.47" }, { code: 99, name: "v5.48" }, { code: 100, name: "v5.49" }, { code: 101, name: "v5.50" }, { code: 102, name: "v5.51" }, { code: 103, name: "v5.52" }, { code: 104, name: "v5.53" }, { code: 105, name: "v5.54" }, { code: 106, name: "v5.55" }, { code: 107, name: "v5.56" }, { code: 108, name: "v5.57" }, { code: 109, name: "v5.58" }, { code: 110, name: "v5.59" }, { code: 111, name: "v5.60" }, { code: 112, name: "v5.61" }, { code: 113, name: "v5.62" }, { code: 114, name: "v5.63" }, { code: 115, name: "v5.64" }, { code: 116, name: "v5.65" }, { code: 117, name: "v5.66" }, { code: 118, name: "v5.67" }, { code: 119, name: "v5.68" }, { code: 120, name: "v5.69" }, { code: 121, name: "v5.70" }, { code: 122, name: "v5.71" }, { code: 123, name: "v5.72" }, { code: 124, name: "v5.73" }, { code: 125, name: "v5.74" }, { code: 126, name: "v5.75" }, { code: 127, name: "v5.76" }, { code: 128, name: "v5.77" }, { code: 129, name: "v5.78" }, { code: 130, name: "v5.79" }, { code: 131, name: "v5.80" }, { code: 132, name: "v5.81（当前）" }
 ];
 var RAW = function(n){
   var t = Date.now();
@@ -1194,6 +1194,33 @@ async function hotExpectedSigsAsync(o, key){
   var auth2 = await sha256HexSubtle(key + ":v2:" + o.v + ":" + h2);
   return { auth: auth, auth2: auth2 };
 }
+/* 客户端内置双公钥（与 app.js ZK_PUBKEYS 同源，公钥公开无泄密）：
+   [0] 线下私钥公钥 [1] 控制台密钥派生公钥。发布/回读一律用这两把
+   验 auth3/authG3——用粘贴私钥自带的公钥分量自验只能证明「签得
+   自洽」，证明不了客户端认这把钥（审计S1）。 */
+var CLIENT_PUBKEYS = [
+  { x: "6w7JPbnHOve-_uDfqU668l_8P5GD3UX367QIO8xcJNY",
+    y: "Z3oKOGRFhmEgNPTcbIsknp5TbHsHyQKdh6wInpf6l1g" },
+  { x: "-lW0wNjdEAURbpF8f9r3fnCaqebMwORKIdaUX4E0gHk",
+    y: "Dyt4ncMZW2okRr-WTdCPU9WdhuwSgGE9Q3mwlK2fRLA" }
+];
+async function ecVerifyClient(msg, sigB64){
+  var subtle = (typeof globalThis !== "undefined" && globalThis.crypto && globalThis.crypto.subtle) || null;
+  if (!subtle) throw new Error("当前环境不支持 WebCrypto，无法验签，已拦下发布");
+  var bin = atob(String(sigB64 || "").replace(/\s/g, ""));
+  var sig = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) sig[i] = bin.charCodeAt(i);
+  for (var k = 0; k < CLIENT_PUBKEYS.length; k++) {
+    try {
+      var pub = await subtle.importKey("jwk",
+        { kty: "EC", crv: "P-256", x: CLIENT_PUBKEYS[k].x, y: CLIENT_PUBKEYS[k].y },
+        { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      if (await subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, sig,
+                              new TextEncoder().encode(msg))) return true;
+    } catch (e) { /* 这把验不过换下一把 */ }
+  }
+  return false;
+}
 /* auth3 自验：用粘贴的私钥 JWK 里的公钥分量（x/y）在本页验签。
    返回 true/false = 有结论；null = 判不了（没私钥 / 私钥无公钥分量 /
    环境不支持），判不了不拦发布——auth3 是 attachAuth3 刚用同一把
@@ -1223,7 +1250,7 @@ async function hotAuth3VerifySelf(o, privJwkText){
 async function hotFinalSignCheck(text, key, privJwkText){
   var o;
   try { o = JSON.parse(text); } catch (e) { return ["内容不是合法 JSON"]; }
-  if (!key) return [];
+  if (!key) return ["缺少控制台密钥"];
   var problems = [];
   if (!o.auth && !o.auth2) problems.push("缺少签名");
   else {
@@ -1233,9 +1260,14 @@ async function hotFinalSignCheck(text, key, privJwkText){
     if (!o.auth2) problems.push("auth2 缺失");
     else if (o.auth2 !== exp.auth2) problems.push("auth2");
   }
-  if (o.auth3) {
-    var ok3 = await hotAuth3VerifySelf(o, privJwkText);
-    if (ok3 === false) problems.push("auth3");
+  /* auth3 必须存在且能被客户端内置双公钥验过（审计S1）：缺失/
+     验不过/无 WebCrypto 一律算问题，发布与回读都拦下不写。 */
+  if (!o.auth3) problems.push("auth3 缺失");
+  else {
+    try {
+      var msg3 = "v3:" + (Number(o.v) || 0) + ":" + sha256Hex(hotBodyV2Str(o));
+      if (!(await ecVerifyClient(msg3, o.auth3))) problems.push("auth3");
+    } catch (e) { problems.push("auth3 无法验签（" + e.message + "）"); }
   }
   return problems;
 }
@@ -1262,6 +1294,10 @@ async function importPrivKey(){
   if (!txt) return null;
   var jwk;
   try { jwk = JSON.parse(txt); } catch (e) { throw new Error("补丁签名私钥不是合法 JSON（需要 JWK 格式）"); }
+  /* 线下私钥 x 与客户端内置公钥不一致 = 签了客户端也验不过，
+     发布硬拦截（审计S1），不再只在状态行提示。 */
+  if (!jwk || jwk.x !== CLIENT_PUBKEYS[0].x)
+    throw new Error("线下私钥与客户端内置公钥不一致，已拦下发布：请清空私钥框改用控制台密钥派生签名，或把公钥发给开发方内置后再用");
   if (!window.crypto || !crypto.subtle) throw new Error("当前环境不支持 WebCrypto，无法生成 auth3 签名");
   try {
     return await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
@@ -1351,13 +1387,14 @@ async function attachGuardAuth3(p){
   var msg = "guard:v3:" + (Number(p.rev) || 0) + ":" + String(p.updated || "")
     + ":" + policyCanonical(p);
   var sig = await ctrlSign(msg);
-  if (sig) p.authG3 = sig; else delete p.authG3;
+  if (!sig) throw new Error("非对称签名生成失败（未填控制台密钥或当前环境不支持 WebCrypto），已拦下发布");
+  p.authG3 = sig;
   return p;
 }
 async function attachAuth3(o){
   var key = await importPrivKey();
   if (!key) key = await ctrlSignKey();   // v5.74：没填线下私钥就用控制台密钥派生私钥签，key-only 不变
-  if (!key) return o;   // 两者皆无（未填控制台密钥/无 WebCrypto）：不带 auth3，新客户端只放行 css/text
+  if (!key) throw new Error("非对称签名生成失败（未填控制台密钥或当前环境不支持 WebCrypto），已拦下发布");
   var msg = "v3:" + (Number(o.v) || 0) + ":" + sha256Hex(hotBodyV2Str(o));
   var sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key,
                                      new TextEncoder().encode(msg));
@@ -1367,7 +1404,6 @@ async function attachAuth3(o){
 /* 凭据指南卡·私钥就绪状态（v5.45）：客户端现行内置公钥的 x 坐标（公钥本就是
    公开信息，写在这里无泄密风险）。框中私钥的 x 与它一致 → 已就绪；不一致 →
    尚未内置，签出的补丁现行客户端验不过，先把公钥发开发方。 */
-var BUILTIN_PUB_X = "6w7JPbnHOve-_uDfqU668l_8P5GD3UX367QIO8xcJNY";
 function pubkeyStateSync(){
   var el = $("#h-pubstate"); if (!el) return;
   var txt = (($("#h-privkey") && $("#h-privkey").value) || "").trim();
@@ -1375,14 +1411,14 @@ function pubkeyStateSync(){
   var jwk = null;
   try { jwk = JSON.parse(txt); } catch (e) { el.textContent = "私钥格式不对（需要 JWK JSON）"; return; }
   if (!jwk || !jwk.x) { el.textContent = "私钥里缺少公钥坐标（x），无法核对"; return; }
-  el.textContent = (jwk.x === BUILTIN_PUB_X)
+  el.textContent = (jwk.x === CLIENT_PUBKEYS[0].x)
     ? "已就绪：与客户端内置公钥一致，签出的补丁可被现行客户端验签"
-    : "尚未内置：这把公钥还没进客户端，请把公钥发给开发方内置后再用它发布";
+    : "与客户端内置公钥不一致：用它发布会被拦下，请清空私钥框改用控制台密钥派生签名，或把公钥发给开发方内置后再用";
 }
 
 function verName(b){
   for (var i=0;i<VERSIONS.length;i++) if (VERSIONS[i].code === b) return VERSIONS[i].name;
-  if (b > 131) return "v5.80 及以后（" + b + "）";
+  if (b > 132) return "v5.81 及以后（" + b + "）";
   if (b > 0 && b < 45) return "早期版本（" + b + "）";
   return "版本码 " + b;
 }
@@ -2464,6 +2500,32 @@ function hotReadbackDiff(want, got){
   if (J(got.mods || []) !== J(want.mods || [])) out.push("mods");
   return out;
 }
+/* guard 回读字段 diff（审计S1）：与 hot 同口径逐字段比对，
+   不再只比 rev。auth 系列由 guardFinalSignCheck 单独验。 */
+function guardReadbackDiff(want, got){
+  var out = [];
+  if (!want || !got) return ["整份缺失"];
+  var J = function(o){ return JSON.stringify(o == null ? null : o); };
+  if (Number(got.rev) !== Number(want.rev)) out.push("rev");
+  if (String(got.updated || "") !== String(want.updated || "")) out.push("updated");
+  if ((got.enabled === false) !== (want.enabled === false)) out.push("enabled");
+  if (Number(got.minBuild || 0) !== Number(want.minBuild || 0)) out.push("minBuild");
+  if (String(got.default || "allow") !== String(want.default || "allow")) out.push("default");
+  if (String(got.reason || "") !== String(want.reason || "")) out.push("reason");
+  if (J(got.rules || []) !== J(want.rules || [])) out.push("rules");
+  return out;
+}
+/* guard 签名关口：authG3 必须存在且被客户端内置双公钥验过。 */
+async function guardFinalSignCheck(text){
+  var p;
+  try { p = JSON.parse(text); } catch (e) { return ["内容不是合法 JSON"]; }
+  if (!p.authG3) return ["authG3 缺失"];
+  var msg = "guard:v3:" + (Number(p.rev) || 0) + ":" + String(p.updated || "")
+    + ":" + policyCanonical(p);
+  try {
+    return (await ecVerifyClient(msg, p.authG3)) ? [] : ["authG3"];
+  } catch (e) { return ["authG3 无法验签（" + e.message + "）"]; }
+}
 /* ---- v5.53 旧快照防护（纯函数）：发布前把表单改动「重放」到线上
    最新内容之上。根源：控制台表单是页面加载时读到的线上快照，标签页
    开久了、或别处（另一标签页 / 直改仓库）先发布过新版本时，按旧快照
@@ -2697,6 +2759,10 @@ async function push(name, obj, msg, btn, idle){
       var scb = await hotFinalSignCheck(text, key, ($("#h-privkey") || {}).value || "");
       if (scb.length) throw new Error("签名自检未通过（" + scb.join("、")
         + "），已拦下发布：这份补丁的签名客户端验不过，请刷新页面后重试");
+    } else {
+      var gcb = await guardFinalSignCheck(text);
+      if (gcb.length) throw new Error("签名自检未通过（" + gcb.join("、")
+        + "），已拦下发布：这份控制策略的签名客户端验不过，请刷新页面后重试");
     }
     pubMark(4);   /* 567 步骤条：签名步完成 → 写入步 */
     {
@@ -2739,6 +2805,11 @@ async function push(name, obj, msg, btn, idle){
       if (rd.length) throw new Error("写入后回读校验未通过（字段不一致：" + rd.join("、") + "），请刷新核对线上内容");
       var gsc = await hotFinalSignCheck(JSON.stringify(got), key, ($("#h-privkey") || {}).value || "");
       if (gsc.length) throw new Error("写入后回读签名校验未通过（" + gsc.join("、") + "），请刷新核对线上内容");
+    } else {
+      var grd = guardReadbackDiff(obj, got);
+      if (grd.length) throw new Error("写入后回读校验未通过（字段不一致：" + grd.join("、") + "），请刷新核对线上内容");
+      var ggsc = await guardFinalSignCheck(JSON.stringify(got));
+      if (ggsc.length) throw new Error("写入后回读签名校验未通过（" + ggsc.join("、") + "），请刷新核对线上内容");
     }
     // ⑥ 节点同步自检（首轮）：确认已有线路能读到这份新配置，并把滞后节点明确说出来。
     // v5.50 提速：旧实现未全命中时要同步等 3 秒再测一轮才给成功提示；
@@ -2777,7 +2848,7 @@ async function push(name, obj, msg, btn, idle){
       ? "已发布热更新" + (okN ? " · 节点 " + okN + "/" + sync.length + " 已同步" : " · 节点扩散中")
       : (okN
           ? "已发布 rev " + obj.rev + " · 节点 " + okN + "/" + sync.length + " 已同步"
-            + (lag.length ? "（" + lag.join("、") + " 跟上中）" : "，客户端 1 分钟内生效")
+            + (lag.length ? "（" + lag.join("、") + " 跟上中）" : "，客户端约 1~3 分钟内生效")
           : "已发布 rev " + obj.rev + " · 权威已确认，CDN 节点扩散中（1~5 分钟）"));
     /* M1：发布后不再盲目 load() 全量回填（会冲掉发布期间的新编辑、
        或把旧表单与新基线对出假改动）。基线直接同步为已发布内容，
@@ -3042,8 +3113,7 @@ async function prepareGuardPublish(obj, key){
   merged.rev = guardNextRev(obj.rev, liveRev);
   merged.updated = today();
   resignGuard(merged, key);
-  try { await attachGuardAuth3(merged); }
-  catch (e) { toast("非对称签名生成失败，新版客户端将不接受这份策略：" + e.message); }
+  await attachGuardAuth3(merged);   // 签名失败 fail-closed：抛错拦下，不照发
   state.rev = merged.rev;
   if (r.took.length)
     toast("已合并线上较新的策略（" + r.took.map(function(k){ return GUARD_SEC_LABELS[k] || k; }).join("、") + "），你改过的部分保持不变");
@@ -3161,7 +3231,7 @@ async function ensureKey(need, danger){
   try {
     var ck = await ctrlSignKey();
     if (ck && ck._pubX && ck._pubX !== CTRL_PUB_X){ toast("控制台密钥不正确"); return null; }
-    if (!ck) toast("当前环境不支持 WebCrypto 派生签名，请确认密钥无误后继续");
+    if (!ck) { toast("当前环境不支持 WebCrypto，无法派生签名，已拦下发布"); return null; }
   } catch (e) { toast("密钥校验失败：" + e.message); return null; }
   if (need && !(await confirmDlg("请确认", need, "确认执行", danger))) return null;
   return key;
@@ -3201,7 +3271,7 @@ async function quickSwitch(on, btn){
     /* v5.62 恢复旧版行为：停服/启动是急停开关，确认后立即签名直发 guard.json，
        不进统一发布队列——重构时曾改为「记下改动等发布」，真机实报停服按了没反应。 */
     if (!on){
-      var key = await ensureKey("确认停止所有用户使用知课？\n\n所有已安装版本最迟 1 分钟内停用；本机缓存数据不会丢失，之后可一键恢复。", true);
+      var key = await ensureKey("确认停止所有用户使用知课？\n\n所有已安装版本最迟约 1~3 分钟内停用；本机缓存数据不会丢失，之后可一键恢复。", true);
       if (!key) return;
       var snap1 = snapshotGuardState();
       state.enabled = false; state.def = "block"; state.rules = []; state.minBuild = 0;
@@ -3210,7 +3280,7 @@ async function quickSwitch(on, btn){
       if (ok1){ guardDirty = false; var gd1 = $("#guard-diff"); if (gd1) gd1.textContent = ""; }
       else restoreGuardState(snap1);
     } else {
-      var key2 = await ensureKey("确认启动所有用户服务？\n\n所有已安装版本最迟 1 分钟内恢复正常使用。", false);
+      var key2 = await ensureKey("确认启动所有用户服务？\n\n所有已安装版本最迟约 1~3 分钟内恢复正常使用。", false);
       if (!key2) return;
       var snap2 = snapshotGuardState();
       state.enabled = true; state.def = "allow"; state.rules = []; state.reason = ""; state.minBuild = 0;
@@ -3378,7 +3448,7 @@ $("#s-build").addEventListener("input", simulate);
 $("#b-publish").onclick = async function(){
   if (!pubTryLock()) return;      /* 一般10：先占锁再 await */
   try {
-    var key = await ensureKey("确认发布这份控制策略？\n\n影响摘要已在上方列出，最迟 1 分钟内覆盖在线设备。", true);
+    var key = await ensureKey("确认发布这份控制策略？\n\n影响摘要已在上方列出，最迟约 1~3 分钟内覆盖在线设备。", true);
     if (!key) return;
     rememberKey();
     var okp = await push(FILE, payload(key, true), "chore(guard): 发布版本控制策略", this, "发布控制策略（需要密钥）");
@@ -3469,8 +3539,10 @@ async function rollbackPublish(snap, pubObj, prevHist){
   rb.v = hotNextVersion(pubObj && pubObj.v, snap.v);
   rb.updated = today();
   delete rb.auth; delete rb.auth2; delete rb.auth3;
-  if (key) signHotFields(rb, key);
-  try { rb = await attachAuth3(rb); } catch (e) {}
+  if (!key) return false;
+  signHotFields(rb, key);
+  try { rb = await attachAuth3(rb); }
+  catch (e) { toast("回滚签名失败，已拦下回滚发布：" + e.message); return false; }
   var ok = await push(HFile, rb, "revert(hot): 事务回滚 v" + rb.v, $("#pub-go"), "发布");
   if (!ok) return false;
   if (!Array.isArray(prevHist)) return false;   /* 历史没恢复，不假报完整回滚 */
@@ -3746,7 +3818,7 @@ async function publishModule(modKey, btn){
       hotBase = applyModuleSlice(hotBase || live, obj, modKey);
       hotBase.v = obj.v;
       var hv = $("#h-v"); if (hv) hv.value = obj.v + 1;
-      toast("「" + meta.label + "」已应用（补丁 v" + obj.v + "），客户端约 1 分钟内自动生效（切回前台更快）");
+      toast("「" + meta.label + "」已应用（补丁 v" + obj.v + "），客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）");
       try { updateHotDiff(); } catch (e) {}
       try { renderModuleStates(); } catch (e) {}
     } else {
@@ -4115,7 +4187,7 @@ var CLOUD_TPL = {
     acts: ["com.tencent.mm.plugin.scanner.ui.BaseScanUI"],
     schemes: ["weixin://scanqrcode", "weixin://dl/scanqrcode"] } } },
   update: { update: {
-    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.80/zhike-5.80.apk"],
+    sources: ["https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v5.81/zhike-5.81.apk"],
     pages: ["https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#", "https://wwaxc.lanzouq.com/b01i5zis9g"],
     pw: "f3sa" } },
   directory: { quickActions: [
@@ -5358,8 +5430,10 @@ function wizMaterialChecks(){
     msg: "没填控制台密钥——只读预检用不到它；正式发布前在「系统与凭据」里填好" });
   var priv = ($("#h-privkey") && $("#h-privkey").value || "").trim();
   var ps = $("#h-pubstate") ? $("#h-pubstate").textContent : "";
-  if (!priv) out.push({ level: "warn", name: "auth3 私钥",
-    msg: "没填 auth3 私钥——补丁会走过渡签名（auth2），能发，但建议按凭据指南补上" });
+  if (!(window.crypto && crypto.subtle)) out.push({ level: "fail", name: "auth3 私钥",
+    msg: "当前环境不支持 WebCrypto——无法生成/验证非对称签名，发布会被拦下，请换支持 WebCrypto 的浏览器打开控制台" });
+  else if (!priv) out.push({ level: "ok", name: "auth3 私钥",
+    msg: "没填线下私钥——发布时自动用控制台密钥派生私钥签 auth3/authG3，无需另填" });
   else if (ps.indexOf("不一致") < 0 && ps.indexOf("一致") >= 0) out.push({ level: "ok", name: "auth3 私钥", msg: "已填，且与客户端内置公钥一致" });
   else out.push({ level: "fail", name: "auth3 私钥",
     msg: "填了私钥但与客户端内置公钥不一致——发出去的补丁客户端验不过，先按凭据指南处理" });
@@ -5467,7 +5541,7 @@ function renderKillRows(){
     d.className = "swcard";
     d.setAttribute("data-q", (pair[2] + " " + pair[3] + " " + pair[1]).toLowerCase());
     d.innerHTML = '<div class="swtxt"><b>' + escH(pair[2]) + '</b><span>' + escH(pair[3]) + '</span>'
-      + '<span class="fxt">熔断对所有人立即生效；发布后客户端约 1 分钟内自动生效（切回前台更快）</span></div>'
+      + '<span class="fxt">熔断对所有人立即生效；发布后客户端约 1~3 分钟内自动生效（切回前台更快；界面样式类改动暂存到回前台/重开应用时应用）</span></div>'
       + '<label class="sw"><input type="checkbox" id="' + id + '" checked><i></i></label>';
     box.appendChild(d);
   });
