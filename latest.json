@@ -1,8 +1,8 @@
 {
-  "build": 172,
-  "name": "6.21",
+  "build": 185,
+  "name": "6.23",
   "size": 24277082,
-  "sha256": "2cdbd2081e7f9d3d644a5e7283f0d8e9f0114fcf35e6d168810dd6500fb8461b",
+  "sha256": "9ab319ebdb6f4bb5df17967bfee037bf304620e623c0b085bf73b0e894c9e398",
   "page": "https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#",
   "pages": [
     "https://1855215134.share.123pan.cn/123pan/lmaCvd-nid8h?pwd=f3sa#",
@@ -10,14 +10,14 @@
   ],
   "pw": "f3sa",
   "direct": true,
-  "url": "https://github.com/PWHbut/zk-guard/releases/download/v6.21/zhike-6.21.apk",
+  "url": "https://github.com/PWHbut/zk-guard/releases/download/v6.23/zhike-6.23.apk",
   "sources": [
-    "https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v6.21/zhike-6.21.apk",
-    "https://gh-proxy.com/https://github.com/PWHbut/zk-guard/releases/download/v6.21/zhike-6.21.apk",
-    "https://gh-proxy.org/https://github.com/PWHbut/zk-guard/releases/download/v6.21/zhike-6.21.apk",
-    "https://gh.idayer.com/https://github.com/PWHbut/zk-guard/releases/download/v6.21/zhike-6.21.apk",
-    "https://github.com/PWHbut/zk-guard/releases/download/v6.21/zhike-6.21.apk"
+    "https://ghfast.top/https://github.com/PWHbut/zk-guard/releases/download/v6.23/zhike-6.23.apk",
+    "https://gh-proxy.com/https://github.com/PWHbut/zk-guard/releases/download/v6.23/zhike-6.23.apk",
+    "https://gh-proxy.org/https://github.com/PWHbut/zk-guard/releases/download/v6.23/zhike-6.23.apk",
+    "https://gh.idayer.com/https://github.com/PWHbut/zk-guard/releases/download/v6.23/zhike-6.23.apk",
+    "https://github.com/PWHbut/zk-guard/releases/download/v6.23/zhike-6.23.apk"
   ],
   "note": "点「检查新版本」自动从多个下载源在应用内下载安装；提取码 f3sa",
-  "updated": "2026-12-21 12:29"
+  "updated": "2026-12-22 15:25"
 }
