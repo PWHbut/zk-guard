@@ -1,28 +1,13 @@
 {
   "enabled": false,
-  "minBuild": 161,
+  "minBuild": 0,
   "reason": "",
-  "updated": "2026-12-30 18:11",
-  "rev": 1798625508,
+  "updated": "2026-12-30 18:13",
+  "rev": 1798625591,
   "default": "block",
-  "rules": [
-    {
-      "minBuild": 0,
-      "maxBuild": 160,
-      "mode": "upgrade",
-      "reason": "",
-      "label": "低于最低版本 → 强制更新（无法取消）"
-    },
-    {
-      "minBuild": 161,
-      "maxBuild": 0,
-      "mode": "allow",
-      "reason": "",
-      "label": "最低版本及以上 → 放行"
-    }
-  ],
+  "rules": [],
   "consoleVer": "6.28.0",
-  "auth": "4fa83a9d5a975df3cc7c5dea79b96bad400512739d981996cc13f55a5273b535",
-  "authV2": "2c2afcb00b90b0ac3f0a7e034f5940efe997a35311ae221c0dd529e91f3e3818",
-  "authG3": "ID+NdoyoiWWB5g+NYjQG8dWSd+ClTjlbVf2uwygZdq4tXicmX05D4xgB4gWXcpMN1x7EqOfcD/jyxLDeZZwk7Q=="
+  "auth": "68144630767d54f89bb6c931bba924e6a1a4038acf62929b44622616fa066756",
+  "authV2": "4c8533dc2f6865fc1a7789e159b6a6513d5df4939beb2eb4c8d291c94d88b8fb",
+  "authG3": "T05SgEhUoaxmGTF7FdMI8j26upbn0PxyKwzF+K6cx5foebjlTWRoaYt35XTnPaFD4aSgrtL1kkSpHdI91DmcEQ=="
 }
