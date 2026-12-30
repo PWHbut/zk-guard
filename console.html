@@ -25,6 +25,7 @@ header.top .logo{ width:34px; height:34px; flex:none; }
 header.top h1{ font-size:19px; margin:0; }
 header.top .ver{ margin-left:auto; font-size:12px; color:var(--mut); }
 .catnav{ display:flex; gap:6px; overflow-x:auto; padding:4px 0 10px; scrollbar-width:none; }
+.catnav .navgrp{ flex:none; align-self:center; font-size:11px; font-weight:700; color:var(--mut); padding:0 2px 0 8px; }
 .catnav a{ flex:none; padding:6px 12px; border:1px solid var(--line); border-radius:999px;
   background:var(--card); color:var(--ink); text-decoration:none; font-size:13px; }
 .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--r);
@@ -378,7 +379,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <button class="mini" id="pub-dismiss" type="button">知道了</button></div>
 </div>
 
-<div class="zone">凭据</div>
+<div class="zone">一、凭据与系统</div>
 <section class="card" id="card-sys">
   <h2>系统与凭据</h2>
   <p class="modstate" id="ms-cred">当前状态：—</p>
@@ -406,7 +407,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <div class="row"><label style="flex:1">同步失败重试次数（0–5，留空 = 内置）<br><input type="number" id="f-retry-max" style="width:100%"></label></div><p class="fxt" style="margin:2px 0 8px">改的是后台同步失败后的重试上限；发布后下一次同步起生效</p>
 </section>
 
-<div class="zone">内容</div>
+<div class="zone">二、门禁与安全</div>
 <section class="card" id="card-gate">
   <h2>门禁与安全</h2>
   <p class="modstate" id="ms-gate">当前状态：—</p>
@@ -461,6 +462,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <div data-defon-box="gate"></div>
 </section>
 
+<div class="zone">三、功能板块</div>
 <section class="card" id="card-notice">
   <h2>公告与文案</h2>
   <p class="modstate" id="ms-notice">当前状态：—</p>
@@ -552,7 +554,7 @@ header.top button{ white-space:nowrap; flex:none; }
   <div data-defon-box="svc"></div>
 </section>
 
-<div class="zone">发布与门禁</div>
+<div class="zone">四、发布与回滚</div>
 <section class="card" id="card-update">
   <h2>更新与发布</h2>
   <p class="modstate" id="ms-update">当前状态：—</p>
@@ -667,7 +669,7 @@ header.top button{ white-space:nowrap; flex:none; }
   </details>
 </details>
 
-<div class="zone">参考</div>
+<div class="zone">五、参考</div>
 <section class="card">
   <h2>用户端长什么样</h2>
   <div class="phone"><p>📵</p><p><b>连接不上服务器</b></p><p>停服或被版本规则停用时，用户端看到的是这个伪装断网页，不会提到任何控制字样。</p></div>
@@ -737,7 +739,14 @@ var RAW = function(n){
   var out = [];
   // 同源后端：经 /console 打开时，后端直写的 guard/hot 在此可读到
   var back = (location.origin || "").replace(/\/$/, "");
-  if (back && back !== "null" && back !== "file://") out.push(back + "/" + n + "?t=" + t);
+  /* 同源相对当前页面解析：Pages 子路径 /zk-guard/ 下旧拼法丢子路径恒 404 */
+  if (/^https?:$/.test(location.protocol)) {
+    try { out.push(new URL(n, location.href).href + "?t=" + t); } catch (e) {}
+  }
+  /* Pages 同源/跨源兜底：大陆手机 api.github.com 常 Failed to fetch，
+     Pages 静态站可达性好得多，读配置/发布材料先靠它。 */
+  if (back !== "https://pwhbut.github.io")
+    out.push("https://pwhbut.github.io/zk-guard/" + n + "?t=" + t);
   return out.concat([
     "https://api.github.com/repos/" + REPO + "/contents/" + n + "?ref=" + BRANCH + "&t=" + t,
     "https://cdn.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + n + "?t=" + t,
@@ -2174,7 +2183,7 @@ function fillModEditor(m){
    于是「刚点停用，刷新又变回可用」——这就是控制台看起来完全失效的直接原因。 */
 async function fetchOne(url, name){
   var ac = new AbortController();
-  var timer = setTimeout(function(){ ac.abort(); }, 3500);
+  var timer = setTimeout(function(){ ac.abort(); }, 6000);
   try {
     var sep = url.indexOf("?") >= 0 ? "&" : "?";
     var opt = { cache: "no-store", signal: ac.signal, credentials: "omit" };
@@ -2210,7 +2219,7 @@ async function readJson(name){
   var rs = await Promise.all(urls.map(function(u){ return fetchOne(u, name); }));
   var best = null, bestSrc = "—";
   // RAW() 可能含 4（无同源）或 5（含同源）个源，标签按数量动态对齐
-  var all = ["同源后端", "GitHub API", "jsDelivr", "Fastly CDN", "raw"];
+  var all = ["同源后端", "Pages", "GitHub API", "jsDelivr", "Fastly CDN", "raw"];
   var labels = urls.length === all.length ? all : all.slice(1);
   for (var i = 0; i < rs.length; i++){
     var j = rs[i];
@@ -2378,8 +2387,8 @@ function pubIsShaConflict(status, message){
   return /is at [0-9a-f]{40} but expected/i.test(m) || /does not match/i.test(m);
 }
 function pubRetryDelay(attempt){           /* attempt：第几次重试（1 起） */
-  var table = [700, 1600, 3000];
-  return table[Math.min(Math.max(attempt, 1), 3) - 1];
+  var table = [700, 1600, 3000, 5000, 8000];
+  return table[Math.min(Math.max(attempt, 1), 5) - 1];
 }
 /* 历史合并：把本次发布条目 entry 并入「刚读到的最新远端列表」。
    若远端头部已有同一份（v 与 payload 逐字相同）——说明上一次尝试
@@ -2698,11 +2707,11 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
   return withPubLock(async function(){
     var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
     var lastErr = null;
-    for (var attempt = 0; attempt < 4; attempt++){
+    for (var attempt = 0; attempt < 6; attempt++){
       if (attempt) await pubSleep(pubRetryDelay(attempt));
       try {
         var cur = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                              { headers: head, cache: "no-store" }, 10000);
+                              { headers: head, cache: "no-store" }, 15000);
         if (cur.status === 401 || cur.status === 403)
           throw new Error("发布凭据已失效，请联系管理员更新");
         var sha = null, remote = null;
@@ -2728,7 +2737,7 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
           method: "PUT",
           headers: Object.assign({ "Content-Type": "application/json" }, head),
           body: JSON.stringify(body)
-        }, 20000);
+        }, 30000);
         if (put.ok) return true;
         var e = await put.json().catch(function(){ return {}; });
         var em = (e && e.message) || ("写入失败 HTTP " + put.status);
@@ -2739,7 +2748,7 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
       } catch (err) {
         if (err && (err._fatal || /发布凭据已失效|读取线上配置失败/.test(err.message || ""))) throw err;
         lastErr = err;             /* 网络/超时：下一轮先查是否已写入 */
-        if (attempt === 3) throw lastErr;
+        if (attempt === 5) throw lastErr;
       }
     }
     throw lastErr || new Error("写入失败");
@@ -2799,7 +2808,7 @@ async function push(name, obj, msg, btn, idle){
       if (rbTry) await pubSleep(900);
       try {
         var back = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                               { headers: head, cache: "no-store" }, 10000);
+                               { headers: head, cache: "no-store" }, 15000);
         var bj = await back.json().catch(function(){ return {}; });
         try { got = JSON.parse(b64toText(bj.content)); } catch (e) { got = null; }
       } catch (e) { got = null; }
@@ -2879,6 +2888,8 @@ async function push(name, obj, msg, btn, idle){
     return true;
   } catch (err) {
     var m = (err && err.message) ? err.message : "网络错误";
+    if (/failed to fetch|networkerror|load failed|aborted/i.test(m))
+      m = "连不上 GitHub 发布接口（大陆网络常见）：改动已保留在本页，换网络或稍后点「重新核对并继续发布」重试";
     notePub(name, false, name === "hot.json" ? "热更新" : "控制策略");
     // 明确失败：绝不假装成功，也不退回任何手动提交流程
     toast("发布失败：" + m + " — 指令未生效");
@@ -2910,23 +2921,33 @@ async function fetchAuthoritative(name){
   try { tk = await publishToken(); }
   catch (e) { lastAuthFail = { kind: "credential", detail: (e && e.message) || "" }; return null; }
   if (!tk) { lastAuthFail = { kind: "credential", detail: "发布材料为空" }; return null; }
-  var r;
-  try {
-    r = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-      { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" }, 10000);
-  } catch (e) { lastAuthFail = { kind: "network", detail: (e && e.message) || "" }; return null; }
-  if (!r.ok) {
-    lastAuthFail = (r.status === 401 || r.status === 403)
-      ? { kind: "credential", detail: "HTTP " + r.status }
-      : { kind: "http", detail: "HTTP " + r.status };
-    return null;
+  /* 大陆网络 api.github.com 易 Failed to fetch：退避重试 3 次再判失败，
+     不再一次抖动就整发拦下。401/403 是凭据问题，不重试。 */
+  for (var attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await pubSleep(pubRetryDelay(attempt));
+    var r;
+    try {
+      r = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+        { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" }, 15000);
+    } catch (e) {
+      lastAuthFail = { kind: "network", detail: (e && e.message) || "" };
+      continue;
+    }
+    if (!r.ok) {
+      lastAuthFail = (r.status === 401 || r.status === 403)
+        ? { kind: "credential", detail: "HTTP " + r.status }
+        : { kind: "http", detail: "HTTP " + r.status };
+      if (r.status === 401 || r.status === 403) return null;
+      continue;
+    }
+    try {
+      var j = await r.json();
+      var out = JSON.parse(b64toText(j.content));
+      lastAuthFail = null;
+      return out;
+    } catch (e) { lastAuthFail = { kind: "network", detail: (e && e.message) || "" }; }
   }
-  try {
-    var j = await r.json();
-    var out = JSON.parse(b64toText(j.content));
-    lastAuthFail = null;
-    return out;
-  } catch (e) { lastAuthFail = { kind: "network", detail: (e && e.message) || "" }; return null; }
+  return null;
 }
 function refillHotForm(p){
   hot = { v: Number(p.v) || 1, css: p.css || "", js: p.js || "",
@@ -5509,19 +5530,19 @@ $("#pub-go").onclick = function(){ publishAll(); };
    （KILL_MOD 只声明归属）；默认开/关由 DEFON_GENERAL 生成；参数由
    CFG_SELECTS 声明。UI 层不再为每个字段手写 DOM 与接线。 */
 var MODULES = [
-  { id: "card-status", label: "状态总览" },
-  { id: "card-sys", label: "系统与凭据" },
-  { id: "card-gate", label: "门禁与安全" },
-  { id: "card-notice", label: "公告与文案" },
-  { id: "card-cx", label: "学习通" },
-  { id: "card-edu", label: "教务与监测" },
-  { id: "card-home", label: "课表与首页" },
-  { id: "card-svc", label: "服务目录" },
-  { id: "card-update", label: "更新与发布" },
-  { id: "card-hot", label: "热更新" },
-  { id: "card-diff", label: "变更预览" },
-  { id: "card-hist", label: "发布历史" },
-  { id: "card-adv", label: "高级设置" }
+  { id: "card-status", label: "状态总览", group: "总览" },
+  { id: "card-sys", label: "系统与凭据", group: "一、凭据与系统" },
+  { id: "card-gate", label: "门禁与安全", group: "二、门禁与安全" },
+  { id: "card-notice", label: "公告与文案", group: "三、功能板块" },
+  { id: "card-cx", label: "学习通", group: "三、功能板块" },
+  { id: "card-edu", label: "教务与监测", group: "三、功能板块" },
+  { id: "card-home", label: "课表与首页", group: "三、功能板块" },
+  { id: "card-svc", label: "服务目录", group: "三、功能板块" },
+  { id: "card-update", label: "更新与发布", group: "四、发布与回滚" },
+  { id: "card-hot", label: "热更新", group: "四、发布与回滚" },
+  { id: "card-diff", label: "变更预览", group: "四、发布与回滚" },
+  { id: "card-hist", label: "发布历史", group: "四、发布与回滚" },
+  { id: "card-adv", label: "高级设置", group: "四、发布与回滚" }
 ];
 var KILL_MOD = { "#f-kill-cx": "kill-cx", "#f-kill-cxwork": "kill-cx", "#f-kill-cxexam": "kill-cx",
   "#f-kill-cxnotice": "kill-cx", "#f-kill-cxres": "kill-cx", "#f-kill-cxbind": "kill-cx",
@@ -5531,8 +5552,14 @@ var KILL_MOD = { "#f-kill-cx": "kill-cx", "#f-kill-cxwork": "kill-cx", "#f-kill-
   "#f-kill-ocr": "kill-gate", "#f-kill-svcdir": "kill-svc", "#f-kill-svcscan": "kill-svc" };
 function renderNav(){
   var nav = $("#catnav"); if (!nav) return;
+  var lastGroup = "";
   nav.innerHTML = MODULES.map(function(mo){
-    return '<a href="#' + mo.id + '">' + escH(mo.label) + '</a>';
+    var g = "";
+    if (mo.group && mo.group !== lastGroup) {
+      lastGroup = mo.group;
+      g = '<span class="navgrp">' + escH(mo.group) + '</span>';
+    }
+    return g + '<a href="#' + mo.id + '">' + escH(mo.label) + '</a>';
   }).join("");
 }
 function renderKillRows(){
