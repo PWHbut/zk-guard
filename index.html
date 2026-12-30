@@ -323,6 +323,25 @@ header.top button{ white-space:nowrap; flex:none; }
   header.top h1{ font-size:17px; }
   header.top .ver{ margin-left:0; order:3; width:100%; }
 }
+/* ===== 可视化加强：健康度环图 / 分类条形图 / 图例 / 导航高亮 ===== */
+.zone{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--ink); letter-spacing:.04em; }
+.zone:before{ content:""; width:4px; height:16px; border-radius:2px; background:var(--blue); flex:none; }
+.zone:after{ content:""; flex:1; height:1px; background:var(--line); }
+.catnav a.on{ background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+.health{ grid-column:1/-1; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.ring{ position:relative; width:92px; height:92px; flex:none; }
+.ring svg{ transform:rotate(-90deg); }
+.ring .rv{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ring .rv b{ font-size:24px; line-height:1; } .ring .rv span{ font-size:11px; color:var(--mut); }
+.health-main{ flex:1 1 220px; min-width:0; }
+.catbars{ display:grid; gap:5px; margin-top:6px; }
+.catbar{ display:grid; grid-template-columns:76px 1fr 52px; gap:8px; align-items:center; font-size:12.5px; color:var(--ink); text-decoration:none; }
+.catbar .track{ height:10px; border-radius:99px; background:var(--bg); overflow:hidden; display:flex; }
+.catbar .track i{ display:block; height:100%; background:var(--ok); }
+.catbar .track i.off{ background:var(--bad); }
+.catbar .num{ color:var(--mut); text-align:right; white-space:nowrap; }
+.legend{ display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--mut); margin-top:6px; }
+.legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
 </style>
 </head>
 <body>
@@ -1830,6 +1849,25 @@ var VIS_KILL_LABELS = { feat_cx: "学习通", feat_cxwork: "作业中心", feat_
   feat_livebreak: "课间显示", feat_ocr: "OCR 自动登录", feat_widgets: "桌面小部件",
   feat_examCard: "首页考试卡片", feat_gradeAnalysis: "成绩分析",
   feat_svcDir: "校园服务目录", feat_svcScan: "扫码快捷入口" };
+var VIS_KILL_CATS = [
+  { label: "学习通", card: "card-cx", keys: ["feat_cx","feat_cxwork","feat_cxexam","feat_cxnotice","feat_cxres","feat_cxbind","feat_cxsubmit","feat_cxsign","feat_cxlive"] },
+  { label: "教务监测", card: "card-edu", keys: ["feat_watch","feat_plan","feat_freeclass","feat_gradeAnalysis"] },
+  { label: "课表首页", card: "card-home", keys: ["feat_livenote","feat_livebreak","feat_widgets","feat_examCard"] },
+  { label: "登录安全", card: "card-gate", keys: ["feat_ocr"] },
+  { label: "校园服务", card: "card-svc", keys: ["feat_svcDir","feat_svcScan"] }
+];
+/* 健康度 0-100：停服最重、熔断逐项扣、公告过期/灰度未全量/模块未生效小扣。 */
+function visHealthModel(d){
+  var score = 100, notes = [];
+  if (d.stopped){ score -= 60; notes.push("已停服"); }
+  if (d.killOff){ score -= Math.min(32, d.killOff * 4); notes.push(d.killOff + " 项功能熔断"); }
+  if (d.notice && d.notice.state === "expired"){ score -= 5; notes.push("公告已过期"); }
+  if (d.grayPct < 100){ score -= 5; notes.push("灰度 " + d.grayPct + "%"); }
+  if (d.modsTotal > d.modsEff){ score -= 3; notes.push("有模块未生效"); }
+  score = Math.max(0, Math.min(100, score));
+  return { score: score, label: score >= 90 ? "健康" : score >= 70 ? "注意" : score >= 40 ? "异常" : "严重",
+           notes: notes.length ? notes : ["全部正常"] };
+}
 var VIS_SEC_NAMES = { kpis: "数据概览", courses: "近期课程", exams: "近期考试",
   cxexam: "学习通考试倒计时", free: "今日空闲教室" };
 var VIS_PARAM_SPECS = {
@@ -1904,7 +1942,11 @@ function dashModel(inp){
     stopped: !!(inp && inp.guardEnabled === false),
     hasCss: !!String(hot.css || "").trim(), hasJs: !!String(hot.js || "").trim(),
     modsTotal: mods.length,
-    modsEff: mods.filter(function(m){ return visModEffective(m, now); }).length
+    modsEff: mods.filter(function(m){ return visModEffective(m, now); }).length,
+    killCats: VIS_KILL_CATS.map(function(c){
+      var off = c.keys.filter(function(k){ return flags[k] === false; }).length;
+      return { label: c.label, card: c.card, total: c.keys.length, off: off, on: c.keys.length - off };
+    })
   };
 }
 /* 生效区间条几何：把 [from,to] 与 now 映射到一条 0–100 的标尺上
@@ -5084,8 +5126,27 @@ function renderDashboard(){
     : n.state === "expired" ? "已于 " + visFmtWhen(n.to) + " 自动撤下"
     : (n.remainMs == null ? "一直显示，直到手动关闭"
        : n.remainMs > 0 ? "还剩 " + fmtRemain(n.remainMs) + "（到 " + visFmtWhen(n.to) + "）" : "已到期");
+  var h = visHealthModel(d);
+  var circ = 2 * Math.PI * 40, hcol = h.score >= 90 ? "var(--ok)" : h.score >= 70 ? "var(--warn)" : "var(--bad)";
+  var catHtml = d.killCats.map(function(c){
+    var onPct = c.total ? c.on / c.total * 100 : 100;
+    return '<a class="catbar" href="#' + c.card + '"><span>' + c.label + '</span>'
+      + '<span class="track"><i style="width:' + onPct + '%"></i>'
+      + (c.off ? '<i class="off" style="width:' + (100 - onPct) + '%"></i>' : "") + "</span>"
+      + '<span class="num">' + c.on + "/" + c.total + " 开</span></a>";
+  }).join("");
   box.innerHTML =
-    '<div class="dcard"><h4><span class="sdot on"></span>线上版本</h4>'
+    '<div class="dcard health"><div class="ring"><svg width="92" height="92" viewBox="0 0 92 92">'
+    + '<circle cx="46" cy="46" r="40" fill="none" stroke="var(--bg)" stroke-width="9"/>'
+    + '<circle cx="46" cy="46" r="40" fill="none" stroke="' + hcol + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="'
+    + (circ * h.score / 100).toFixed(1) + " " + circ.toFixed(1) + '"/></svg>'
+    + '<div class="rv"><b>' + h.score + '</b><span>健康度 · ' + h.label + "</span></div></div>"
+    + '<div class="health-main"><h4>系统健康总览</h4><div class="sub">' + escH(h.notes.join(" · ")) + "</div>"
+    + '<div class="catbars">' + catHtml + "</div>"
+    + '<div class="legend"><span><i style="background:var(--ok)"></i>开启</span>'
+    + '<span><i style="background:var(--bad)"></i>已熔断</span>'
+    + '<span><i style="background:#c3cede"></i>内置默认</span><span>点分类条跳到对应板块</span></div></div></div>'
+    + '<div class="dcard"><h4><span class="sdot on"></span>线上版本</h4>'
     + '<div class="big">热更新 v' + d.hotV + '</div>'
     + '<div class="sub">' + (d.hotUpdated ? "更新于 " + escH(d.hotUpdated) : "更新时间未知")
     + " · 灰度放量 " + d.grayPct + "%</div>"
@@ -5597,6 +5658,16 @@ function renderKillRows(){
 }
 
 renderNav(); renderKillRows();
+(function(){ /* 导航滚动高亮：当前板块对应的导航 pill 点亮 */
+  if (!("IntersectionObserver" in window)) return;
+  var links = {}; $$("#catnav a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){
+      Object.keys(links).forEach(function(k){ links[k].classList.toggle("on", k === e.target.id); });
+    }});
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  MODULES.forEach(function(mo){ var el = document.getElementById(mo.id); if (el) io.observe(el); });
+})();
 bindNotice(); bindSwitches(); bindCfgForms(); bindTextRows(); bindWinDurs(); bindHomeSvc(); bindDefOn();
 bindVisuals();   /* 567 可视化接线：参数滑杆 / 开关墙搜索 / 拨动即时着色 */
 boot();
