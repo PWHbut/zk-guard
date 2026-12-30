@@ -411,6 +411,10 @@ header.top button{ white-space:nowrap; flex:none; }
   <p class="tip">发布只要一样东西：<b>控制台密钥</b>。密钥在你手里解锁发布材料、给配置签名，全程不接触任何令牌。发布材料由密钥加密保管（cred.json），解出的内容只留本页内存，关掉页面即消失。</p>
   <div class="row"><label style="flex:1">控制台密钥<br><input type="password" id="i-key" autocomplete="off" style="width:100%"></label></div>
   <div class="row"><label><input type="checkbox" id="i-remember"> 在本设备记住密钥（只存这台设备的浏览器里）</label></div>
+  <h3>大陆发布网关（推荐）</h3>
+  <p class="tip">填你自己部署的发布网关地址后，发布优先走网关：本页只发送已签名的配置，不发送控制台密钥或 GitHub 令牌；令牌只保存在网关服务端。网关连不上时自动回退 GitHub 直连。不要填公共代理地址。</p>
+  <div class="row"><label style="flex:1">网关地址<br><input type="url" id="i-gateway" placeholder="https://你的域名" autocomplete="off" style="width:100%"></label></div>
+  <div class="row"><button class="mini" id="b-gateway-test" type="button">保存并测试网关</button><span class="tip" id="gateway-state">未配置：当前走 GitHub 直连</span></div>
   <p class="tip"><b>忘记密钥？</b>密钥文件在私有仓库 <b>PWHbut/zhike</b> 根目录的 <b>CONSOLE_KEY.txt</b>：登录 GitHub 打开该仓库，点开这个文件即可查看复制。</p>
   <p class="tip">密钥生成、保管与丢失处理见 <a class="lnk" href="KEY.md" target="_blank" rel="noopener">KEY.md 密钥卡</a>：在哪生成 / 填在哪 / 怎么保管 / 丢了怎么办，一页说清。</p>
   <details id="guide-privkey">
@@ -690,7 +694,7 @@ header.top button{ white-space:nowrap; flex:none; }
   </div>
   <details>
     <summary>签名是怎么回事（说人话）</summary>
-    <p class="tip">每次发布，控制台用你填的密钥派生私钥给配置算非对称签名（热更新 auth3、控制策略 authG3；另附旧对称签名供旧版客户端过渡）：新版客户端只认非对称签名，验不过就整份丢弃。发布前控制台还会用另一套独立实现把签名重算一遍自检，写完再回读逐字段比对——任何一步对不上都会拦下并说明，绝不假装成功。发布材料由密钥加密保管，控制台全程不接触任何令牌，也没有任何备用发布通道。</p>
+    <p class="tip">每次发布，控制台用你填的密钥派生私钥给配置算非对称签名（热更新 auth3、控制策略 authG3；另附旧对称签名供旧版客户端过渡）：新版客户端只认非对称签名，验不过就整份丢弃。发布前控制台还会用另一套独立实现把签名重算一遍自检，写完再回读逐字段比对——任何一步对不上都会拦下并说明，绝不假装成功。发布材料由密钥加密保管；配置网关后令牌只在网关服务端，本页只发签名配置，网关不可用时才回退直连。</p>
   </details>
 </details>
 
@@ -737,7 +741,7 @@ window.addEventListener("unhandledrejection", function(e){
    [3] 签名与载荷          —— hotPayload / signHotFields / attachAuth3（公式不变）
    [4] 门禁（guard）       —— 总开关 / 版本门槛 / 规则编辑 / 模拟器
    [5] 读取与探测          —— load / readJson / probeOnce / 多源自检渲染
-   [6] 发布通道            —— push / 网关（GATEWAY-PURE）/ ghPutWithRetry
+   [6] 发布通道            —— push / 自有网关优先 / ghPutWithRetry 直连兜底
    [7] 防旧数据合并        —— prepareHotPublish / prepareGuardPublish（PUB-PURE）
    [8] 变更计算            —— hotChangeLines（CHANGE-PURE，卡片与向导共用）
    [9] 发布事务            —— pubTxnRun（TXN-PURE）/ 快照 / 自动回滚
@@ -1519,18 +1523,24 @@ function renderImpact(){
 var guardDirty = false;
 function render(){
   if (window.__guardLoaded) guardDirty = true;
-  var on = state.enabled;
   var limiting = Number(state.minBuild)||0;
-  $("#dot").className = "dot " + (on ? "on" : "off");
-  $("#st-title").textContent = on ? "全局：可用" : (limiting ? "按最低版本限制运行" : "全局：已停用");
-  $("#st-sub").textContent = on ? "按版本规则与默认策略处理"
-    : (limiting ? "低于 " + verName(limiting) + " 强制更新，其余正常可用" : "所有版本均显示「连接不上服务器」");
+  var svc = visServiceState(state, knownLatestBuild());
+  $("#dot").className = "dot" + (svc.stopped ? " bad"
+    : svc.state === "partial" ? "" : " ok");
+  $("#st-title").textContent = svc.limiting ? "按最低版本限制运行"
+    : svc.stopped ? "全局：已停用"
+    : svc.state === "partial" ? "部分版本可用" : "全局：可用";
+  $("#st-sub").textContent = svc.limiting && limiting
+    ? "低于 " + verName(limiting) + " 强制更新，其余正常可用"
+    : svc.state === "normal" ? "按版本规则与默认策略处理" : svc.detail;
   $("#m-def").textContent = MODE_TXT[state.def] || state.def;
   $("#m-rules").textContent = state.rules.length + " 条";
   $("#m-upd").textContent = (state.rev ? state.rev + " · " : "") + (state.updated || "—");
   var mv = $("#mv-now");
-  if (mv) mv.innerHTML = limiting
+  if (mv) mv.innerHTML = (limiting && svc.limiting)
     ? "当前生效：最低可用 <b>" + verName(limiting) + "</b>（版本码 " + limiting + "），低于它的客户端强制更新且无法取消"
+    : limiting
+    ? "当前设置最低可用 <b>" + verName(limiting) + "</b>（版本码 " + limiting + "），但版本规则/默认策略未按此正常放行（" + svc.label + "），请核对下方规则"
     : "当前生效：<b>不限制</b>，所有版本均可正常使用";
   // 只在值不同时回写，避免输入过程中光标被重置到末尾
   var ri = $("#i-reason");
@@ -1631,7 +1641,14 @@ function b64toText(s){
 }
 async function initChannel(){
   var has = !!keyValue();
-  setChannel(has ? "密钥已就绪 · 可发布" : "填入控制台密钥后即可发布", has);
+  var gw = gatewayUrl();
+  if (gw) {
+    gatewayState("已配置网关，发布优先走网关", true);
+    setChannel(has ? "密钥已就绪 · 网关优先" : "填入控制台密钥后即可发布", has);
+  } else {
+    gatewayState("未配置：当前走 GitHub 直连", false);
+    setChannel(has ? "密钥已就绪 · 可发布" : "填入控制台密钥后即可发布", has);
+  }
   return has;
 }
 /* 兼容旧调用名 */
@@ -1856,10 +1873,96 @@ var VIS_KILL_CATS = [
   { label: "登录安全", card: "card-gate", keys: ["feat_ocr"] },
   { label: "校园服务", card: "card-svc", keys: ["feat_svcDir","feat_svcScan"] }
 ];
-/* 健康度 0-100：停服最重、熔断逐项扣、公告过期/灰度未全量/模块未生效小扣。 */
+/* 服务状态判定：不能只看 enabled。最低版本限制模式会故意把 enabled
+   设为 false（覆盖读不懂版本规则的旧客户端），再用 rules 放行
+   minBuild 及以上版本——那是正常运行，不是停服。判定口径与
+   policyFor 逐条等价：先命中 rules，未命中再看 enabled/default/minBuild。
+   latestBuild 已知时以线上最新版是否可用为准；未知时看 minBuild 门槛
+   与未来版本。返回 penalty 供健康度扣分：限制运行不扣分。 */
+function visGuardMode(g, build){
+  var b = Number(build) || 0;
+  var rules = Array.isArray(g && g.rules) ? g.rules : [];
+  for (var i = 0; i < rules.length; i++){
+    var r = rules[i] || {};
+    var lo = Number(r.minBuild) || 0, hi = Number(r.maxBuild) || 0;
+    if (lo && b < lo) continue;
+    if (hi && b > hi) continue;
+    return String(r.mode || "block");
+  }
+  if (!g || g.enabled === false) return "block";
+  var def = String(g.default != null ? g.default : (g.def != null ? g.def : "allow"));
+  if (def === "block" || def === "upgrade") return def;
+  var min = Number(g.minBuild) || 0;
+  if (min && b < min) return "upgrade";
+  return "allow";
+}
+function visServiceState(g, latestBuild){
+  g = g || {};
+  var min = Number(g.minBuild) || 0;
+  var latest = Number(latestBuild) || 0;
+  var rules = Array.isArray(g.rules) ? g.rules : [];
+  var future = Math.max(999999, min, latest);
+  var cands = [1, future];
+  if (min){ cands.push(min); if (min > 1) cands.push(min - 1); }
+  if (latest) cands.push(latest);
+  rules.forEach(function(r){
+    var lo = Number(r && r.minBuild) || 0, hi = Number(r && r.maxBuild) || 0;
+    if (hi >= future) future = hi + 1;
+    [lo - 1, lo, lo + 1, hi - 1, hi, hi + 1].forEach(function(b){
+      if (b >= 1) cands.push(b);
+    });
+  });
+  cands.push(future);
+  var anyAllow = cands.some(function(b){ return visGuardMode(g, b) === "allow"; });
+  var atLatest = latest ? visGuardMode(g, latest) : null;
+  var atFuture = visGuardMode(g, future);
+  var atMin = min ? visGuardMode(g, min) : null;
+  var belowMin = min > 1 ? visGuardMode(g, min - 1) : null;
+  var restrictedBelow = !!(min && belowMin && belowMin !== "allow")
+    || cands.some(function(b){
+         return b < (latest || future) && visGuardMode(g, b) !== "allow";
+       });
+  function out(state, label, detail, note, penalty){
+    return { state: state, label: label, detail: detail, note: note,
+             penalty: penalty, minBuild: min,
+             stopped: state === "stopped", limiting: state === "limiting" };
+  }
+  if (!anyAllow){
+    var anyUpgrade = cands.some(function(b){ return visGuardMode(g, b) === "upgrade"; });
+    return out("stopped", "已停服",
+      anyUpgrade ? "所有版本均被要求强制更新，暂无可用版本"
+                 : "所有版本均显示「连接不上服务器」",
+      "已停服", 60);
+  }
+  if (latest && atLatest !== "allow")
+    return out("partial", "部分版本可用",
+      "线上最新版 build " + latest + " 当前不可用，请核对版本规则",
+      "当前版本不可用", 40);
+  if (atFuture !== "allow")
+    return out("partial", "部分版本可用",
+      "当前版本可用，但未来版本将被" + (atFuture === "upgrade" ? "强制更新" : "停用")
+        + "，请核对版本规则",
+      "未来版本受限", 20);
+  if (min && atMin !== "allow")
+    return out("partial", "部分版本可用",
+      "最低可用 build " + min + " 本身未被放行，请核对版本规则",
+      "最低版本未放行", 20);
+  if (restrictedBelow)
+    return out("limiting", "正常运行",
+      min ? "按最低版本限制 · build " + min + " 及以上可用，低于则强制更新"
+          : "部分旧版本受限，当前及未来版本可用",
+      "按最低版本限制运行", 0);
+  return out("normal", "正常运行", "全部版本可用", "", 0);
+}
+/* 健康度 0-100：真停服最重、当前/未来版本受限次之、熔断逐项扣、
+   公告过期/灰度未全量/模块未生效小扣。按最低版本限制运行是正常
+   策略，不扣分（enabled:false 只是兼容旧客户端的手段）。 */
 function visHealthModel(d){
   var score = 100, notes = [];
-  if (d.stopped){ score -= 60; notes.push("已停服"); }
+  if (d.service && d.service.penalty){
+    score -= d.service.penalty; notes.push(d.service.note);
+  } else if (d.stopped){ score -= 60; notes.push("已停服"); }
+  else if (d.service && d.service.note) notes.push(d.service.note);
   if (d.killOff){ score -= Math.min(32, d.killOff * 4); notes.push(d.killOff + " 项功能熔断"); }
   if (d.notice && d.notice.state === "expired"){ score -= 5; notes.push("公告已过期"); }
   if (d.grayPct < 100){ score -= 5; notes.push("灰度 " + d.grayPct + "%"); }
@@ -1920,7 +2023,8 @@ function visModEffective(m, now){
   return true;
 }
 /* 仪表盘汇总：inp = {flags, cfg, hot:{v,updated,css,js,grayPct,mods},
-   defKeys:[…], guardEnabled, now}。只汇总计数与状态，不做格式化。 */
+   defKeys:[…], guard:{enabled,minBuild,def/default,rules}, latestBuild,
+   guardEnabled（旧调用兼容）, now}。只汇总计数与状态，不做格式化。 */
 function dashModel(inp){
   var flags = (inp && inp.flags) || {}, cfg = (inp && inp.cfg) || {}, hot = (inp && inp.hot) || {};
   var now = Number(inp && inp.now) || 0;
@@ -1932,6 +2036,9 @@ function dashModel(inp){
     if (d[k] === true) dOn++; else if (d[k] === false) dOff++; else dAuto++;
   });
   var mods = Array.isArray(hot.mods) ? hot.mods : [];
+  var service = visServiceState(
+    (inp && inp.guard) || { enabled: !(inp && inp.guardEnabled === false) },
+    inp && inp.latestBuild);
   return {
     hotV: Number(hot.v) || 0, hotUpdated: String(hot.updated || ""),
     grayPct: hot.grayPct == null ? 100 : Number(hot.grayPct),
@@ -1939,7 +2046,7 @@ function dashModel(inp){
     killOn: killKeys.length - killOffKeys.length, killOffKeys: killOffKeys,
     defTotal: ((inp && inp.defKeys) || []).length, defOn: dOn, defOff: dOff, defAuto: dAuto,
     notice: visNoticeState(cfg.notice, now),
-    stopped: !!(inp && inp.guardEnabled === false),
+    service: service, stopped: service.stopped, limiting: service.limiting,
     hasCss: !!String(hot.css || "").trim(), hasJs: !!String(hot.js || "").trim(),
     modsTotal: mods.length,
     modsEff: mods.filter(function(m){ return visModEffective(m, now); }).length,
@@ -2431,6 +2538,28 @@ function fetchT(url, opt, ms){
     return r;
   }, function(e){ clearTimeout(timer); throw e; });
 }
+/* 自有发布网关（大陆写通道）：浏览器不再把 GitHub 令牌交给任何
+   公共代理。控制台用控制台密钥派生私钥（或线下私钥）对文件清单
+   签名，网关验签后用服务端令牌原子提交；请求不含密钥/令牌。 */
+function normalizeGatewayUrl(raw){
+  var v = String(raw || "").trim().replace(/\/+$/, "");
+  if (!v) return "";
+  var u;
+  try { u = new URL(v); } catch (e) { return null; }
+  var local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
+  if (u.protocol !== "https:" && !(local && u.protocol === "http:")) return null;
+  if (u.username || u.password || u.search || u.hash) return null;
+  return u.origin + u.pathname.replace(/\/+$/, "");
+}
+function gatewayFilesDigest(files){
+  var list = Object.keys(files).sort().map(function(path){
+    return path + "\n" + sha256Hex(files[path]) + "\n";
+  }).join("");
+  return sha256Hex(list);
+}
+function gatewayCanonical(files, ts, nonce){
+  return "publish:" + Number(ts) + ":" + String(nonce) + ":" + gatewayFilesDigest(files);
+}
 /* v5.49 发布韧性（纯函数，离线可测）：GitHub 写入的 SHA 冲突识别、
    重试退避、发布历史的「基于最新远端合并」、公告展示时长换算。 */
 function pubIsShaConflict(status, message){
@@ -2748,6 +2877,88 @@ function withPubLock(fn){
   return run;
 }
 function pubSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function gatewayUrl(){
+  var el = $("#i-gateway");
+  var raw = el && el.value ? el.value : "";
+  if (!raw) { try { raw = localStorage.getItem("zk-gateway-url") || ""; } catch (e) {} }
+  return normalizeGatewayUrl(raw) || "";
+}
+function gatewayState(txt, ok){
+  var el = $("#gateway-state"); if (!el) return;
+  el.textContent = txt;
+  el.style.color = ok ? "var(--ok, #12945f)" : "var(--bad, #d64a3f)";
+}
+async function gatewayHealth(url){
+  var base = normalizeGatewayUrl(url == null ? gatewayUrl() : url);
+  if (!base) throw new Error("网关地址须为 https（本机调试可用 http://localhost）");
+  var r = await fetchT(base + "/guard/health", { cache: "no-store", credentials: "omit" }, 8000);
+  var j = await r.json().catch(function(){ return {}; });
+  if (!r.ok || !j.ok) throw new Error("网关健康检查失败 HTTP " + r.status);
+  return j;
+}
+async function gatewayRead(name){
+  var base = gatewayUrl(); if (!base) return null;
+  var r = await fetchT(base + "/guard/file?name=" + encodeURIComponent(name),
+    { cache: "no-store", credentials: "omit" }, 10000);
+  var j = await r.json().catch(function(){ return {}; });
+  if (!r.ok || !j.ok || typeof j.content !== "string")
+    throw new Error((j && j.error) || ("网关读取失败 HTTP " + r.status));
+  return JSON.parse(j.content);
+}
+async function gatewayPublishText(name, text, msg){
+  var base = gatewayUrl(); if (!base) throw new Error("未配置发布网关");
+  var files = {}; files[name] = text;
+  var ts = Math.floor(Date.now() / 1000);
+  var nonceBytes = new Uint8Array(16);
+  crypto.getRandomValues(nonceBytes);
+  var nonce = Array.from(nonceBytes).map(function(b){
+    return b.toString(16).padStart(2, "0"); }).join("");
+  var canon = gatewayCanonical(files, ts, nonce);
+  var priv = await importPrivKey();
+  var sig = priv
+    ? b64e(new Uint8Array(await crypto.subtle.sign(
+        { name: "ECDSA", hash: "SHA-256" }, priv, new TextEncoder().encode(canon))))
+    : await ctrlSign(canon);
+  if (!sig) throw new Error("网关请求签名失败（未填控制台密钥或环境不支持 WebCrypto）");
+  var encoded = {}; encoded[name] = b64(text);
+  var body = JSON.stringify({ files: encoded, message: msg, ts: ts, nonce: nonce, sig: sig });
+  var lastErr = null;
+  for (var attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await pubSleep(pubRetryDelay(attempt));
+    try {
+      var r = await fetchT(base + "/guard/publish", {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: body
+      }, 25000);
+      var j = await r.json().catch(function(){ return {}; });
+      if (r.ok && j.ok) return j;
+      var err = new Error((j && j.error) || ("网关发布失败 HTTP " + r.status));
+      err._gatewayStatus = r.status;
+      if (r.status < 500 && r.status !== 429) throw err;
+      lastErr = err;
+    } catch (e) {
+      if (e && e._gatewayStatus && e._gatewayStatus < 500 && e._gatewayStatus !== 429) throw e;
+      lastErr = e; /* 同 nonce 同正文重试，网关幂等，不会重复提交 */
+    }
+  }
+  throw lastErr || new Error("网关发布失败");
+}
+async function writePublishedFile(name, text, msg){
+  if (gatewayUrl()) {
+    try {
+      var out = await gatewayPublishText(name, text, msg);
+      setChannel("已走自有发布网关 · 可发布", true);
+      return { via: "gateway", sha: out.sha || "" };
+    } catch (e) {
+      /* 网关故障不锁死发布：回退直连。即使网关已提交但回执丢失，
+         直连写入前也会比对远端内容，相同则认成功、不重复写。 */
+      setChannel("网关暂不可用，正在回退 GitHub 直连", false);
+    }
+  }
+  var tk = await publishToken();
+  await ghPutWithRetry(name, text, msg, tk, null);
+  return { via: "direct", sha: "" };
+}
 
 /* 本地通道单文件写入（带 SHA 冲突自动重试）：
    每一次尝试都重新 GET 最新 sha（与内容），makeText(远端解析值) 决定
@@ -2838,15 +3049,7 @@ async function push(name, obj, msg, btn, idle){
         + "），已拦下发布：这份控制策略的签名客户端验不过，请刷新页面后重试");
     }
     pubMark(4);   /* 567 步骤条：签名步完成 → 写入步 */
-    {
-      var tk = await publishToken();
-      var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
-
-      // ②+③ 取最新 sha 并写入：遇 sha 冲突（刚发布完紧接着再发、或
-      // 多个发布入口交叠时的一致性延迟）自动重取最新 sha 重试，
-      // 不再把 GitHub 的「is at … but expected …」原文甩给用户。
-      await ghPutWithRetry(name, text, msg + " " + today(), tk, null);
-    }
+    var writeVia = await writePublishedFile(name, text, msg + " " + today());
     pubMark(5);   /* 567 步骤条：写入完成 → 回读步 */
 
     // ④ 刷新 CDN（允许失败，不影响权威写入）
@@ -2861,10 +3064,17 @@ async function push(name, obj, msg, btn, idle){
     for (var rbTry = 0; rbTry < 3; rbTry++) {
       if (rbTry) await pubSleep(900);
       try {
-        var back = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                               { headers: head, cache: "no-store", keepalive: true }, 9000);
-        var bj = await back.json().catch(function(){ return {}; });
-        try { got = JSON.parse(b64toText(bj.content)); } catch (e) { got = null; }
+        if (writeVia.via === "gateway") {
+          got = await gatewayRead(name);
+        } else {
+          var tk2 = await publishToken();
+          var back = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
+            { headers: { Authorization: "Bearer " + tk2,
+                         Accept: "application/vnd.github+json" },
+              cache: "no-store", keepalive: true }, 9000);
+          var bj = await back.json().catch(function(){ return {}; });
+          try { got = JSON.parse(b64toText(bj.content)); } catch (e) { got = null; }
+        }
       } catch (e) { got = null; }
       have = got ? ((name === "hot.json") ? Number(got.v) : Number(got.rev)) : NaN;
       if (got && have === want) break;
@@ -2971,6 +3181,14 @@ async function push(name, obj, msg, btn, idle){
    HTTP 状态（detail 带状态码，面板按网络类说明）。读成功时清空。 */
 var lastAuthFail = null;
 async function fetchAuthoritative(name){
+  if (gatewayUrl()) {
+    try {
+      var viaGateway = await gatewayRead(name);
+      if (viaGateway) { lastAuthFail = null; return viaGateway; }
+    } catch (e) {
+      lastAuthFail = { kind: "network", detail: "网关读取失败，改走直连" };
+    }
+  }
   var tk = "";
   try { tk = await publishToken(); }
   catch (e) { lastAuthFail = { kind: "credential", detail: (e && e.message) || "" }; return null; }
@@ -3610,8 +3828,7 @@ async function saveHistoryVerified(obj){
   return false;   /* 读得到但对不上：如实判失败，走事务回滚 */
 }
 async function writeHistoryList(list, msg){
-  var tk = await publishToken();
-  await ghPutWithRetry(HIST_FILE, JSON.stringify(list, null, 2) + "\n", msg, tk, null);
+  await writePublishedFile(HIST_FILE, JSON.stringify(list, null, 2) + "\n", msg);
   histList = list; renderHist();
   return true;
 }
@@ -4070,8 +4287,23 @@ function buildHistList(remoteList, obj){
 async function saveHistory(obj){
   try {
     var key = keyValue(); if (!key) return false;
-    var tk = await publishToken();
     var pending = null;
+    if (gatewayUrl()) {
+      try {
+        var remote = null;
+        try { remote = await gatewayRead(HIST_FILE); } catch (e) {}
+        if (!Array.isArray(remote)) {
+          var rr = await readJson(HIST_FILE);
+          remote = rr && Array.isArray(rr.data) ? rr.data : [];
+        }
+        pending = buildHistList(remote, obj);
+        await gatewayPublishText(HIST_FILE,
+          JSON.stringify(pending, null, 2) + "\n", "chore(hot): 发布历史 v" + obj.v);
+        histList = pending; renderHist();
+        return true;
+      } catch (e) { pending = null; }
+    }
+    var tk = await publishToken();
     await ghPutWithRetry(HIST_FILE, null, "chore(hot): 发布历史 v" + obj.v, tk,
       function(remote){
         pending = buildHistList(Array.isArray(remote) ? remote : [], obj);
@@ -4340,6 +4572,36 @@ document.querySelectorAll(".imp-btn").forEach(function(b){
 });
 cloudSync();
 $("#i-remember").addEventListener("change", rememberKey);
+(function(){
+  var input = $("#i-gateway"), btn = $("#b-gateway-test");
+  try { if (input) input.value = localStorage.getItem("zk-gateway-url") || ""; } catch (e) {}
+  if (btn) btn.onclick = async function(){
+    var raw = input ? input.value : "";
+    var base = normalizeGatewayUrl(raw);
+    if (String(raw || "").trim() && !base) {
+      gatewayState("地址不合法：须为 https，且不能带账号、参数或锚点", false);
+      return;
+    }
+    btn.disabled = true;
+    try {
+      if (!base) {
+        try { localStorage.removeItem("zk-gateway-url"); } catch (e) {}
+        gatewayState("未配置：当前走 GitHub 直连", false);
+        toast("已清除网关地址，发布改走 GitHub 直连");
+        return;
+      }
+      await gatewayHealth(base);
+      if (input) input.value = base;
+      try { localStorage.setItem("zk-gateway-url", base); } catch (e) {}
+      gatewayState("网关在线 · 发布优先走网关", true);
+      setChannel("自有发布网关在线 · 可发布", true);
+      toast("网关在线，之后发布优先走网关");
+    } catch (e) {
+      gatewayState("网关连不上：" + e.message + "（未保存）", false);
+      toast("网关连不上，未保存：" + e.message);
+    } finally { btn.disabled = false; }
+  };
+})();
 $("#h-privkey").addEventListener("input", pubkeyStateSync);
 $("#i-reason").addEventListener("input", function(){ state.reason = this.value; render(); });
 $("#b-refresh").onclick = function(){
@@ -5100,6 +5362,14 @@ function pbarHtml(segs){
     return s.pct > 0 ? '<i class="' + s.cls + '" style="width:' + s.pct + '%"></i>' : "";
   }).join("") + "</div>";
 }
+function knownLatestBuild(){
+  var m = 0;
+  for (var i = 0; i < VERSIONS.length; i++)
+    m = Math.max(m, Number(VERSIONS[i].code) || 0);
+  if (typeof latestInfo !== "undefined" && latestInfo)
+    m = Math.max(m, Number(latestInfo.build) || 0);
+  return m;
+}
 function renderDashboard(){
   var box = $("#dash"); if (!box) return;
   if (hotLoadFailed){
@@ -5116,7 +5386,8 @@ function renderDashboard(){
            grayPct: _hb.grayPct != null ? _hb.grayPct : hot.grayPct,
            mods: _hb.mods || hotMods },
     defKeys: DEFON_GENERAL.map(function(p){ return p[0]; }),
-    guardEnabled: guardBase ? guardBase.enabled : state.enabled, now: Date.now() });
+    guard: guardBase || state, latestBuild: knownLatestBuild(),
+    now: Date.now() });
   var killPct = d.killTotal ? d.killOn / d.killTotal * 100 : 0;
   var defT = Math.max(1, d.defTotal);
   var n = d.notice;
@@ -5163,9 +5434,11 @@ function renderDashboard(){
     + '<div class="dcard"><h4><span class="sdot ' + noticeDot + '"></span>首页公告</h4>'
     + '<div class="big">' + n.label + (n.maint && n.state === "on" ? "（维护页）" : "") + "</div>"
     + '<div class="sub">' + (n.text ? "「" + escH(n.text.slice(0, 20)) + "」 · " : "") + noticeSub + "</div></div>"
-    + '<div class="dcard"><h4><span class="sdot ' + (d.stopped ? "off" : "on") + '"></span>服务状态</h4>'
-    + '<div class="big">' + (d.stopped ? "已停服" : "服务中") + "</div>"
-    + '<div class="sub">最低可用 build ' + ((guardBase ? guardBase.minBuild : state.minBuild) || 0)
+    + '<div class="dcard"><h4><span class="sdot '
+    + (d.stopped ? "off" : d.service.state === "partial" ? "warn" : "on")
+    + '"></span>服务状态</h4>'
+    + '<div class="big">' + d.service.label + "</div>"
+    + '<div class="sub">' + escH(d.service.detail)
     + (n.maint && n.state === "on" ? " · 维护公告展示中" : "") + "</div></div>"
     + '<div class="dcard"><h4><span class="sdot ' + (d.modsTotal && !d.modsEff ? "warn" : "on") + '"></span>补丁与模块</h4>'
     + '<div class="big">模块 ' + d.modsTotal + " 个 · 生效中 " + d.modsEff + " 个</div>"
@@ -5442,7 +5715,9 @@ function renderModuleStates(){
   });
   one("ms-gate", "门禁与安全", "#card-gate", function(){
     var off = msOffs(flags, ["ocr"]);
-    return "应用总开关 " + (state.enabled ? "开（服务中）" : "关（已停服）")
+    var svc = visServiceState(state, knownLatestBuild());
+    return "服务状态 " + svc.label
+      + (svc.limiting ? "（按最低版本限制）" : "")
       + "；最低可用 build " + (state.minBuild || 0)
       + (off.length ? "；验证码自动识别已熔断" : "");
   });
