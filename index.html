@@ -2604,7 +2604,7 @@ function pubIsShaConflict(status, message){
    报错走重试，不靠超时硬等。进度文案与尝试次数同步展示，用户能
    看出卡在哪一段、第几次、已用多久，不再只有一个「发布中…」。 */
 var PUB_TMO = { authRead: 7000, shaRead: 6000, write: 12000, readback: 6000,
-                gatewayRead: 7000, gatewayWrite: 15000, gatewayHealth: 5000 };
+                gatewayRead: 5000, gatewayWrite: 9000, gatewayHealth: 3000 };
 var PUB_WRITE_ATTEMPTS = 4, PUB_AUTH_ATTEMPTS = 2, PUB_GATEWAY_ATTEMPTS = 2;
 var _pubProgressFn = null;
 function pubProgress(stage, attempt, max){
@@ -3012,28 +3012,36 @@ async function gatewayPublishText(name, text, msg){
   /* 同一签名正文逐个网关切换：同 nonce 同正文，任一网关已提交
      而回执丢失时，下一网关/重试靠内容比对认成功，不重复提交。
      签名类 4xx 是内容问题，换网关也没用，立即停。 */
-  var lastErr = null, total = urls.length * PUB_GATEWAY_ATTEMPTS, step = 0;
+  /* 大陆优先：先并行探活（3 秒封顶），只对活着的网关并行发布竞速，
+     同 nonce 同正文幂等，先成功者胜；全灭快速失败，不等满超时。 */
+  pubProgress("探活发布网关", 1, 1);
+  var alive = [];
+  await Promise.all(urls.map(async function(u){
+    try { var h = await gatewayHealth(u); if (h && h.ok) alive.push(u); } catch (e) {}
+  }));
+  if (!alive.length) throw new Error("发布网关在当前网络下连不上");
+  var lastErr = null;
   for (var attempt = 0; attempt < PUB_GATEWAY_ATTEMPTS; attempt++) {
-    for (var gi = 0; gi < urls.length; gi++) {
-      if (step) await pubSleep(pubRetryDelay(Math.min(step, 4)));
-      step++;
-      pubProgress("经发布网关写入（网关 " + (gi + 1) + "/" + urls.length + "）", step, total);
+    if (attempt) await pubSleep(pubRetryDelay(attempt));
+    pubProgress("经发布网关写入（" + alive.length + " 个网关竞速）", attempt + 1, PUB_GATEWAY_ATTEMPTS);
+    var results = await Promise.all(alive.map(async function(u){
       try {
-        var r = await fetchT(urls[gi] + "/guard/publish", {
+        var r = await fetchT(u + "/guard/publish", {
           method: "POST", credentials: "omit", cache: "no-store",
           headers: { "Content-Type": "application/json" }, body: body
         }, PUB_TMO.gatewayWrite);
         var j = await r.json().catch(function(){ return {}; });
-        if (r.ok && j.ok) { gatewayRemember(urls[gi]); return j; }
+        if (r.ok && j.ok) return { ok: true, url: u, j: j };
         var err = new Error((j && j.error) || ("网关发布失败 HTTP " + r.status));
         err._gatewayStatus = r.status;
-        if (r.status < 500 && r.status !== 429) throw err;
-        lastErr = err;
-      } catch (e) {
-        if (e && e._gatewayStatus && e._gatewayStatus < 500 && e._gatewayStatus !== 429) throw e;
-        lastErr = e; /* 网络/5xx：换下一个网关 */
-      }
-    }
+        return { ok: false, err: err };
+      } catch (e) { return { ok: false, err: e }; }
+    }));
+    for (var i = 0; i < results.length; i++)
+      if (results[i].ok) { gatewayRemember(results[i].url); return results[i].j; }
+    var fatal = results.filter(function(x){ return x.err && x.err._gatewayStatus && x.err._gatewayStatus < 500 && x.err._gatewayStatus !== 429; });
+    if (fatal.length === results.length) throw fatal[0].err;
+    lastErr = results[0] && results[0].err;
   }
   throw lastErr || new Error("网关发布失败");
 }
