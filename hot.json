@@ -1,5 +1,5 @@
 {
-  "v": 34,
+  "v": 35,
   "css": "",
   "js": "",
   "flags": {},
@@ -43,19 +43,13 @@
       "cxsign": true
     },
     "diagVisible": false,
-    "ocrTimeoutMs": 3100,
-    "notice": {
-      "text": "系统自动优化中",
-      "tone": "info",
-      "to": 1798713000000,
-      "dismiss": true
-    }
+    "ocrTimeoutMs": 3100
   },
   "note": "",
-  "updated": "2026-12-30 18:17",
+  "updated": "2026-12-30 18:19",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "b9dcb8efec98872d08f578ab36700947963415c9bd0cbcf296d4f7c3234ee960",
-  "auth2": "5dde143b0df757dcea35b0b588f447b53c73055c9ce67e947d5a1e4a050a2570",
-  "auth3": "9kCHhBIooSU3gWDtQhifwsANSrdy6p4FD0FmKGi08nqwcX38IIgz4R2DiYAr2MLQNt4MTbCU4WyOcr81A1rCQQ=="
+  "auth": "c617e7c1401cc0dd6e851a58af0d74b469967dd8e1c3521590007fe0c17b0d9d",
+  "auth2": "43bba4930ffa9e17bf19cd437c67877d4e541fb48395f1d4c413850bab2d0394",
+  "auth3": "1dRNyDGLxaGWRzPyKlgLG3kkl2mFsaVIT/WvVs+h6o1Zuw7SAHVDqpQl2jxFGvI2qAz4PFFLZz3RCcmEfUZ7GQ=="
 }
