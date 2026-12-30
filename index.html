@@ -412,8 +412,8 @@ header.top button{ white-space:nowrap; flex:none; }
   <div class="row"><label style="flex:1">控制台密钥<br><input type="password" id="i-key" autocomplete="off" style="width:100%"></label></div>
   <div class="row"><label><input type="checkbox" id="i-remember"> 在本设备记住密钥（只存这台设备的浏览器里）</label></div>
   <h3>大陆发布网关（推荐）</h3>
-  <p class="tip">填你自己部署的发布网关地址后，发布优先走网关：本页只发送已签名的配置，不发送控制台密钥或 GitHub 令牌；令牌只保存在网关服务端。网关连不上时自动回退 GitHub 直连。不要填公共代理地址。</p>
-  <div class="row"><label style="flex:1">网关地址<br><input type="url" id="i-gateway" placeholder="https://你的域名" autocomplete="off" style="width:100%"></label></div>
+  <p class="tip">填你自己部署的发布网关地址后，发布优先走网关：本页只发送已签名的配置，不发送控制台密钥或 GitHub 令牌；令牌只保存在网关服务端。可填多个网关（每行一个，建议两个不同域名互备），发布时自动逐个切换、记住上次成功的；全部连不上才回退 GitHub 直连。不要填公共代理地址。</p>
+  <div class="row"><label style="flex:1">网关地址<br><textarea id="i-gateway" rows="2" placeholder="https://网关域名1&#10;https://网关域名2（备用，可选）" autocomplete="off" style="width:100%"></textarea></label></div>
   <div class="row"><button class="mini" id="b-gateway-test" type="button">保存并测试网关</button><span class="tip" id="gateway-state">未配置：当前走 GitHub 直连</span></div>
   <p class="tip"><b>忘记密钥？</b>密钥文件在私有仓库 <b>PWHbut/zhike</b> 根目录的 <b>CONSOLE_KEY.txt</b>：登录 GitHub 打开该仓库，点开这个文件即可查看复制。</p>
   <p class="tip">密钥生成、保管与丢失处理见 <a class="lnk" href="KEY.md" target="_blank" rel="noopener">KEY.md 密钥卡</a>：在哪生成 / 填在哪 / 怎么保管 / 丢了怎么办，一页说清。</p>
@@ -2569,6 +2569,18 @@ function normalizeGatewayUrl(raw){
   if (u.username || u.password || u.search || u.hash) return null;
   return u.origin + u.pathname.replace(/\/+$/, "");
 }
+/* 多网关：每行/逗号分隔多个自有网关地址，逐个规范化去重；
+   任一地址不合法整表拒绝，避免把凭据型 URL 混进来。 */
+function parseGatewayUrls(raw){
+  var parts = String(raw || "").split(/[\s,;，；]+/).filter(Boolean);
+  var urls = [], seen = {};
+  for (var i = 0; i < parts.length; i++) {
+    var u = normalizeGatewayUrl(parts[i]);
+    if (!u) return null;
+    if (!seen[u]) { seen[u] = 1; urls.push(u); }
+  }
+  return urls;
+}
 function gatewayFilesDigest(files){
   var list = Object.keys(files).sort().map(function(path){
     return path + "\n" + sha256Hex(files[path]) + "\n";
@@ -2911,11 +2923,22 @@ function withPubLock(fn){
   return run;
 }
 function pubSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-function gatewayUrl(){
+function gatewayUrls(){
   var el = $("#i-gateway");
   var raw = el && el.value ? el.value : "";
   if (!raw) { try { raw = localStorage.getItem("zk-gateway-url") || ""; } catch (e) {} }
-  return normalizeGatewayUrl(raw) || "";
+  var urls = parseGatewayUrls(raw) || [];
+  /* 上次成功的网关排最前：大陆网络下少等一次失败超时。 */
+  try {
+    var last = localStorage.getItem("zk-gateway-last") || "";
+    var i = urls.indexOf(last);
+    if (i > 0) { urls.splice(i, 1); urls.unshift(last); }
+  } catch (e) {}
+  return urls;
+}
+function gatewayUrl(){ var u = gatewayUrls(); return u.length ? u[0] : ""; }
+function gatewayRemember(base){
+  try { localStorage.setItem("zk-gateway-last", base); } catch (e) {}
 }
 function gatewayState(txt, ok){
   var el = $("#gateway-state"); if (!el) return;
@@ -2930,17 +2953,44 @@ async function gatewayHealth(url){
   if (!r.ok || !j.ok) throw new Error("网关健康检查失败 HTTP " + r.status);
   return j;
 }
+/* 多网关健康竞速：同时探全部地址，先在线的胜出并记住；
+   全部失败才报错，错误里点名每个网关。 */
+async function gatewayHealthAny(urls){
+  var list = urls && urls.length ? urls : gatewayUrls();
+  if (!list.length) throw new Error("未配置发布网关");
+  var errs = [];
+  return await new Promise(function(resolve, reject){
+    var pending = list.length, done = false;
+    list.forEach(function(base){
+      gatewayHealth(base).then(function(j){
+        if (done) return; done = true;
+        gatewayRemember(base);
+        resolve({ base: base, health: j, total: list.length });
+      }, function(e){
+        errs.push(base + "：" + (e && e.message || e));
+        if (--pending === 0 && !done) reject(new Error(errs.join("；")));
+      });
+    });
+  });
+}
 async function gatewayRead(name){
-  var base = gatewayUrl(); if (!base) return null;
-  var r = await fetchT(base + "/guard/file?name=" + encodeURIComponent(name),
-    { cache: "no-store", credentials: "omit" }, PUB_TMO.gatewayRead);
-  var j = await r.json().catch(function(){ return {}; });
-  if (!r.ok || !j.ok || typeof j.content !== "string")
-    throw new Error((j && j.error) || ("网关读取失败 HTTP " + r.status));
-  return JSON.parse(j.content);
+  var urls = gatewayUrls(); if (!urls.length) return null;
+  var lastErr = null;
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var r = await fetchT(urls[i] + "/guard/file?name=" + encodeURIComponent(name),
+        { cache: "no-store", credentials: "omit" }, PUB_TMO.gatewayRead);
+      var j = await r.json().catch(function(){ return {}; });
+      if (!r.ok || !j.ok || typeof j.content !== "string")
+        throw new Error((j && j.error) || ("网关读取失败 HTTP " + r.status));
+      gatewayRemember(urls[i]);
+      return JSON.parse(j.content);
+    } catch (e) { lastErr = e; /* 换下一个网关 */ }
+  }
+  throw lastErr || new Error("网关读取失败");
 }
 async function gatewayPublishText(name, text, msg){
-  var base = gatewayUrl(); if (!base) throw new Error("未配置发布网关");
+  var urls = gatewayUrls(); if (!urls.length) throw new Error("未配置发布网关");
   var files = {}; files[name] = text;
   var ts = Math.floor(Date.now() / 1000);
   var nonceBytes = new Uint8Array(16);
@@ -2956,24 +3006,30 @@ async function gatewayPublishText(name, text, msg){
   if (!sig) throw new Error("网关请求签名失败（未填控制台密钥或环境不支持 WebCrypto）");
   var encoded = {}; encoded[name] = b64(text);
   var body = JSON.stringify({ files: encoded, message: msg, ts: ts, nonce: nonce, sig: sig });
-  var lastErr = null;
+  /* 同一签名正文逐个网关切换：同 nonce 同正文，任一网关已提交
+     而回执丢失时，下一网关/重试靠内容比对认成功，不重复提交。
+     签名类 4xx 是内容问题，换网关也没用，立即停。 */
+  var lastErr = null, total = urls.length * PUB_GATEWAY_ATTEMPTS, step = 0;
   for (var attempt = 0; attempt < PUB_GATEWAY_ATTEMPTS; attempt++) {
-    if (attempt) await pubSleep(pubRetryDelay(attempt));
-    pubProgress("经发布网关写入", attempt + 1, PUB_GATEWAY_ATTEMPTS);
-    try {
-      var r = await fetchT(base + "/guard/publish", {
-        method: "POST", credentials: "omit", cache: "no-store",
-        headers: { "Content-Type": "application/json" }, body: body
-      }, PUB_TMO.gatewayWrite);
-      var j = await r.json().catch(function(){ return {}; });
-      if (r.ok && j.ok) return j;
-      var err = new Error((j && j.error) || ("网关发布失败 HTTP " + r.status));
-      err._gatewayStatus = r.status;
-      if (r.status < 500 && r.status !== 429) throw err;
-      lastErr = err;
-    } catch (e) {
-      if (e && e._gatewayStatus && e._gatewayStatus < 500 && e._gatewayStatus !== 429) throw e;
-      lastErr = e; /* 同 nonce 同正文重试，网关幂等，不会重复提交 */
+    for (var gi = 0; gi < urls.length; gi++) {
+      if (step) await pubSleep(pubRetryDelay(Math.min(step, 4)));
+      step++;
+      pubProgress("经发布网关写入（网关 " + (gi + 1) + "/" + urls.length + "）", step, total);
+      try {
+        var r = await fetchT(urls[gi] + "/guard/publish", {
+          method: "POST", credentials: "omit", cache: "no-store",
+          headers: { "Content-Type": "application/json" }, body: body
+        }, PUB_TMO.gatewayWrite);
+        var j = await r.json().catch(function(){ return {}; });
+        if (r.ok && j.ok) { gatewayRemember(urls[gi]); return j; }
+        var err = new Error((j && j.error) || ("网关发布失败 HTTP " + r.status));
+        err._gatewayStatus = r.status;
+        if (r.status < 500 && r.status !== 429) throw err;
+        lastErr = err;
+      } catch (e) {
+        if (e && e._gatewayStatus && e._gatewayStatus < 500 && e._gatewayStatus !== 429) throw e;
+        lastErr = e; /* 网络/5xx：换下一个网关 */
+      }
     }
   }
   throw lastErr || new Error("网关发布失败");
@@ -4665,23 +4721,28 @@ $("#i-remember").addEventListener("change", rememberKey);
   try { if (input) input.value = localStorage.getItem("zk-gateway-url") || ""; } catch (e) {}
   if (btn) btn.onclick = async function(){
     var raw = input ? input.value : "";
-    var base = normalizeGatewayUrl(raw);
-    if (String(raw || "").trim() && !base) {
+    var urls = parseGatewayUrls(raw);
+    if (String(raw || "").trim() && !urls) {
       gatewayState("地址不合法：须为 https，且不能带账号、参数或锚点", false);
       return;
     }
     btn.disabled = true;
     try {
-      if (!base) {
-        try { localStorage.removeItem("zk-gateway-url"); } catch (e) {}
+      if (!urls || !urls.length) {
+        try { localStorage.removeItem("zk-gateway-url"); localStorage.removeItem("zk-gateway-last"); } catch (e) {}
         gatewayState("未配置：当前走 GitHub 直连", false);
         toast("已清除网关地址，发布改走 GitHub 直连");
         return;
       }
-      await gatewayHealth(base);
-      if (input) input.value = base;
-      try { localStorage.setItem("zk-gateway-url", base); } catch (e) {}
-      gatewayState("网关在线 · 发布优先走网关", true);
+      var hit = await gatewayHealthAny(urls);
+      if (input) input.value = urls.join("\n");
+      try { localStorage.setItem("zk-gateway-url", urls.join("\n")); } catch (e) {}
+      var note = urls.length > 1
+        ? "网关在线（" + urls.length + " 个互备，先通：" + hit.base + "）· 发布优先走网关"
+        : "网关在线 · 发布优先走网关";
+      if (hit.health && hit.health.tokenConfigured === false)
+        note += "；但网关还没配发布凭据，发布会失败";
+      gatewayState(note, !(hit.health && hit.health.tokenConfigured === false));
       setChannel("自有发布网关在线 · 可发布", true);
       toast("网关在线，之后发布优先走网关");
     } catch (e) {
