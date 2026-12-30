@@ -1598,7 +1598,7 @@ async function unlockCred(){
   _credCache = ""; _credCacheKeyHash = "";
   var c = null;
   try {
-    var r = await readJson("cred.json");
+    var r = await readJson("cred.json", { firstWins: true }); /* 密文各源同一份、解密即校验：首个可达源胜出，不等最慢源 */
     c = r && r.data;
   } catch (e) { c = null; }
   if (!c || !c.data || !c.salt || !c.iv) {
@@ -2341,7 +2341,7 @@ function fillModEditor(m){
    于是「刚点停用，刷新又变回可用」——这就是控制台看起来完全失效的直接原因。 */
 async function fetchOne(url, name){
   var ac = new AbortController();
-  var timer = setTimeout(function(){ ac.abort(); }, 6000);
+  var timer = setTimeout(function(){ ac.abort(); }, 4500); /* 快失败：单源 4.5s 封顶，慢源不拖住整轮读取 */
   try {
     var sep = url.indexOf("?") >= 0 ? "&" : "?";
     var opt = { cache: "no-store", signal: ac.signal, credentials: "omit" };
@@ -2372,19 +2372,37 @@ function cfgNewer(a, b, name){
   if (av !== bv) return av > bv;
   return String(a.updated || "") > String(b.updated || "");
 }
-async function readJson(name){
+async function readJson(name, opts){
   var urls = RAW(name);
-  var rs = await Promise.all(urls.map(function(u){ return fetchOne(u, name); }));
-  var best = null, bestSrc = "—";
-  // RAW() 可能含 4（无同源）或 5（含同源）个源，标签按数量动态对齐
   var all = ["同源后端", "Pages", "GitHub API", "jsDelivr", "gcore CDN", "Statically", "Fastly CDN", "大陆镜像", "raw"];
   var labels = urls.length === all.length ? all : all.slice(1);
-  for (var i = 0; i < rs.length; i++){
-    var j = rs[i];
-    if (!j) continue;
-    if (cfgNewer(j, best, name)) { best = j; bestSrc = labels[i] || "源" + (i + 1); }
+  if (opts && opts.skipApi) {   /* 与权威读并行时不重复打匿名 API（60 次/小时限流） */
+    var pairs = urls.map(function(u, i){ return [u, labels[i]]; })
+      .filter(function(pr){ return pr[0].indexOf("api.github.com") < 0; });
+    urls = pairs.map(function(pr){ return pr[0]; });
+    labels = pairs.map(function(pr){ return pr[1]; });
   }
-  return best ? { data: best, src: bestSrc, auth: bestSrc === "GitHub API" } : null;
+  /* 并行回读 + 早退：旧实现 Promise.all 等全部源（最慢 6s 封顶）才返回，
+     明明权威源 300ms 就回来了也要陪等 CDN 超时。现在：GitHub API 源
+     （权威、必为最新）一回来立即采用；firstWins（cred.json 密文各源
+     同一份）首个成功即采用；其余情况等全部回来挑最新，口径不变。 */
+  return new Promise(function(resolve){
+    var best = null, bestSrc = "—", left = urls.length, done = false;
+    function finish(){
+      if (done) return; done = true;
+      resolve(best ? { data: best, src: bestSrc, auth: bestSrc === "GitHub API" } : null);
+    }
+    if (!left) { finish(); return; }
+    urls.forEach(function(u, i){
+      fetchOne(u, name).then(function(j){
+        if (done) return;
+        if (j && cfgNewer(j, best, name)) { best = j; bestSrc = labels[i] || "源" + (i + 1); }
+        var isApi = u.indexOf("api.github.com") >= 0;
+        if (j && (isApi || (opts && opts.firstWins))) { finish(); return; }
+        if (--left <= 0) finish();
+      }, function(){ if (!done && --left <= 0) finish(); });
+    });
+  });
 }
 async function load(opts){
   opts = opts || {};
@@ -2481,7 +2499,7 @@ async function probeOnce(name, want){
   return Promise.all(list.map(async function(it){
     try {
       var ac = new AbortController();
-      var tm = setTimeout(function(){ ac.abort(); }, 4000);
+      var tm = setTimeout(function(){ ac.abort(); }, 2500); /* 探测只报同步状态，2.5s 快失败不拖发布 */
       var r = await fetch(it[1], { cache: "no-store", signal: ac.signal });
       clearTimeout(tm);
       if (!r.ok) return { name: it[0], hit: false, got: null };
@@ -2569,9 +2587,25 @@ function pubIsShaConflict(status, message){
      「<path> is at <sha> but expected <sha>」与「<sha> does not match …」 */
   return /is at [0-9a-f]{40} but expected/i.test(m) || /does not match/i.test(m);
 }
+/* 发布快失败预算（大陆网络）：每段请求都有封顶、重试次数有界，
+   最坏总时长从旧实现约 5 分钟压到约 1 分半；网络真断时 fetch 立即
+   报错走重试，不靠超时硬等。进度文案与尝试次数同步展示，用户能
+   看出卡在哪一段、第几次、已用多久，不再只有一个「发布中…」。 */
+var PUB_TMO = { authRead: 7000, shaRead: 6000, write: 12000, readback: 6000,
+                gatewayRead: 7000, gatewayWrite: 15000, gatewayHealth: 5000 };
+var PUB_WRITE_ATTEMPTS = 4, PUB_AUTH_ATTEMPTS = 2, PUB_GATEWAY_ATTEMPTS = 2;
+var _pubProgressFn = null;
+function pubProgress(stage, attempt, max){
+  if (_pubProgressFn) { try { _pubProgressFn(stage, attempt, max); } catch (e) {} }
+}
+function pubProgressText(stage, elapsedMs, attempt, max){
+  var sec = Math.max(0, Math.round((Number(elapsedMs) || 0) / 1000));
+  var att = (attempt && max) ? "（第 " + attempt + "/" + max + " 次）" : "";
+  return "发布中 · " + stage + att + " · 已用 " + sec + "s";
+}
 function pubRetryDelay(attempt){           /* attempt：第几次重试（1 起） */
-  var table = [700, 1600, 3000, 5000, 8000];
-  return table[Math.min(Math.max(attempt, 1), 5) - 1];
+  var table = [400, 900, 1800, 3000];
+  return table[Math.min(Math.max(attempt, 1), 4) - 1];
 }
 /* 历史合并：把本次发布条目 entry 并入「刚读到的最新远端列表」。
    若远端头部已有同一份（v 与 payload 逐字相同）——说明上一次尝试
@@ -2891,7 +2925,7 @@ function gatewayState(txt, ok){
 async function gatewayHealth(url){
   var base = normalizeGatewayUrl(url == null ? gatewayUrl() : url);
   if (!base) throw new Error("网关地址须为 https（本机调试可用 http://localhost）");
-  var r = await fetchT(base + "/guard/health", { cache: "no-store", credentials: "omit" }, 8000);
+  var r = await fetchT(base + "/guard/health", { cache: "no-store", credentials: "omit" }, PUB_TMO.gatewayHealth);
   var j = await r.json().catch(function(){ return {}; });
   if (!r.ok || !j.ok) throw new Error("网关健康检查失败 HTTP " + r.status);
   return j;
@@ -2899,7 +2933,7 @@ async function gatewayHealth(url){
 async function gatewayRead(name){
   var base = gatewayUrl(); if (!base) return null;
   var r = await fetchT(base + "/guard/file?name=" + encodeURIComponent(name),
-    { cache: "no-store", credentials: "omit" }, 10000);
+    { cache: "no-store", credentials: "omit" }, PUB_TMO.gatewayRead);
   var j = await r.json().catch(function(){ return {}; });
   if (!r.ok || !j.ok || typeof j.content !== "string")
     throw new Error((j && j.error) || ("网关读取失败 HTTP " + r.status));
@@ -2923,13 +2957,14 @@ async function gatewayPublishText(name, text, msg){
   var encoded = {}; encoded[name] = b64(text);
   var body = JSON.stringify({ files: encoded, message: msg, ts: ts, nonce: nonce, sig: sig });
   var lastErr = null;
-  for (var attempt = 0; attempt < 3; attempt++) {
+  for (var attempt = 0; attempt < PUB_GATEWAY_ATTEMPTS; attempt++) {
     if (attempt) await pubSleep(pubRetryDelay(attempt));
+    pubProgress("经发布网关写入", attempt + 1, PUB_GATEWAY_ATTEMPTS);
     try {
       var r = await fetchT(base + "/guard/publish", {
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { "Content-Type": "application/json" }, body: body
-      }, 25000);
+      }, PUB_TMO.gatewayWrite);
       var j = await r.json().catch(function(){ return {}; });
       if (r.ok && j.ok) return j;
       var err = new Error((j && j.error) || ("网关发布失败 HTTP " + r.status));
@@ -2965,18 +3000,19 @@ async function writePublishedFile(name, text, msg){
    要写的文本——push 的整份快照恒定（单人运维、全量覆盖即既有语义，
    重取的只是 sha）；发布历史是追加型，由 makeText 基于最新远端列表
    重新合并，绝不覆盖别人刚写进去的条目。遇 409 / sha 不匹配按
-   pubRetryDelay 退避后重试，最多 3 次；401/403 与其它错误立即抛出，
+   pubRetryDelay 退避后重试，最多 PUB_WRITE_ATTEMPTS 次；401/403 与其它错误立即抛出，
    报错口径与旧实现一致。文件不存在（404）时仅追加型（带 makeText）
    允许无 sha 新建，整份快照仍按旧行为报错。 */
 async function ghPutWithRetry(name, text0, msg, tk, makeText){
   return withPubLock(async function(){
     var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
     var lastErr = null;
-    for (var attempt = 0; attempt < 8; attempt++){
+    for (var attempt = 0; attempt < PUB_WRITE_ATTEMPTS; attempt++){
       if (attempt) await pubSleep(pubRetryDelay(attempt));
+      pubProgress("写入线上配置", attempt + 1, PUB_WRITE_ATTEMPTS);
       try {
         var cur = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                              { headers: head, cache: "no-store", keepalive: true }, 9000);
+                              { headers: head, cache: "no-store", keepalive: true }, PUB_TMO.shaRead);
         if (cur.status === 401 || cur.status === 403)
           throw new Error("发布凭据已失效，请联系管理员更新");
         var sha = null, remote = null;
@@ -3002,7 +3038,7 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
           method: "PUT",
           headers: Object.assign({ "Content-Type": "application/json" }, head),
           body: JSON.stringify(body)
-        }, 20000);
+        }, PUB_TMO.write);
         if (put.ok) return true;
         var e = await put.json().catch(function(){ return {}; });
         var em = (e && e.message) || ("写入失败 HTTP " + put.status);
@@ -3013,18 +3049,45 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
       } catch (err) {
         if (err && (err._fatal || /发布凭据已失效|读取线上配置失败/.test(err.message || ""))) throw err;
         lastErr = err;             /* 网络/超时：下一轮先查是否已写入 */
-        if (attempt === 7) throw lastErr;
+        if (attempt === PUB_WRITE_ATTEMPTS - 1) throw lastErr;
       }
     }
     throw lastErr || new Error("写入失败");
   });
 }
 
+/* 发布进度：按钮文案实时显示阶段/尝试次数/已用秒数（500ms 刷新），
+   通道状态行同步；嵌套调用（publishAll 外层 + push 内层）只让最内层
+   绘制，内层结束恢复外层。idle=null 的复合按钮不改文案，只走状态行。 */
+function startPubProgress(btn, idle, stage0, opts){
+  var t0 = Date.now(), stage = stage0 || "准备发布", att = 0, max = 0;
+  var prev = _pubProgressFn, lastChanKey = "";
+  function paint(){
+    if (_pubProgressFn !== mine) return;   /* 内层发布进行中，外层不抢按钮 */
+    var txt = pubProgressText(stage, Date.now() - t0, att, max);
+    if (btn && idle !== null) btn.textContent = txt;
+    var key = stage + "|" + att + "|" + max;
+    if (key !== lastChanKey) { lastChanKey = key; setChannel(txt, true); }
+  }
+  function mine(s2, a2, m2){ stage = s2; att = a2 || 0; max = m2 || 0; paint(); }
+  _pubProgressFn = mine;
+  paint();
+  var timer = setInterval(paint, 500);
+  return function stopPubProgress(){
+    clearInterval(timer);
+    if (_pubProgressFn === mine) _pubProgressFn = prev;
+    if (btn && idle !== null) btn.textContent = idle;
+    /* 外层（全局/板块）结束时状态行别停在「发布中」；push 内层结束
+       不动状态行，保留它刚写的已发布/失败结论。 */
+    if (opts && opts.restoreChannel && !prev) setChannel("可发布", true);
+  };
+}
+
 async function push(name, obj, msg, btn, idle){
   var originalHTML = btn.innerHTML;      // idle 为 null 时表示按钮是复合结构，需整体还原
   btn.disabled = true;
   if (idle === null) btn.classList.add("busy");
-  else btn.textContent = "发布中…";
+  var stopProgress = startPubProgress(btn, idle, "核对线上最新配置");
   try {
     // ① 控制台密钥负责给内容签名（两种通道都要）；写入通道按发布方式分流：
     //    网关（默认）只用签名私钥，令牌在网关服务端；应急通道沿用令牌直连。
@@ -3034,6 +3097,7 @@ async function push(name, obj, msg, btn, idle){
        （prepareGuardPublish），版本号只增不减、未编辑的节不被旧
        快照覆盖；与线上改了同一项时抛错拦截，不写回旧快照。 */
     if (name === FILE) obj = await prepareGuardPublish(obj, key);
+    pubProgress("签名自检");
     var text = JSON.stringify(obj, null, 2) + "\n";
     /* v5.56 签名自检（写出前）：对即将写入的确切字节再解析、复算签名
        （auth/auth2 用与手写 sha256Hex 相互独立的 WebCrypto 实现，auth3
@@ -3049,20 +3113,27 @@ async function push(name, obj, msg, btn, idle){
         + "），已拦下发布：这份控制策略的签名客户端验不过，请刷新页面后重试");
     }
     pubMark(4);   /* 567 步骤条：签名步完成 → 写入步 */
+    pubProgress("写入线上配置");
     var writeVia = await writePublishedFile(name, text, msg + " " + today());
     pubMark(5);   /* 567 步骤条：写入完成 → 回读步 */
+    pubProgress("回读校验");
 
-    // ④ 刷新 CDN（允许失败，不影响权威写入）
-    try { await fetchT("https://purge.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name,
-                      { mode: "no-cors", cache: "no-store" }, 4000); } catch (e) {}
+    // ④ 刷新 CDN：只发不候（旧实现同步等 purge 最多 4s，纯拖慢成功提示）
+    try { fetchT("https://purge.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name,
+                      { mode: "no-cors", cache: "no-store" }, 2500).catch(function(){}); } catch (e) {}
 
     // ⑤ 权威回读校验（C3）：写入已成功时，回读暂时读不到/读到旧版
     //    是扩散问题，不能报「指令未生效」误导重发；只有读到更新版
     //    （被他人覆盖）或同版内容不一致才判失败。回读重试 3 次。
     var want = (name === "hot.json") ? Number(obj.v) : Number(obj.rev);
+    /* 并行回读：节点同步探测与权威回读同时跑（旧实现 purge→回读→探测
+       三段串行，探测的等待全压在成功提示前）。探测结果在回读后取用，
+       两段重叠，成功提示最多等较慢的一段。 */
+    var probeP = probeOnce(name, want).catch(function(){ return []; });
     var got = null, have = NaN, unconfirmed = false;
     for (var rbTry = 0; rbTry < 3; rbTry++) {
-      if (rbTry) await pubSleep(900);
+      if (rbTry) await pubSleep(500);
+      pubProgress("回读校验", rbTry + 1, 3);
       try {
         if (writeVia.via === "gateway") {
           got = await gatewayRead(name);
@@ -3071,7 +3142,7 @@ async function push(name, obj, msg, btn, idle){
           var back = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
             { headers: { Authorization: "Bearer " + tk2,
                          Accept: "application/vnd.github+json" },
-              cache: "no-store", keepalive: true }, 9000);
+              cache: "no-store", keepalive: true }, PUB_TMO.readback);
           var bj = await back.json().catch(function(){ return {}; });
           try { got = JSON.parse(b64toText(bj.content)); } catch (e) { got = null; }
         }
@@ -3098,7 +3169,8 @@ async function push(name, obj, msg, btn, idle){
     // v5.50 提速：旧实现未全命中时要同步等 3 秒再测一轮才给成功提示；
     // 权威回读（⑤）既已确认写入，成功提示不必陪等 CDN 扩散——首轮
     // 结果先出，滞后时第二轮改到后台补测，只更新状态行不阻塞提示。
-    var sync = await probeOnce(name, want);
+    pubProgress("节点同步自检");
+    var sync = await probeP;
     var lag = sync.filter(function(x){ return !x.hit; }).map(function(x){ return x.name; });
     var okN = sync.length - lag.length;
     renderPubProbe(name === "hot.json" ? "热更新补丁" : "门禁策略",
@@ -3160,6 +3232,7 @@ async function push(name, obj, msg, btn, idle){
     setChannel("发布失败（" + m + "）", false);
     return false;
   } finally {
+    stopProgress();
     btn.disabled = false;
     if (idle === null) { btn.innerHTML = originalHTML; btn.classList.remove("busy"); }
     else btn.textContent = idle;
@@ -3193,14 +3266,16 @@ async function fetchAuthoritative(name){
   try { tk = await publishToken(); }
   catch (e) { lastAuthFail = { kind: "credential", detail: (e && e.message) || "" }; return null; }
   if (!tk) { lastAuthFail = { kind: "credential", detail: "发布材料为空" }; return null; }
-  /* 大陆网络 api.github.com 易 Failed to fetch：退避重试 3 次再判失败，
-     不再一次抖动就整发拦下。401/403 是凭据问题，不重试。 */
-  for (var attempt = 0; attempt < 3; attempt++) {
+  /* 大陆网络 api.github.com 易 Failed to fetch：退避重试 2 次、单次
+     7s 封顶（旧 3 次×15s，挂死时光核对基线就等约 47s）。401/403
+     是凭据问题，不重试。失败后还有并行启动的公开源兜底（见下）。 */
+  for (var attempt = 0; attempt < PUB_AUTH_ATTEMPTS; attempt++) {
     if (attempt) await pubSleep(pubRetryDelay(attempt));
+    pubProgress("核对线上最新配置", attempt + 1, PUB_AUTH_ATTEMPTS);
     var r;
     try {
       r = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-        { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" }, 15000);
+        { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" }, PUB_TMO.authRead);
     } catch (e) {
       lastAuthFail = { kind: "network", detail: (e && e.message) || "" };
       continue;
@@ -3220,6 +3295,19 @@ async function fetchAuthoritative(name){
     } catch (e) { lastAuthFail = { kind: "network", detail: (e && e.message) || "" }; }
   }
   return null;
+}
+/* 并行核对线上现状：权威读与公开多源同时启动，总等待 = 较慢一路
+   （旧实现权威失败后才开始读公开源，两段串行叠加）。权威可用时
+   优先权威；公开源只作兜底，调用方口径（usable/基线比对）不变。 */
+async function fetchLiveParallel(name){
+  var authP = fetchAuthoritative(name).then(function(v){ return v; },
+                                            function(){ return null; });
+  var pubP = readJson(name, { skipApi: true }).then(function(v){ return v; },
+                                 function(){ return null; });
+  var auth = await authP;
+  if (auth) return { auth: auth, pub: null };
+  var pub = await pubP;
+  return { auth: null, pub: pub };
 }
 function refillHotForm(p){
   hot = { v: Number(p.v) || 1, css: p.css || "", js: p.js || "",
@@ -3327,7 +3415,8 @@ async function retryPublish(){
    （表单可能已被合并回填，调用方随后重新 hotPayload() 取最终内容）。 */
 var lastPublishSnapshot = null;   /* v5.52 发布事务：发布前线上快照（回滚用） */
 async function prepareHotPublish(){
-  var live = await fetchAuthoritative(HFile);
+  var bothLive = await fetchLiveParallel(HFile);
+  var live = bothLive.auth;
   if (live && !hotLiveUsable(live, hotBase)) live = null;   /* 权威读到的比本页基线还旧：异常副本，不作数 */
   if (!live) {
     /* v5.52（C-5 控制台侧）：权威读不到时退到公开源现读做基线比对。
@@ -3336,7 +3425,7 @@ async function prepareHotPublish(){
        2026-12-10 凌晨 v11 那次丢 cfg.notice 的发布，签名有效、就是在
        没有有效合并保护的情况下把已缺节的表单整份写出的——基线与
        表单同源时合并对丢节是盲的，只能靠「先拿到可信线上现状」兜底。 */
-    var pub = await readJson(HFile);
+    var pub = bothLive.pub || await readJson(HFile);
     var pl = pub && pub.data;
     if (hotLiveUsable(pl, hotBase)) {
       live = pl;
@@ -3391,12 +3480,8 @@ function resignGuard(p, key){
 /* guard 发布前防护：在 push() 内、选通道之前调用。返回调整后的 obj；
    冲突时抛错（push 的 catch 会给出失败提示，指令不会生效）。 */
 async function prepareGuardPublish(obj, key){
-  var live = await fetchAuthoritative(FILE);
-  if (!live) {
-    var rb = null;
-    try { rb = await readJson(FILE); } catch (e) {}
-    live = rb && rb.data;
-  }
+  var bothLive = await fetchLiveParallel(FILE);
+  var live = bothLive.auth || (bothLive.pub && bothLive.pub.data);
   /* C1 fail-closed：权威+公开源都读不到线上现状时停发（与 hot
      口径一致），不再照发旧快照覆盖线上较新策略。急停也一样：
      读不到现状就无法保证 rev 单调与不覆盖，先恢复网络再发。 */
@@ -3796,12 +3881,9 @@ async function saveHistoryVerified(obj){
   var saved = await saveHistory(obj);
   var sawList = false;
   for (var t = 0; t < 3; t++) {
-    var list = null;
-    try { list = await fetchAuthoritative(HIST_FILE); } catch (e) {}
-    if (!Array.isArray(list)) {
-      var r = await readJson(HIST_FILE);
-      list = r && Array.isArray(r.data) ? r.data : null;
-    }
+    var bothHist = await fetchLiveParallel(HIST_FILE);
+    var list = Array.isArray(bothHist.auth) ? bothHist.auth
+      : (bothHist.pub && Array.isArray(bothHist.pub.data) ? bothHist.pub.data : null);
     if (Array.isArray(list)) {
       sawList = true;
       /* C4：校验口径与界面承诺一致——条目存在且 payload 与本次
@@ -3812,7 +3894,7 @@ async function saveHistoryVerified(obj){
       });
       if (hit) return true;
     }
-    if (t < 2) await new Promise(function(res){ setTimeout(res, 900); });
+    if (t < 2) await new Promise(function(res){ setTimeout(res, 500); });
   }
   /* R4：区分「读到且不一致」与「读不到」——前者判失败走回滚；
      后者（CDN/权威源扩散慢）降级为警告不回滚：hot 本体已回读
@@ -3886,6 +3968,7 @@ async function publishAll(opts){
   PUB_LOCK = true;
   PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);   /* 567 步骤条 */
   var btn = $("#pub-go");
+  var _stopOuter = null;
   try {
     /* v5.53 旧快照防护：先与线上最新三方合并（或拦截），再走原有
        校验与发布。合并可能回填表单，所以放在 hotPayload() 之前。
@@ -3941,6 +4024,7 @@ async function publishAll(opts){
       + "\n\n发布后先自动存一份回滚快照，再写入并逐项回读校验；中途失败会自动恢复发布前内容。",
       "确认发布", false);
     if (!okc) { pubStepsReset(); return; }
+    _stopOuter = startPubProgress(btn, "发布", "签名与写入", { restoreChannel: true });
     var _guardBaseSnap = null, _guardEditSnap = null, _guardKey = null;
     if (guardDirty && !opts.skipGuard) {
       var _gk2 = await ensureKey(null, false);
@@ -4016,6 +4100,7 @@ async function publishAll(opts){
       }
     }
   } finally {
+    if (_stopOuter) _stopOuter();
     PUB_LOCK = false;
     PUB_STEPS_ACTIVE = false;   /* 567 步骤条：发布结束，结果条停在终态 */
   }
@@ -4077,11 +4162,13 @@ async function publishModule(modKey, btn){
     "确认应用本板块", false);
   if (!okc) return;
   PUB_STEPS_ACTIVE = true; pubStepsBegin(); pubMark(0);
+  var _stopMod = startPubProgress(btn, "应用本板块", "核对线上最新配置", { restoreChannel: true });
   try {
-    var live = await fetchAuthoritative(HFile);
+    var bothLive = await fetchLiveParallel(HFile);
+    var live = bothLive.auth;
     if (live && !hotLiveUsable(live, hotBase)) live = null;
     if (!live) {
-      var pub = await readJson(HFile);
+      var pub = bothLive.pub || await readJson(HFile);
       var pl = pub && pub.data;
       if (hotLiveUsable(pl, hotBase)) live = pl;
     }
@@ -4130,6 +4217,7 @@ async function publishModule(modKey, btn){
         : "应用未完整完成且自动回滚失败：请到「发布历史」手动回滚到上一份快照");
     }
   } finally {
+    _stopMod();
     PUB_STEPS_ACTIVE = false;
   }
   } finally { PUB_LOCK = false; }
