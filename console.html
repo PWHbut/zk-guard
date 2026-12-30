@@ -2,6 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://api.github.com">
+<link rel="preconnect" href="https://pwhbut.github.io">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
+<link rel="dns-prefetch" href="https://cdn.statically.io">
+<link rel="dns-prefetch" href="https://gh-proxy.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>知课 · 控制台 v6.27 · 只要密钥</title>
 <style>
@@ -750,7 +756,10 @@ var RAW = function(n){
   return out.concat([
     "https://api.github.com/repos/" + REPO + "/contents/" + n + "?ref=" + BRANCH + "&t=" + t,
     "https://cdn.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + n + "?t=" + t,
+    "https://gcore.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + n + "?t=" + t,
+    "https://cdn.statically.io/gh/" + REPO + "/" + BRANCH + "/" + n + "?t=" + t,
     "https://fastly.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + n + "?t=" + t,
+    "https://gh-proxy.com/https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + n + "?t=" + t,
     "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + n + "?t=" + t
   ]);
 };
@@ -2219,7 +2228,7 @@ async function readJson(name){
   var rs = await Promise.all(urls.map(function(u){ return fetchOne(u, name); }));
   var best = null, bestSrc = "—";
   // RAW() 可能含 4（无同源）或 5（含同源）个源，标签按数量动态对齐
-  var all = ["同源后端", "Pages", "GitHub API", "jsDelivr", "Fastly CDN", "raw"];
+  var all = ["同源后端", "Pages", "GitHub API", "jsDelivr", "gcore CDN", "Statically", "Fastly CDN", "大陆镜像", "raw"];
   var labels = urls.length === all.length ? all : all.slice(1);
   for (var i = 0; i < rs.length; i++){
     var j = rs[i];
@@ -2315,7 +2324,10 @@ async function probeOnce(name, want){
   var list = [
     ["Pages", "https://pwhbut.github.io/zk-guard/" + name + "?t=" + t],
     ["raw", "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + name + "?t=" + t],
-    ["jsDelivr", "https://cdn.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name + "?t=" + t]
+    ["jsDelivr", "https://cdn.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name + "?t=" + t],
+    ["gcore", "https://gcore.jsdelivr.net/gh/" + REPO + "@" + BRANCH + "/" + name + "?t=" + t],
+    ["Statically", "https://cdn.statically.io/gh/" + REPO + "/" + BRANCH + "/" + name + "?t=" + t],
+    ["大陆镜像", "https://gh-proxy.com/https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + name + "?t=" + t]
   ];
   return Promise.all(list.map(async function(it){
     try {
@@ -2707,11 +2719,11 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
   return withPubLock(async function(){
     var head = { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" };
     var lastErr = null;
-    for (var attempt = 0; attempt < 6; attempt++){
+    for (var attempt = 0; attempt < 8; attempt++){
       if (attempt) await pubSleep(pubRetryDelay(attempt));
       try {
         var cur = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                              { headers: head, cache: "no-store" }, 15000);
+                              { headers: head, cache: "no-store", keepalive: true }, 9000);
         if (cur.status === 401 || cur.status === 403)
           throw new Error("发布凭据已失效，请联系管理员更新");
         var sha = null, remote = null;
@@ -2737,7 +2749,7 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
           method: "PUT",
           headers: Object.assign({ "Content-Type": "application/json" }, head),
           body: JSON.stringify(body)
-        }, 30000);
+        }, 20000);
         if (put.ok) return true;
         var e = await put.json().catch(function(){ return {}; });
         var em = (e && e.message) || ("写入失败 HTTP " + put.status);
@@ -2748,7 +2760,7 @@ async function ghPutWithRetry(name, text0, msg, tk, makeText){
       } catch (err) {
         if (err && (err._fatal || /发布凭据已失效|读取线上配置失败/.test(err.message || ""))) throw err;
         lastErr = err;             /* 网络/超时：下一轮先查是否已写入 */
-        if (attempt === 5) throw lastErr;
+        if (attempt === 7) throw lastErr;
       }
     }
     throw lastErr || new Error("写入失败");
@@ -2808,7 +2820,7 @@ async function push(name, obj, msg, btn, idle){
       if (rbTry) await pubSleep(900);
       try {
         var back = await fetchT(PUSH(name) + "?ref=" + BRANCH + "&t=" + Date.now(),
-                               { headers: head, cache: "no-store" }, 15000);
+                               { headers: head, cache: "no-store", keepalive: true }, 9000);
         var bj = await back.json().catch(function(){ return {}; });
         try { got = JSON.parse(b64toText(bj.content)); } catch (e) { got = null; }
       } catch (e) { got = null; }
