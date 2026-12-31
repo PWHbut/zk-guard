@@ -1,5 +1,79 @@
 [
   {
+    "v": 41,
+    "note": "",
+    "updated": "2026-12-31 20:13",
+    "sections": {
+      "patch": false,
+      "cfg": true,
+      "flags": false
+    },
+    "summary": [
+      "公告：愿得长如此，年年物候新——《元日述怀》"
+    ],
+    "payload": {
+      "v": 41,
+      "css": "",
+      "js": "",
+      "flags": {},
+      "cfg": {
+        "defOn": {
+          "svcdir": true,
+          "ocrauto": true,
+          "livenote": true,
+          "livebreak": true,
+          "watch": true,
+          "cxlive": true,
+          "cxsubmit": true,
+          "remind": true,
+          "chgnotify": true,
+          "biologin": true,
+          "relock": false,
+          "haptic": true,
+          "motion": true,
+          "progress": true,
+          "swipe": true,
+          "examcd": true,
+          "nettip": true,
+          "ring": true,
+          "focus": true,
+          "color": false,
+          "cxremind": true,
+          "cxbg": true,
+          "cxpush": true,
+          "cxact": true,
+          "cxmerge": true,
+          "cxgroup": true,
+          "cxcd": true,
+          "cxnotice": true,
+          "cxevents": true,
+          "cxdnd": true,
+          "cxmute": true,
+          "cxbatch": true,
+          "watchgrades": true,
+          "watchtimetable": true,
+          "watchexams": true,
+          "cxsign": true
+        },
+        "diagVisible": false,
+        "ocrTimeoutMs": 3100,
+        "notice": {
+          "text": "愿得长如此，年年物候新——《元日述怀》",
+          "tone": "info",
+          "to": 1798762320000,
+          "dismiss": true
+        }
+      },
+      "note": "",
+      "updated": "2026-12-31 20:13",
+      "minBuild": 0,
+      "maxBuild": 0,
+      "auth": "a2096a9c28777ba673b5754eb41289513527fe6cdb51620f74f3a5684cc76134",
+      "auth2": "20d3eb9c9b50dde9c1728325e75098bd2f9ebb2382ef19b7de4ea4550046af62",
+      "auth3": "2ZfAj9ehenWyJyUoNgvPd0MIPrgIo97RT/Eaoy8bCJ1w7ARRo3twI/Al9IAIrqqS+j9TZjDqCyeU11dMf186zQ=="
+    }
+  },
+  {
     "v": 40,
     "note": "",
     "updated": "2026-12-31 20:12",
@@ -648,57 +722,46 @@
     "summary": [
       "参数 defOn 有变化"
     ],
-    "payload": {
-      "v": 30,
-      "css": "",
-      "js": "",
-      "flags": {},
-      "cfg": {
-        "defOn": {
-          "svcdir": true,
-          "ocrauto": true,
-          "livenote": true,
-          "livebreak": true,
-          "watch": true,
-          "cxlive": true,
-          "cxsubmit": true,
-          "remind": true,
-          "chgnotify": true,
-          "biologin": true,
-          "relock": false,
-          "haptic": true,
-          "motion": true,
-          "progress": true,
-          "swipe": true,
-          "examcd": true,
-          "nettip": true,
-          "ring": true,
-          "focus": true,
-          "color": true,
-          "cxremind": true,
-          "cxbg": true,
-          "cxpush": true,
-          "cxact": true,
-          "cxmerge": true,
-          "cxgroup": true,
-          "cxcd": true,
-          "cxnotice": true,
-          "cxevents": true,
-          "cxdnd": true,
-          "cxmute": true,
-          "cxbatch": true,
-          "watchgrades": true
-        },
-        "diagVisible": false
+    "cfg": {
+      "defOn": {
+        "svcdir": true,
+        "ocrauto": true,
+        "livenote": true,
+        "livebreak": true,
+        "watch": true,
+        "cxlive": true,
+        "cxsubmit": true,
+        "remind": true,
+        "chgnotify": true,
+        "biologin": true,
+        "relock": false,
+        "haptic": true,
+        "motion": true,
+        "progress": true,
+        "swipe": true,
+        "examcd": true,
+        "nettip": true,
+        "ring": true,
+        "focus": true,
+        "color": true,
+        "cxremind": true,
+        "cxbg": true,
+        "cxpush": true,
+        "cxact": true,
+        "cxmerge": true,
+        "cxgroup": true,
+        "cxcd": true,
+        "cxnotice": true,
+        "cxevents": true,
+        "cxdnd": true,
+        "cxmute": true,
+        "cxbatch": true,
+        "watchgrades": true
       },
-      "note": "",
-      "updated": "2026-12-14 00:46",
-      "minBuild": 0,
-      "maxBuild": 0,
-      "auth": "77fef0ba3fad7a4d853fdb9aca108d6068b5d8afbfd16b4d715df619434a4a28",
-      "auth2": "b2ef6c6e4a3430a27d5c6fe9dc40c2468598c5b890080f0bb1260c0d3e73a5b2",
-      "auth3": "zzlfAb0ha8wXOIrPuKE04jEz6Y68+o2eqnPc4PuVaX8FZHLIbpNjJ9yrHMokgrO8wYL4+TeW8jB7FyQkUTYTMQ=="
-    }
+      "diagVisible": false
+    },
+    "flags": {},
+    "slim": true
   },
   {
     "v": 29,
@@ -1563,33 +1626,6 @@
     },
     "summary": [
       "无实质变化（仅版本号 / 说明）"
-    ],
-    "cfg": {
-      "notice": {
-        "text": "系统自动优化中",
-        "tone": "warn",
-        "dismiss": true,
-        "to": 1796846280000
-      },
-      "diagVisible": false,
-      "defOn": {
-        "color": false
-      }
-    },
-    "flags": {},
-    "slim": true
-  },
-  {
-    "v": 9,
-    "note": "",
-    "updated": "2026-12-09 18:42",
-    "sections": {
-      "patch": false,
-      "cfg": true,
-      "flags": false
-    },
-    "summary": [
-      "参数 defOn 有变化"
     ],
     "cfg": {
       "notice": {
