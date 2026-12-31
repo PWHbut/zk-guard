@@ -2,8 +2,8 @@
   "enabled": false,
   "minBuild": 161,
   "reason": "",
-  "updated": "2026-12-30 18:26",
-  "rev": 1798626408,
+  "updated": "2026-12-31 19:48",
+  "rev": 1798717722,
   "default": "block",
   "rules": [
     {
@@ -21,8 +21,8 @@
       "label": "最低版本及以上 → 放行"
     }
   ],
-  "consoleVer": "6.28.0",
-  "auth": "55b5e5d9a745c8c5fca23f1ded84d5c94a7661442d5801fa66117453ed714961",
-  "authV2": "5fea47694810ca11d807b01d4980fd267309df128bd789165c510330a8b35c05",
-  "authG3": "kmAnNmJOz7qdYa4CeU6sTkGeNNfZsKIEqHNs5WFWjY0ov8ZdNRjrQmxAP91lWzjjaH6vWLgisEqBLNMKRkJpBw=="
+  "consoleVer": "6.30.0",
+  "auth": "564768515abf90b2e67bd1ce31b74ba89a8cacbc64c8f8f98d9182d0c2843a79",
+  "authV2": "d053e69edcd679f2f15b620c76ddf8ff0b5ae607b2c35cd442fbb962e2e444b9",
+  "authG3": "MQ3M7t3Kyyak7slAxXOrttRxG8yY6y79y2v8zbOju27+YmrsqKbCX+F5J+WFvacAw/8l0J0FkJlENp60UbrTeA=="
 }
