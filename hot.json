@@ -1,5 +1,5 @@
 {
-  "v": 38,
+  "v": 39,
   "css": "",
   "js": "",
   "flags": {},
@@ -47,14 +47,15 @@
     "notice": {
       "text": "2027年 前尘余半绪，来日向云舒",
       "tone": "info",
-      "to": 1798761060000
+      "to": 1798761060000,
+      "dismiss": true
     }
   },
   "note": "",
   "updated": "2026-12-31 19:51",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "61edfe39f44ddb4fc5eef164ef179f86f2469c0d7154f5e2b300a0dfd4f54184",
-  "auth2": "36954bbcd126ec64e819376d39d6ce0098372b7b96a4dbeafe6068ed22790dd2",
-  "auth3": "4cH2szwkmeC77YtFfHHpV0ErePO3K//ASqlvKwchNQDNK0Ovhp38swecTelSIOpbzGrHVqIpFYY4zV0IfUjfQg=="
+  "auth": "e0de966753ca3a7280a7e97ebfe000ca37842a373e5cdefde3961cc1b2ffcc5d",
+  "auth2": "dabe1cf49b80865a3d8125b09b19715316ec96515e932e676da17a6b9c814bfa",
+  "auth3": "PYpMwfd8VW1/gIryWqDdSsoOKYvFukh+/kmWl3Vy/d+sQF6LbjIKg78zNvOUJqeXkMRjvC4/GsDfG1f3lCgZeA=="
 }
