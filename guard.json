@@ -2,8 +2,8 @@
   "enabled": false,
   "minBuild": 186,
   "reason": "",
-  "updated": "2026-12-31 20:01",
-  "rev": 1798718506,
+  "updated": "2026-12-31 20:12",
+  "rev": 1798719171,
   "default": "block",
   "rules": [
     {
@@ -22,7 +22,7 @@
     }
   ],
   "consoleVer": "6.30.0",
-  "auth": "6c4276b366ce5dc5fc52fad9b5a6f907d208aaeec6a584a0f623a3e2b78157d8",
-  "authV2": "e64ee408268820d0259c0d14b8f9bc99e87ec030f9492e7e0124dfcb5b978084",
-  "authG3": "rRkiRz8i8a8F6IsBiSWI3Z8H/Vnp5UWc6hdJ5pFhJwBGmXdW928TPX7/5mMCBhHJKBMnCoyb5RtwpHfTKVQZ0A=="
+  "auth": "bfea21df369db93cff0555dd6182efcd63a1550ddc403c38cfae96aa085a8aea",
+  "authV2": "ad59290e104b41b4a86f1a2e0b4d7223d3e5c0bf46fce6b633c05b5d74a9fc45",
+  "authG3": "vFuWUYDS7cfMJuJl8Qjj9GNllsEVuXnS3YwlaoHU/9zIRxFV/ZTDKGPhnIpwiEn3Jap6OwzzMutc/TcyQL0jCg=="
 }
