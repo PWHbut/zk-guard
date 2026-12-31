@@ -1,5 +1,5 @@
 {
-  "v": 39,
+  "v": 40,
   "css": "",
   "js": "",
   "flags": {},
@@ -45,17 +45,17 @@
     "diagVisible": false,
     "ocrTimeoutMs": 3100,
     "notice": {
-      "text": "2027年 前尘余半绪，来日向云舒",
+      "text": "愿得长如此，年年物候新——卢照邻《元日述怀》",
       "tone": "info",
-      "to": 1798761060000,
+      "to": 1798762320000,
       "dismiss": true
     }
   },
   "note": "",
-  "updated": "2026-12-31 19:51",
+  "updated": "2026-12-31 20:12",
   "minBuild": 0,
   "maxBuild": 0,
-  "auth": "e0de966753ca3a7280a7e97ebfe000ca37842a373e5cdefde3961cc1b2ffcc5d",
-  "auth2": "dabe1cf49b80865a3d8125b09b19715316ec96515e932e676da17a6b9c814bfa",
-  "auth3": "PYpMwfd8VW1/gIryWqDdSsoOKYvFukh+/kmWl3Vy/d+sQF6LbjIKg78zNvOUJqeXkMRjvC4/GsDfG1f3lCgZeA=="
+  "auth": "918bc57c7935ed7f964f2cf5bf1f2cb043cf4a129592d3843f9b6daff1ad3441",
+  "auth2": "4275f03a6a597c2f2060e263a36ef171e75391c8ec1f5e9dde9ffb5fcd11aa8e",
+  "auth3": "uZW5vZKYK2ICL0p7yyfktMyniE78jDXBOSt41hucw3t9BESg6JsGcMujzjHV2SYHz712SwY0mCOhiUL+/OCG5w=="
 }
